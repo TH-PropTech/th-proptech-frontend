@@ -1,13 +1,55 @@
 import * as React from 'react'
+import {
+  parseChatMarkdown,
+  type Block,
+  type ListItem,
+} from './chat-markdown-parser'
+
+export { parseChatMarkdown }
 
 /**
  * Renders the small markdown subset the assistant writes: **bold**, *italic*, `code`, [text](https://…),
- * bare http(s) links, "- " / "1. " lists, "#" headings and simple pipe tables. It builds React elements
- * only (no HTML injection) and links are limited to http(s), so model or scraped text cannot run script.
+ * bare http(s) links, nested "- " / "1. " lists, "#" headings, pipe tables, "> " quotes, ``` code
+ * blocks, "---" rules and backslash escapes. It builds React elements only (no HTML injection) and
+ * links are limited to http(s), so model or scraped text cannot run script.
  */
 
 const INLINE_RE =
-  /(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<)]+|\*[^*\s][^*\n]*\*)/g
+  /(\\[*_`\\[\]#>|-]|\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|https?:\/\/[^\s<)]+|\*[^*\s][^*\n]*\*)/g
+const URL_TRAILING_PUNCTUATION_RE = /[.,;:!?)]+$/
+
+function renderToken(token: string, key: string): React.ReactNode {
+  if (token.startsWith('\\')) return token.slice(1)
+  if (token.startsWith('**')) {
+    return <strong key={key}>{renderInline(token.slice(2, -2), key)}</strong>
+  }
+  if (token.startsWith('`')) {
+    return (
+      <code
+        key={key}
+        className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[0.85em]"
+      >
+        {token.slice(1, -1)}
+      </code>
+    )
+  }
+  if (token.startsWith('[')) {
+    const label = token.slice(1, token.indexOf(']('))
+    const url = token.slice(token.indexOf('](') + 2, -1)
+    return <ExternalLink key={key} href={url} label={label} />
+  }
+  if (token.startsWith('http')) {
+    // "xem https://a.vn." — the sentence's punctuation is not part of the address
+    const url = token.replace(URL_TRAILING_PUNCTUATION_RE, '')
+    return (
+      <React.Fragment key={key}>
+        <ExternalLink href={url} label={url} />
+        {token.slice(url.length)}
+      </React.Fragment>
+    )
+  }
+  return <em key={key}>{renderInline(token.slice(1, -1), key)}</em>
+}
 
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   const out: React.ReactNode[] = []
@@ -17,27 +59,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
     const token = match[0]
     const start = match.index ?? 0
     if (start > last) out.push(text.slice(last, start))
-    const key = `${keyPrefix}-${index++}`
-    if (token.startsWith('**')) {
-      out.push(<strong key={key}>{token.slice(2, -2)}</strong>)
-    } else if (token.startsWith('`')) {
-      out.push(
-        <code
-          key={key}
-          className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[0.85em]"
-        >
-          {token.slice(1, -1)}
-        </code>
-      )
-    } else if (token.startsWith('[')) {
-      const label = token.slice(1, token.indexOf(']('))
-      const url = token.slice(token.indexOf('](') + 2, -1)
-      out.push(<ExternalLink key={key} href={url} label={label} />)
-    } else if (token.startsWith('http')) {
-      out.push(<ExternalLink key={key} href={token} label={token} />)
-    } else {
-      out.push(<em key={key}>{token.slice(1, -1)}</em>)
-    }
+    out.push(renderToken(token, `${keyPrefix}-${index++}`))
     last = start + token.length
   }
   if (last < text.length) out.push(text.slice(last))
@@ -63,156 +85,122 @@ function ExternalLink({
   )
 }
 
-type Block =
-  | { kind: 'paragraph'; lines: string[] }
-  | { kind: 'heading'; text: string }
-  | { kind: 'list'; ordered: boolean; items: string[] }
-  | { kind: 'table'; rows: string[][] }
+function renderList(
+  block: Extract<Block, { kind: 'list' }>,
+  key: string
+): React.ReactNode {
+  const className = `ml-4 space-y-0.5 ${block.ordered ? 'list-decimal' : 'list-disc'}`
+  const items = block.items.map((item: ListItem, j) => (
+    <li key={`${key}-${j}`}>
+      {renderInline(item.text, `${key}-${j}`)}
+      {item.children.length > 0 ? (
+        <div className="mt-0.5 space-y-0.5">
+          {renderBlocks(item.children, `${key}-${j}`)}
+        </div>
+      ) : null}
+    </li>
+  ))
+  return block.ordered ? (
+    <ol key={key} start={block.start} className={className}>
+      {items}
+    </ol>
+  ) : (
+    <ul key={key} className={className}>
+      {items}
+    </ul>
+  )
+}
 
-const BULLET_RE = /^\s*[-*•]\s+(.*)$/
-const ORDERED_RE = /^\s*\d+[.)]\s+(.*)$/
-const HEADING_RE = /^\s*#{1,4}\s+(.*)$/
-const TABLE_ROW_RE = /^\s*\|?.+\|.+\|?\s*$/
-const TABLE_RULE_RE = /^\s*\|?[\s:|-]+\|?\s*$/
+function renderTable(rows: string[][], key: string): React.ReactNode {
+  const [head, ...body] = rows
+  return (
+    <div key={key} className="overflow-x-auto">
+      <table className="min-w-full border-collapse text-xs">
+        <thead>
+          <tr>
+            {(head ?? []).map((cell, j) => (
+              <th
+                key={`${key}-h${j}`}
+                className="border border-[var(--border)] px-2 py-1 text-left font-semibold"
+              >
+                {renderInline(cell, `${key}-h${j}`)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {body.map((row, r) => (
+            <tr key={`${key}-r${r}`}>
+              {row.map((cell, c) => (
+                <td
+                  key={`${key}-r${r}c${c}`}
+                  className="border border-[var(--border)] px-2 py-1 align-top"
+                >
+                  {renderInline(cell, `${key}-r${r}c${c}`)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
 
-export function parseChatMarkdown(text: string): Block[] {
-  const blocks: Block[] = []
-  const lines = text.replace(/\r\n?/g, '\n').split('\n')
-  let paragraph: string[] = []
-  const flush = (): void => {
-    if (paragraph.length > 0) {
-      blocks.push({ kind: 'paragraph', lines: paragraph })
-      paragraph = []
-    }
+function renderBlock(block: Block, key: string): React.ReactNode {
+  switch (block.kind) {
+    case 'heading':
+      return (
+        <p key={key} className="font-semibold">
+          {renderInline(block.text, key)}
+        </p>
+      )
+    case 'list':
+      return renderList(block, key)
+    case 'table':
+      return renderTable(block.rows, key)
+    case 'hr':
+      return <hr key={key} className="border-[var(--border)]" />
+    case 'quote':
+      return (
+        <blockquote
+          key={key}
+          className="space-y-1 border-l-2 border-[var(--border)] pl-3 text-[var(--muted)]"
+        >
+          {renderBlocks(block.children, key)}
+        </blockquote>
+      )
+    case 'code':
+      return (
+        <pre
+          key={key}
+          className="overflow-x-auto rounded bg-[var(--surface-muted)] p-2 text-xs"
+        >
+          <code className="font-mono">{block.text}</code>
+        </pre>
+      )
+    case 'paragraph':
+      return (
+        <p key={key}>
+          {block.lines.map((line, j) => (
+            <React.Fragment key={`${key}-${j}`}>
+              {j > 0 ? <br /> : null}
+              {renderInline(line, `${key}-${j}`)}
+            </React.Fragment>
+          ))}
+        </p>
+      )
   }
+}
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i] ?? ''
-    if (line.trim() === '') {
-      flush()
-      continue
-    }
-    const heading = HEADING_RE.exec(line)
-    if (heading) {
-      flush()
-      blocks.push({ kind: 'heading', text: heading[1] ?? '' })
-      continue
-    }
-    if (TABLE_ROW_RE.test(line) && (line.match(/\|/g)?.length ?? 0) >= 2) {
-      flush()
-      const rows: string[][] = []
-      while (i < lines.length && TABLE_ROW_RE.test(lines[i] ?? '')) {
-        const row = lines[i] ?? ''
-        if (!TABLE_RULE_RE.test(row) || !row.includes('-')) {
-          rows.push(
-            row
-              .trim()
-              .replace(/^\||\|$/g, '')
-              .split('|')
-              .map(cell => cell.trim())
-          )
-        }
-        i++
-      }
-      i--
-      blocks.push({ kind: 'table', rows })
-      continue
-    }
-    const bullet = BULLET_RE.exec(line)
-    const ordered = ORDERED_RE.exec(line)
-    if (bullet || ordered) {
-      flush()
-      const isOrdered = !bullet
-      const items: string[] = []
-      while (i < lines.length) {
-        const current = lines[i] ?? ''
-        const m = (isOrdered ? ORDERED_RE : BULLET_RE).exec(current)
-        if (!m) break
-        items.push(m[1] ?? '')
-        i++
-      }
-      i--
-      blocks.push({ kind: 'list', ordered: isOrdered, items })
-      continue
-    }
-    paragraph.push(line)
-  }
-  flush()
-  return blocks
+function renderBlocks(blocks: Block[], keyPrefix: string): React.ReactNode[] {
+  return blocks.map((block, i) => renderBlock(block, `${keyPrefix}b${i}`))
 }
 
 export function ChatMarkdown({ text }: { text: string }): React.ReactElement {
-  const blocks = parseChatMarkdown(text)
   return (
     <div className="space-y-1.5 leading-relaxed">
-      {blocks.map((block, i) => {
-        const key = `b${i}`
-        if (block.kind === 'heading') {
-          return (
-            <p key={key} className="font-semibold">
-              {renderInline(block.text, key)}
-            </p>
-          )
-        }
-        if (block.kind === 'list') {
-          const Tag = block.ordered ? 'ol' : 'ul'
-          return (
-            <Tag
-              key={key}
-              className={`ml-4 space-y-0.5 ${block.ordered ? 'list-decimal' : 'list-disc'}`}
-            >
-              {block.items.map((item, j) => (
-                <li key={`${key}-${j}`}>{renderInline(item, `${key}-${j}`)}</li>
-              ))}
-            </Tag>
-          )
-        }
-        if (block.kind === 'table') {
-          const [head, ...body] = block.rows
-          return (
-            <div key={key} className="overflow-x-auto">
-              <table className="min-w-full border-collapse text-xs">
-                <thead>
-                  <tr>
-                    {(head ?? []).map((cell, j) => (
-                      <th
-                        key={`${key}-h${j}`}
-                        className="border border-[var(--border)] px-2 py-1 text-left font-semibold"
-                      >
-                        {renderInline(cell, `${key}-h${j}`)}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {body.map((row, r) => (
-                    <tr key={`${key}-r${r}`}>
-                      {row.map((cell, c) => (
-                        <td
-                          key={`${key}-r${r}c${c}`}
-                          className="border border-[var(--border)] px-2 py-1 align-top"
-                        >
-                          {renderInline(cell, `${key}-r${r}c${c}`)}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )
-        }
-        return (
-          <p key={key}>
-            {block.lines.map((line, j) => (
-              <React.Fragment key={`${key}-${j}`}>
-                {j > 0 && <br />}
-                {renderInline(line, `${key}-${j}`)}
-              </React.Fragment>
-            ))}
-          </p>
-        )
-      })}
+      {renderBlocks(parseChatMarkdown(text), '')}
     </div>
   )
 }
