@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import { Badge } from '@/shared/ui/badge'
+import { Button } from '@/shared/ui/button'
 import { Card } from '@/shared/ui/card'
 import { maskIdNumber } from '@/shared/lib/mask-id-number'
 import { UseProfileReturn } from '../model/use-profile'
@@ -107,19 +108,10 @@ export function ProfileHeader({
                 className="font-marketing text-xl font-bold text-fg flex items-center gap-2"
               >
                 <span>{userName}</span>
-                <button
-                  type="button"
-                  onClick={() => setShowEditModal(true)}
-                  className="p-1 rounded-full text-muted hover:text-primary transition-colors cursor-pointer"
-                  title="Chỉnh sửa thông tin cá nhân"
-                  aria-label="Chỉnh sửa thông tin cá nhân"
-                >
-                  <Edit3 className="h-4 w-4" />
-                </button>
               </h2>
               <Badge
                 variant="outline"
-                className={`uppercase tracking-wider py-0.5 ${
+                className={`uppercase tracking-wider py-0.5 whitespace-nowrap shrink-0 ${
                   isKycVerified
                     ? 'bg-success-soft text-success border-success/20'
                     : 'bg-warning-soft text-warning border-warning/20'
@@ -149,6 +141,16 @@ export function ProfileHeader({
                 )}
               </Badge>
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setShowEditModal(true)}
+              aria-label="Sửa hồ sơ cá nhân"
+              className="min-h-11 rounded-full px-4 focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <Edit3 className="h-4 w-4 shrink-0" />
+              Sửa hồ sơ
+            </Button>
             <div className="flex flex-wrap items-center gap-4 text-xs text-muted font-body">
               <p>
                 Email: <span className="text-fg font-medium">{userEmail}</span>
