@@ -7,7 +7,7 @@ interface ApplyPageRouteProps {
 }
 
 export const metadata: Metadata = {
-  title: 'Đặt thuê căn hộ | TH-PropTech',
+  title: 'Đăng ký thuê căn hộ | TH-PropTech',
   description:
     'Hoàn tất hồ sơ đăng ký thuê căn hộ và xác nhận cam kết trực tuyến.',
 }

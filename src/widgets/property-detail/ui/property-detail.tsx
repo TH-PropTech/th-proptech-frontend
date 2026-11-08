@@ -17,20 +17,20 @@ import { Property360Modal } from './components/property-360-modal'
 import { PropertyReviews } from './components/property-reviews'
 import { LandlordChatModal } from './components/landlord-chat-modal'
 import { PropertyDecisionActions } from './components/property-decision-actions'
+import { RentalCtaCard } from './components/rental-cta-card'
 import { PriceTrendPanel } from './components/price-trend-panel'
 import { CostBreakdownPanel } from './components/cost-breakdown-panel'
 import { RentCalculator } from './components/rent-calculator'
 import { AnalyticsExplainModal } from './components/analytics-explain-modal'
 import { apiClient } from '@/shared/api/api-client'
 import Link from 'next/link'
-import type { Route } from 'next'
 import { Button } from '@/shared/ui/button'
+import { cn } from '@/shared/lib/utils'
 import {
   Compass,
   CheckCircle2,
   Phone,
   Mail,
-  FileText,
   Coins,
   Sparkles,
   Scale,
@@ -254,12 +254,13 @@ export function PropertyDetail(): React.ReactElement {
   const apartmentResourceId = propertyId || property.id
   const availability = getRentalAvailabilityPresentation(property)
   const price = property.priceNum ? property.priceNum * 1_000_000 : 0
+  const shouldShowRentalCta = !!(viewer?.roles?.includes('tenant') && !isOwner)
 
   return (
     <div className="min-h-screen bg-bg text-fg selection:bg-primary/20 selection:text-primary relative">
       <HomeHeader />
 
-      <main className="w-full">
+      <main className={cn('w-full', shouldShowRentalCta && 'pb-24 lg:pb-0')}>
         {/* Premium Banner Hero Section (Warm Cream Design with Topography Overlay) */}
         <PropertyDetailHero property={property} />
 
@@ -268,39 +269,16 @@ export function PropertyDetail(): React.ReactElement {
           <PropertyGallery gallery={property.gallery || []} />
         </section>
 
-        {/* Single toolbar: tools + freshness on the left, primary CTA on the right */}
-        <section className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-6 pt-3 md:px-10">
+        {/* Single toolbar: tools + freshness on the left */}
+        <section
+          data-testid="property-toolbar"
+          className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-6 pt-3 md:px-10"
+        >
           <PropertyDecisionActions
             propertyId={apartmentResourceId}
             title={property.title}
           />
           <FreshnessBadge listingId={apartmentResourceId} />
-          {viewer?.roles?.includes('tenant') && !isOwner ? (
-            availability.isApplicationAllowed ? (
-              <Button
-                asChild
-                className="ml-auto flex items-center gap-2 rounded-2xl bg-primary text-white shadow-sm hover:bg-primary-hover"
-              >
-                <Link
-                  href={`/properties/${apartmentResourceId}/apply` as Route}
-                >
-                  <FileText aria-hidden="true" className="h-4 w-4" />
-                  <span>Đặt thuê căn hộ</span>
-                </Link>
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                disabled
-                aria-label={`Không thể đặt thuê: ${availability.label}`}
-                data-testid="rental-application-unavailable"
-                className="ml-auto flex items-center gap-2 rounded-2xl bg-surface-muted text-muted shadow-sm"
-              >
-                <FileText aria-hidden="true" className="h-4 w-4" />
-                <span>Không thể đặt thuê · {availability.label}</span>
-              </Button>
-            )
-          ) : null}
         </section>
 
         {/* 360 Tour Interactive CTA Banner */}
@@ -476,6 +454,15 @@ export function PropertyDetail(): React.ReactElement {
           </div>
 
           <div className="space-y-4">
+            {shouldShowRentalCta ? (
+              <RentalCtaCard
+                propertyId={apartmentResourceId}
+                priceNum={property.priceNum}
+                priceText={property.price}
+                availability={availability}
+              />
+            ) : null}
+
             {/* Amenities Checklist */}
             <div className="bg-white border border-border rounded-3xl p-4 shadow-sm">
               <h3 className="font-marketing text-base font-bold text-fg mb-3 flex items-center gap-2">

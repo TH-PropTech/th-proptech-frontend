@@ -175,7 +175,7 @@ describe('RentalApplicationApply Widget', () => {
     render(<RentalApplicationApply apartmentId="apt-101" />)
     expect(
       screen.getByRole('heading', {
-        name: /Đặt thuê: Căn hộ Masteri Thảo Điền/i,
+        name: /Đăng ký thuê: Căn hộ Masteri Thảo Điền/i,
       })
     ).toBeInTheDocument()
     expect(screen.getByTestId('apply-step-info-form')).toBeInTheDocument()

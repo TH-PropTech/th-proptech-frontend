@@ -212,12 +212,12 @@ export function ApplyDialog({
           data-testid="rental-application-trigger"
         >
           <FileText className="h-4 w-4" />
-          Đặt thuê căn hộ
+          Đăng ký thuê
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto bg-surface">
         <DialogHeader>
-          <DialogTitle>Đặt thuê căn hộ</DialogTitle>
+          <DialogTitle>Gửi hồ sơ thuê căn hộ</DialogTitle>
           <DialogDescription>
             Kiểm tra thông tin, chọn gói thuê và xác nhận yêu cầu trước khi gửi
             chủ nhà.
@@ -230,7 +230,7 @@ export function ApplyDialog({
           <Message icon={<AlertCircle className="h-4 w-4" />} text={error} />
         ) : null}
         {!loading && context && !context.enabled ? (
-          <Message text="Luồng đặt thuê đang tạm tắt để bảo trì." />
+          <Message text="Luồng đăng ký thuê đang tạm tắt để bảo trì." />
         ) : null}
         {!loading && context && context.enabled && !context.eligible ? (
           <Message text="Căn hộ hiện chưa đủ điều kiện nhận yêu cầu thuê." />
