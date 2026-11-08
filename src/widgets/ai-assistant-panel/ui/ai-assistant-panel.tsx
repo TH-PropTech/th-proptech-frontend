@@ -314,7 +314,7 @@ export function AiAssistantPanel(): React.ReactElement {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group flex items-end justify-center rounded-3xl bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C65A3A]"
+          className="group flex items-end justify-center rounded-3xl bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
           title="Mở Trợ lý ảo TH-PropTech"
           aria-label="Mở Trợ lý ảo TH-PropTech"
         >
@@ -328,13 +328,13 @@ export function AiAssistantPanel(): React.ReactElement {
 
       {/* Glassmorphism Chat Panel */}
       {isOpen && (
-        <div className="flex flex-col w-[calc(100vw-2rem)] max-w-sm sm:w-96 h-[520px] sm:h-[550px] bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border border-zinc-200/50 dark:border-zinc-800/50 shadow-2xl rounded-2xl overflow-hidden transition-all duration-300 transform scale-100 origin-bottom-right">
+        <div className="flex flex-col w-[calc(100vw-2rem)] max-w-sm sm:w-96 h-[520px] sm:h-[550px] bg-[var(--bg)] border border-[var(--border-strong)] shadow-2xl rounded-2xl overflow-hidden transition-all duration-300 transform scale-100 origin-bottom-right">
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 bg-[#C65A3A] text-white">
+          <div className="flex items-center justify-between px-4 py-3 bg-[var(--primary)] text-white">
             <div className="flex items-center gap-2.5">
               <div className="relative h-9 w-9 bg-white/10 rounded-xl flex items-center justify-center shadow-sm border border-white/20">
                 <AiMascot size={28} headOnly />
-                <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-[#C65A3A]" />
+                <span className="absolute bottom-0 right-0 block h-2.5 w-2.5 rounded-full bg-[var(--success)] ring-2 ring-[var(--primary)]" />
               </div>
               <span className="font-semibold text-sm">
                 Trợ lý ảo TH-PropTech
@@ -347,8 +347,9 @@ export function AiAssistantPanel(): React.ReactElement {
                 <button
                   type="button"
                   onClick={handleClearHistory}
-                  className="p-1 rounded hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+                  className="flex h-10 w-10 items-center justify-center rounded hover:bg-white/10 text-white/80 hover:text-white transition-colors"
                   title="Xóa lịch sử chat"
+                  aria-label="Xóa lịch sử chat"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -358,7 +359,8 @@ export function AiAssistantPanel(): React.ReactElement {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+                className="flex h-10 w-10 items-center justify-center rounded hover:bg-white/10 text-white/80 hover:text-white transition-colors"
+                aria-label="Đóng trợ lý ảo"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -368,7 +370,7 @@ export function AiAssistantPanel(): React.ReactElement {
           {/* Chat Messages */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
             {messages.length === 0 && !isTyping && (
-              <div className="flex flex-col items-center justify-center h-full text-center p-6 text-zinc-400 space-y-3">
+              <div className="flex flex-col items-center justify-center h-full text-center p-6 text-[var(--muted)] space-y-3">
                 <AiMascot size={110} isAnimated />
                 <p className="text-xs">
                   Chưa có cuộc hội thoại nào. Hãy nhập tin nhắn bên dưới hoặc
@@ -387,8 +389,8 @@ export function AiAssistantPanel(): React.ReactElement {
                   <div
                     className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${
                       isUser
-                        ? 'bg-[#C65A3A] text-white rounded-br-none'
-                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 rounded-bl-none border border-zinc-200/20'
+                        ? 'bg-[var(--primary)] text-white rounded-br-none'
+                        : 'bg-[var(--surface)] text-[var(--fg)] rounded-bl-none border border-[var(--border)] shadow-sm'
                     }`}
                   >
                     {isUser ? (
@@ -403,15 +405,15 @@ export function AiAssistantPanel(): React.ReactElement {
                         type="button"
                         onClick={() => handleRetry(msg.id, msg.retryText ?? '')}
                         disabled={isTyping}
-                        className="mt-2 rounded-full border border-[#C65A3A] px-3 py-1 text-xs font-medium text-[#C65A3A] transition-colors hover:bg-[#C65A3A] hover:text-white disabled:opacity-50"
+                        className="mt-2 rounded-full border border-[var(--primary)] px-3 py-1 text-xs font-medium text-[var(--primary)] transition-colors hover:bg-[var(--primary)] hover:text-white disabled:opacity-50"
                       >
                         Thử lại
                       </button>
                     )}
 
                     {msg.legalCitations && msg.legalCitations.length > 0 && (
-                      <div className="mt-2 space-y-1.5 border-t border-zinc-200/70 pt-2 dark:border-zinc-700">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-500">
+                      <div className="mt-2 space-y-1.5 border-t border-[var(--border)] pt-2">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
                           Căn cứ trích dẫn
                         </p>
                         {msg.legalCitations.map((citation, idx) => {
@@ -427,7 +429,7 @@ export function AiAssistantPanel(): React.ReactElement {
                           return (
                             <div
                               key={`${citation.title}-${idx}`}
-                              className="rounded-lg bg-[#FDF3F0] px-2.5 py-1.5 dark:bg-zinc-900"
+                              className="rounded-lg bg-[var(--primary-soft)] px-2.5 py-1.5"
                             >
                               {isHttpUrl ? (
                                 <a
@@ -435,17 +437,17 @@ export function AiAssistantPanel(): React.ReactElement {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   title={citation.url}
-                                  className="text-[11px] font-medium text-[#C65A3A] underline-offset-2 hover:underline"
+                                  className="text-[11px] font-medium text-[var(--primary)] underline-offset-2 hover:underline"
                                 >
                                   {label}
                                 </a>
                               ) : (
-                                <span className="text-[11px] font-medium text-[#C65A3A]">
+                                <span className="text-[11px] font-medium text-[var(--primary)]">
                                   {label}
                                 </span>
                               )}
                               {detail && (
-                                <p className="mt-0.5 text-[10px] text-zinc-500">
+                                <p className="mt-0.5 text-[11px] text-[var(--muted)]">
                                   {detail}
                                 </p>
                               )}
@@ -460,7 +462,7 @@ export function AiAssistantPanel(): React.ReactElement {
                         {msg.propertyCards.map((card, idx) => (
                           <div
                             key={card.id || idx}
-                            className="snap-start shrink-0 w-56 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-md transition-shadow hover:shadow-lg"
+                            className="snap-start shrink-0 w-56 bg-[var(--surface-raised)] border border-[var(--border)] rounded-xl overflow-hidden shadow-md transition-shadow hover:shadow-lg"
                           >
                             <Image
                               unoptimized
@@ -471,28 +473,28 @@ export function AiAssistantPanel(): React.ReactElement {
                               className="h-24 w-full object-cover"
                             />
                             <div className="p-2.5 space-y-1">
-                              <h4 className="font-semibold text-[11px] text-zinc-900 dark:text-white truncate">
+                              <h4 className="font-semibold text-xs text-[var(--fg)] line-clamp-2 break-words">
                                 {card.title}
                               </h4>
-                              <p className="text-[9px] text-zinc-400 truncate">
+                              <p className="text-[11px] text-[var(--muted)] break-words">
                                 {card.location}
                               </p>
                               {(card.landlordName || card.landlordPhone) && (
-                                <p className="text-[8px] text-[#C65A3A] font-semibold truncate">
+                                <p className="text-[11px] text-[var(--primary)] font-semibold break-words">
                                   Chủ: {card.landlordName || 'Chưa rõ'}{' '}
                                   {card.landlordPhone
                                     ? `(${card.landlordPhone})`
                                     : ''}
                                 </p>
                               )}
-                              <div className="flex items-center justify-between pt-1">
-                                <span className="font-bold text-[10px] text-[#C65A3A]">
+                              <div className="flex flex-col gap-2 pt-1">
+                                <span className="font-bold text-sm text-[var(--primary)]">
                                   {formatPrice(card.price)}
                                 </span>
-                                <div className="flex gap-1">
+                                <div className="flex gap-2">
                                   <Link
                                     href={`/properties/${card.id}`}
-                                    className="text-[9px] bg-[#C65A3A] hover:bg-[#A54B2F] text-white px-2 py-0.5 rounded transition-colors font-medium flex items-center"
+                                    className="flex-1 min-h-10 justify-center text-[11px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white px-2 rounded-md transition-colors font-medium flex items-center"
                                   >
                                     Chi tiết
                                   </Link>
@@ -502,7 +504,7 @@ export function AiAssistantPanel(): React.ReactElement {
                                         `Đặt lịch xem căn hộ "${card.title}"`
                                       )
                                     }}
-                                    className="text-[9px] border border-[#C65A3A] hover:bg-[#FDF3F0] text-[#C65A3A] px-1.5 py-0.5 rounded transition-colors font-medium"
+                                    className="flex-1 min-h-10 text-[11px] border border-[var(--primary)] hover:bg-[var(--primary-soft)] text-[var(--primary)] px-2 rounded-md transition-colors font-medium"
                                   >
                                     Đặt lịch
                                   </button>
@@ -514,7 +516,7 @@ export function AiAssistantPanel(): React.ReactElement {
                       </div>
                     ) : (
                       msg.propertyCard && (
-                        <div className="mt-3 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-md max-w-xs transition-shadow hover:shadow-lg">
+                        <div className="mt-3 bg-[var(--surface-raised)] border border-[var(--border)] rounded-xl overflow-hidden shadow-md max-w-xs transition-shadow hover:shadow-lg">
                           <Image
                             unoptimized
                             src={msg.propertyCard.image}
@@ -524,15 +526,15 @@ export function AiAssistantPanel(): React.ReactElement {
                             className="h-28 w-full object-cover"
                           />
                           <div className="p-3 space-y-1">
-                            <h4 className="font-semibold text-xs text-zinc-900 dark:text-white truncate">
+                            <h4 className="font-semibold text-xs text-[var(--fg)] line-clamp-2 break-words">
                               {msg.propertyCard.title}
                             </h4>
-                            <p className="text-[10px] text-zinc-400">
+                            <p className="text-[11px] text-[var(--muted)]">
                               {msg.propertyCard.location}
                             </p>
                             {(msg.propertyCard.landlordName ||
                               msg.propertyCard.landlordPhone) && (
-                              <p className="text-[9px] text-[#C65A3A] font-semibold mt-0.5">
+                              <p className="text-[11px] text-[var(--primary)] font-semibold mt-0.5">
                                 Chủ:{' '}
                                 {msg.propertyCard.landlordName || 'Chưa rõ'}{' '}
                                 {msg.propertyCard.landlordPhone
@@ -540,14 +542,14 @@ export function AiAssistantPanel(): React.ReactElement {
                                   : ''}
                               </p>
                             )}
-                            <div className="flex items-center justify-between pt-1">
-                              <span className="font-bold text-xs text-[#C65A3A]">
+                            <div className="flex flex-col gap-2 pt-1">
+                              <span className="font-bold text-sm text-[var(--primary)]">
                                 {formatPrice(msg.propertyCard.price)}
                               </span>
-                              <div className="flex gap-1.5">
+                              <div className="flex gap-2">
                                 <Link
                                   href={`/properties/${msg.propertyCard.id}`}
-                                  className="text-[10px] bg-[#C65A3A] hover:bg-[#A54B2F] text-white px-2.5 py-1 rounded-md transition-colors font-medium flex items-center"
+                                  className="flex-1 min-h-10 justify-center text-[11px] bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-white px-2 rounded-md transition-colors font-medium flex items-center"
                                 >
                                   Chi tiết
                                 </Link>
@@ -559,7 +561,7 @@ export function AiAssistantPanel(): React.ReactElement {
                                       )
                                     }
                                   }}
-                                  className="text-[10px] border border-[#C65A3A] hover:bg-[#FDF3F0] text-[#C65A3A] px-2 py-1 rounded-md transition-colors font-medium"
+                                  className="flex-1 min-h-10 text-[11px] border border-[var(--primary)] hover:bg-[var(--primary-soft)] text-[var(--primary)] px-2 rounded-md transition-colors font-medium"
                                 >
                                   Đặt lịch
                                 </button>
@@ -603,17 +605,17 @@ export function AiAssistantPanel(): React.ReactElement {
 
             {isTyping && (
               <div className="flex justify-start">
-                <div className="bg-zinc-100 dark:bg-zinc-800 rounded-2xl rounded-bl-none px-4 py-2.5 text-zinc-400 text-xs flex items-center gap-1.5 border border-zinc-200/20">
+                <div className="bg-[var(--surface)] rounded-2xl rounded-bl-none px-4 py-2.5 text-[var(--muted)] text-xs flex items-center gap-1.5 border border-[var(--border)] shadow-sm">
                   <span
-                    className="h-1.5 w-1.5 bg-zinc-400 rounded-full animate-bounce"
+                    className="h-1.5 w-1.5 bg-[var(--subtle)] rounded-full animate-bounce"
                     style={{ animationDelay: '0ms' }}
                   />
                   <span
-                    className="h-1.5 w-1.5 bg-zinc-400 rounded-full animate-bounce"
+                    className="h-1.5 w-1.5 bg-[var(--subtle)] rounded-full animate-bounce"
                     style={{ animationDelay: '150ms' }}
                   />
                   <span
-                    className="h-1.5 w-1.5 bg-zinc-400 rounded-full animate-bounce"
+                    className="h-1.5 w-1.5 bg-[var(--subtle)] rounded-full animate-bounce"
                     style={{ animationDelay: '300ms' }}
                   />
                 </div>
@@ -624,12 +626,12 @@ export function AiAssistantPanel(): React.ReactElement {
           </div>
 
           {/* Quick Suggestions */}
-          <div className="relative px-7 py-2 bg-zinc-50/50 dark:bg-zinc-950/20 border-t border-zinc-100 dark:border-zinc-800/40 group">
+          <div className="relative px-7 py-2 bg-[var(--surface)] border-t border-[var(--border)] group">
             {/* Slide Left Button */}
             <button
               type="button"
               onClick={() => scrollSuggestions('left')}
-              className="absolute left-1 top-1/2 -translate-y-1/2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white/90 dark:bg-zinc-800/90 border border-zinc-200/50 dark:border-zinc-700/50 text-[#C65A3A] shadow-sm hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+              className="absolute left-1 top-1/2 -translate-y-1/2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--primary)] shadow-sm hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
               title="Cuộn sang trái"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
@@ -644,7 +646,7 @@ export function AiAssistantPanel(): React.ReactElement {
                   key={prompt}
                   type="button"
                   onClick={() => handleSend(prompt)}
-                  className="text-[10px] bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[#C65A3A] font-medium px-3 py-1.5 rounded-full transition-colors focus:outline-none"
+                  className="text-[11px] bg-[var(--primary-soft)] hover:bg-[var(--border)] text-[var(--primary)] font-medium px-3 py-2 rounded-full transition-colors focus:outline-none"
                 >
                   {prompt}
                 </button>
@@ -655,7 +657,7 @@ export function AiAssistantPanel(): React.ReactElement {
             <button
               type="button"
               onClick={() => scrollSuggestions('right')}
-              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-white/90 dark:bg-zinc-800/90 border border-zinc-200/50 dark:border-zinc-700/50 text-[#C65A3A] shadow-sm hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+              className="absolute right-1 top-1/2 -translate-y-1/2 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--primary)] shadow-sm hover:scale-105 active:scale-95 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
               title="Cuộn sang phải"
             >
               <ChevronRight className="h-3.5 w-3.5" />
@@ -668,19 +670,20 @@ export function AiAssistantPanel(): React.ReactElement {
               e.preventDefault()
               handleSend(inputValue)
             }}
-            className="flex items-center gap-2 p-3 bg-white dark:bg-zinc-900 border-t border-zinc-100 dark:border-zinc-800"
+            className="flex items-center gap-2 p-3 bg-[var(--surface)] border-t border-[var(--border)]"
           >
             <input
               type="text"
               value={inputValue}
               onChange={e => setInputValue(e.target.value)}
               placeholder="Hỏi trợ lý AI..."
-              className="flex-1 px-3 py-2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl text-sm focus:outline-none focus:border-[#C65A3A] dark:focus:border-[#C65A3A] text-zinc-800 dark:text-zinc-200"
+              className="flex-1 px-3 py-2 bg-[var(--surface-muted)] border border-[var(--border)] rounded-xl text-sm placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--primary)] text-[var(--fg)]"
             />
             <button
               type="submit"
               disabled={!inputValue.trim()}
-              className="flex items-center justify-center h-9 w-9 rounded-xl bg-[#C65A3A] hover:bg-[#A54B2F] disabled:bg-zinc-200 dark:disabled:bg-zinc-800 disabled:text-zinc-400 text-white transition-colors"
+              aria-label="Gửi tin nhắn"
+              className="flex items-center justify-center h-11 w-11 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] disabled:bg-[var(--border)] disabled:text-[var(--subtle)] text-white transition-colors"
             >
               <Send className="h-4 w-4" />
             </button>
@@ -688,13 +691,13 @@ export function AiAssistantPanel(): React.ReactElement {
 
           {/* Custom Confirmation Modal Overlay */}
           {showClearConfirm && (
-            <div className="absolute inset-0 z-50 flex items-center justify-center bg-zinc-950/40 backdrop-blur-sm p-6">
-              <div className="bg-white dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/50 rounded-2xl shadow-2xl p-5 w-full max-w-[280px] space-y-4 transform scale-100 transition-all duration-200">
+            <div className="absolute inset-0 z-50 flex items-center justify-center bg-[color-mix(in_srgb,var(--fg)_40%,transparent)] backdrop-blur-sm p-6">
+              <div className="bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl p-5 w-full max-w-[280px] space-y-4 transform scale-100 transition-all duration-200">
                 <div className="text-center space-y-1.5">
-                  <h4 className="font-semibold text-sm text-zinc-900 dark:text-white">
+                  <h4 className="font-semibold text-sm text-[var(--fg)]">
                     Xóa lịch sử chat
                   </h4>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                  <p className="text-xs text-[var(--muted)] leading-relaxed">
                     Bạn có chắc chắn muốn xóa toàn bộ lịch sử trò chuyện? Hành
                     động này không thể hoàn tác.
                   </p>
@@ -703,7 +706,7 @@ export function AiAssistantPanel(): React.ReactElement {
                   <button
                     type="button"
                     onClick={() => setShowClearConfirm(false)}
-                    className="flex-1 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 rounded-xl transition-colors focus:outline-none"
+                    className="flex-1 min-h-10 py-2 text-xs font-medium text-[var(--fg)] bg-[var(--surface-muted)] hover:bg-[var(--border)] rounded-xl transition-colors focus:outline-none"
                   >
                     Hủy
                   </button>
@@ -713,7 +716,7 @@ export function AiAssistantPanel(): React.ReactElement {
                       setShowClearConfirm(false)
                       await executeClearHistory()
                     }}
-                    className="flex-1 py-2 text-xs font-medium text-white bg-gradient-to-tr from-[#C65A3A] to-[#E28766] hover:scale-[1.02] active:scale-[0.98] rounded-xl transition-all focus:outline-none shadow-md shadow-orange-500/10"
+                    className="flex-1 min-h-10 py-2 text-xs font-medium text-white bg-[var(--primary)] hover:bg-[var(--primary-hover)] active:scale-[0.98] rounded-xl transition-all focus:outline-none shadow-md"
                   >
                     Xóa sạch
                   </button>
@@ -858,7 +861,7 @@ function BookingRequestCard({
             </span>
           </div>
           <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold border"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border"
             style={{
               backgroundColor: 'var(--success-soft)',
               borderColor: 'var(--success)',
@@ -877,7 +880,7 @@ function BookingRequestCard({
         <div className="p-3.5 space-y-3">
           <div>
             <span
-              className="text-[9px] uppercase tracking-wider font-semibold"
+              className="text-[11px] uppercase tracking-wider font-semibold"
               style={{ color: 'var(--subtle)' }}
             >
               Căn hộ
@@ -899,7 +902,7 @@ function BookingRequestCard({
           >
             <div className="space-y-0.5">
               <div
-                className="flex items-center gap-1 text-[9px] font-medium"
+                className="flex items-center gap-1 text-[11px] font-medium"
                 style={{ color: 'var(--muted)' }}
               >
                 <Calendar className="w-2.5 h-2.5" />
@@ -914,7 +917,7 @@ function BookingRequestCard({
             </div>
             <div className="space-y-0.5">
               <div
-                className="flex items-center gap-1 text-[9px] font-medium"
+                className="flex items-center gap-1 text-[11px] font-medium"
                 style={{ color: 'var(--muted)' }}
               >
                 {selectedMethod === 'video' ? (
@@ -941,11 +944,11 @@ function BookingRequestCard({
 
           {(fullName.trim() || phone.trim()) && (
             <div
-              className="flex items-center justify-between text-[10px] px-0.5 border-t border-dashed pt-2"
+              className="flex items-center justify-between text-[11px] px-0.5 border-t border-dashed pt-2"
               style={{ borderColor: 'var(--border)' }}
             >
               <span
-                className="flex items-center gap-1 text-[10px] font-medium"
+                className="flex items-center gap-1 text-[11px] font-medium"
                 style={{ color: 'var(--muted)' }}
               >
                 <User className="w-3 h-3" style={{ color: 'var(--subtle)' }} />
@@ -953,7 +956,7 @@ function BookingRequestCard({
               </span>
               {phone.trim() && (
                 <span
-                  className="flex items-center gap-1 font-mono text-[10px] font-semibold"
+                  className="flex items-center gap-1 font-mono text-[11px] font-semibold"
                   style={{ color: 'var(--fg)' }}
                 >
                   <Phone
@@ -967,7 +970,7 @@ function BookingRequestCard({
           )}
 
           <p
-            className="text-[9px] text-center italic"
+            className="text-[11px] text-center italic"
             style={{ color: 'var(--muted)' }}
           >
             Chủ nhà sẽ liên hệ trước giờ hẹn để xác nhận với bạn.
@@ -1010,7 +1013,7 @@ function BookingRequestCard({
             Lên lịch xem phòng
           </h4>
           <p
-            className="text-[10px] line-clamp-1 font-medium"
+            className="text-[11px] line-clamp-1 font-medium"
             style={{ color: 'var(--muted)' }}
           >
             {request.apartmentTitle}
@@ -1022,7 +1025,7 @@ function BookingRequestCard({
         {/* Method Switcher - Segmented Control */}
         <div className="space-y-1">
           <label
-            className="text-[10px] font-semibold block"
+            className="text-[11px] font-semibold block"
             style={{ color: 'var(--muted)' }}
           >
             Hình thức xem phòng
@@ -1034,7 +1037,7 @@ function BookingRequestCard({
             <button
               type="button"
               onClick={() => setSelectedMethod('onsite')}
-              className="text-[10px] py-1.5 rounded-lg font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              className="text-[11px] py-1.5 rounded-lg font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               style={{
                 backgroundColor:
                   selectedMethod === 'onsite'
@@ -1055,7 +1058,7 @@ function BookingRequestCard({
             <button
               type="button"
               onClick={() => setSelectedMethod('video')}
-              className="text-[10px] py-1.5 rounded-lg font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+              className="text-[11px] py-1.5 rounded-lg font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               style={{
                 backgroundColor:
                   selectedMethod === 'video' ? 'var(--surface)' : 'transparent',
@@ -1077,7 +1080,7 @@ function BookingRequestCard({
         {/* Date Selector */}
         <div className="space-y-1">
           <label
-            className="text-[10px] font-semibold block"
+            className="text-[11px] font-semibold block"
             style={{ color: 'var(--muted)' }}
           >
             Chọn ngày
@@ -1102,11 +1105,11 @@ function BookingRequestCard({
                     fontWeight: isSelected ? 600 : 500,
                   }}
                 >
-                  <span className="block text-[10px] leading-tight">
+                  <span className="block text-[11px] leading-tight">
                     {d.label}
                   </span>
                   <span
-                    className="block text-[9px] font-mono leading-tight mt-0.5"
+                    className="block text-[11px] font-mono leading-tight mt-0.5"
                     style={{
                       color: isSelected ? 'var(--primary)' : 'var(--muted)',
                     }}
@@ -1122,7 +1125,7 @@ function BookingRequestCard({
         {/* Time Selector */}
         <div className="space-y-1">
           <label
-            className="text-[10px] font-semibold block"
+            className="text-[11px] font-semibold block"
             style={{ color: 'var(--muted)' }}
           >
             Chọn giờ
@@ -1135,7 +1138,7 @@ function BookingRequestCard({
                   key={t}
                   type="button"
                   onClick={() => setSelectedTime(t)}
-                  className="px-2.5 py-1 rounded-lg border text-[10px] font-mono transition-all cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg border text-[11px] font-mono transition-all cursor-pointer"
                   style={{
                     backgroundColor: isSelected
                       ? 'var(--primary)'
@@ -1143,7 +1146,7 @@ function BookingRequestCard({
                     borderColor: isSelected
                       ? 'var(--primary)'
                       : 'var(--border)',
-                    color: isSelected ? '#ffffff' : 'var(--fg)',
+                    color: isSelected ? 'var(--surface)' : 'var(--fg)',
                     fontWeight: isSelected ? 600 : 500,
                   }}
                 >
@@ -1160,7 +1163,7 @@ function BookingRequestCard({
           style={{ borderColor: 'var(--border)' }}
         >
           <label
-            className="text-[10px] font-semibold block"
+            className="text-[11px] font-semibold block"
             style={{ color: 'var(--muted)' }}
           >
             Thông tin người xem
@@ -1208,7 +1211,7 @@ function BookingRequestCard({
             </div>
             {!isPhoneValid && (
               <span
-                className="text-[9px] block px-1 font-medium"
+                className="text-[11px] block px-1 font-medium"
                 style={{ color: 'var(--danger)' }}
               >
                 Số điện thoại phải gồm 10 chữ số (bắt đầu bằng 0)
@@ -1231,7 +1234,7 @@ function BookingRequestCard({
             color:
               !selectedDate || !selectedTime || !isPhoneValid
                 ? 'var(--muted)'
-                : '#ffffff',
+                : 'var(--surface)',
           }}
         >
           <span>Xác nhận lịch xem</span>

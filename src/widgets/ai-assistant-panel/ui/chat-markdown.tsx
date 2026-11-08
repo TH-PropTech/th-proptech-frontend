@@ -24,7 +24,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
       out.push(
         <code
           key={key}
-          className="rounded bg-zinc-200/70 px-1 py-0.5 text-[0.85em] dark:bg-zinc-700"
+          className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[0.85em]"
         >
           {token.slice(1, -1)}
         </code>
@@ -56,7 +56,7 @@ function ExternalLink({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="break-all text-[#C65A3A] underline underline-offset-2"
+      className="break-all text-[var(--primary)] underline underline-offset-2"
     >
       {label}
     </a>
@@ -177,7 +177,7 @@ export function ChatMarkdown({ text }: { text: string }): React.ReactElement {
                     {(head ?? []).map((cell, j) => (
                       <th
                         key={`${key}-h${j}`}
-                        className="border border-zinc-300/70 px-2 py-1 text-left font-semibold dark:border-zinc-600"
+                        className="border border-[var(--border)] px-2 py-1 text-left font-semibold"
                       >
                         {renderInline(cell, `${key}-h${j}`)}
                       </th>
@@ -190,7 +190,7 @@ export function ChatMarkdown({ text }: { text: string }): React.ReactElement {
                       {row.map((cell, c) => (
                         <td
                           key={`${key}-r${r}c${c}`}
-                          className="border border-zinc-300/70 px-2 py-1 align-top dark:border-zinc-600"
+                          className="border border-[var(--border)] px-2 py-1 align-top"
                         >
                           {renderInline(cell, `${key}-r${r}c${c}`)}
                         </td>
