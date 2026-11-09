@@ -1,4 +1,10 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react'
+import {
+  render,
+  screen,
+  waitFor,
+  fireEvent,
+  within,
+} from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ApartmentItem } from '@/entities/properties'
 import { PropertyDetail } from './property-detail'
@@ -136,19 +142,28 @@ describe('PropertyDetail backend resource identity', () => {
 
     render(<PropertyDetail />)
 
-    const applyLink = await screen.findByRole('link', {
-      name: /Đặt thuê căn hộ/i,
+    const applyLinks = await screen.findAllByRole('link', {
+      name: /Đăng ký thuê/i,
     })
-    expect(applyLink).toBeInTheDocument()
-    expect(applyLink).toHaveAttribute(
-      'href',
-      '/properties/6a811b784cb8ecf7051f5e8d/apply'
-    )
-    expect(applyLink).toHaveClass(
-      'bg-primary',
-      'hover:bg-primary-hover',
-      'rounded-2xl'
-    )
+    expect(applyLinks).toHaveLength(2)
+    for (const applyLink of applyLinks) {
+      expect(applyLink).toBeInTheDocument()
+      expect(applyLink).toHaveAttribute(
+        'href',
+        '/properties/6a811b784cb8ecf7051f5e8d/apply'
+      )
+    }
+
+    const desktopCard = screen.getByTestId('rental-cta-card')
+    expect(desktopCard).toHaveClass('hidden', 'lg:block')
+
+    const bottomBar = screen.getByTestId('rental-cta-bottom-bar')
+    expect(bottomBar).toHaveClass('lg:hidden')
+
+    const toolbar = screen.getByTestId('property-toolbar')
+    expect(
+      within(toolbar).queryByRole('link', { name: /Đăng ký thuê/i })
+    ).not.toBeInTheDocument()
   })
 
   it('disables the tenant application action when the availability projection is not available', async () => {
@@ -164,12 +179,17 @@ describe('PropertyDetail backend resource identity', () => {
 
     render(<PropertyDetail />)
 
-    const unavailableAction = await screen.findByRole('button', {
-      name: 'Không thể đặt thuê: Đã đặt cọc',
-    })
-    expect(unavailableAction).toBeDisabled()
+    const unavailableButtons = await screen.findAllByTestId(
+      'rental-application-unavailable'
+    )
+    expect(unavailableButtons).toHaveLength(2)
+    for (const btn of unavailableButtons) {
+      expect(btn).toBeDisabled()
+      expect(btn).toHaveTextContent('Chưa nhận hồ sơ')
+    }
+    expect(screen.getAllByText('Đã đặt cọc').length).toBeGreaterThan(0)
     expect(
-      screen.queryByRole('link', { name: /Đặt thuê căn hộ/i })
+      screen.queryByRole('link', { name: /Đăng ký thuê/i })
     ).not.toBeInTheDocument()
   })
 
@@ -187,11 +207,11 @@ describe('PropertyDetail backend resource identity', () => {
     })
 
     const view = render(<PropertyDetail />)
-    expect(
-      await screen.findByRole('button', {
-        name: 'Không thể đặt thuê: Có người giữ chỗ',
-      })
-    ).toBeDisabled()
+    const unavailableButtons = await screen.findAllByTestId(
+      'rental-application-unavailable'
+    )
+    expect(unavailableButtons[0]).toBeDisabled()
+    expect(unavailableButtons[0]).toHaveTextContent('Chưa nhận hồ sơ')
 
     mocks.useParams.mockReturnValue({ id: 'apt-2' })
     mocks.get.mockResolvedValueOnce({
@@ -203,9 +223,8 @@ describe('PropertyDetail backend resource identity', () => {
     view.rerender(<PropertyDetail />)
 
     await waitFor(() => {
-      expect(
-        screen.getByRole('link', { name: /Đặt thuê căn hộ/i })
-      ).toHaveAttribute('href', '/properties/apt-2/apply')
+      const links = screen.getAllByRole('link', { name: /Đăng ký thuê/i })
+      expect(links[0]).toHaveAttribute('href', '/properties/apt-2/apply')
     })
   })
 
@@ -240,10 +259,14 @@ describe('PropertyDetail backend resource identity', () => {
 
       await screen.findByTestId('booking-id')
       expect(
-        screen.queryByRole('link', { name: /Đặt thuê căn hộ/i })
+        screen.queryByRole('link', { name: /Đăng ký thuê/i })
       ).not.toBeInTheDocument()
       expect(
         screen.queryByTestId('rental-application-unavailable')
+      ).not.toBeInTheDocument()
+      expect(screen.queryByTestId('rental-cta-card')).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId('rental-cta-bottom-bar')
       ).not.toBeInTheDocument()
     })
 
@@ -258,7 +281,11 @@ describe('PropertyDetail backend resource identity', () => {
 
       await screen.findByTestId('booking-id')
       expect(
-        screen.queryByRole('link', { name: /Đặt thuê căn hộ/i })
+        screen.queryByRole('link', { name: /Đăng ký thuê/i })
+      ).not.toBeInTheDocument()
+      expect(screen.queryByTestId('rental-cta-card')).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId('rental-cta-bottom-bar')
       ).not.toBeInTheDocument()
     })
 
@@ -271,9 +298,10 @@ describe('PropertyDetail backend resource identity', () => {
 
       render(<PropertyDetail />)
 
-      expect(
-        await screen.findByRole('link', { name: /Đặt thuê căn hộ/i })
-      ).toBeInTheDocument()
+      const links = await screen.findAllByRole('link', {
+        name: /Đăng ký thuê/i,
+      })
+      expect(links.length).toBeGreaterThan(0)
     })
 
     it('still shows the rent action when the viewer has no id', async () => {
@@ -285,10 +313,23 @@ describe('PropertyDetail backend resource identity', () => {
 
       render(<PropertyDetail />)
 
-      expect(
-        await screen.findByRole('link', { name: /Đặt thuê căn hộ/i })
-      ).toBeInTheDocument()
+      const links = await screen.findAllByRole('link', {
+        name: /Đăng ký thuê/i,
+      })
+      expect(links.length).toBeGreaterThan(0)
     })
+  })
+
+  it('does not leak forbidden copy or raw uppercase enum codes in rendered text', async () => {
+    window.localStorage.setItem(
+      'user',
+      JSON.stringify({ id: 'tenant-1', roles: ['tenant'] })
+    )
+    const { container } = render(<PropertyDetail />)
+    await screen.findByTestId('booking-id')
+
+    expect(container.textContent).not.toMatch(/Đặt thuê căn hộ/i)
+    expect(container.textContent).not.toMatch(/[A-Z]{3,}(_[A-Z0-9]+){2,}/)
   })
 
   it('renders the finance and reviews tabs and handles tab switching', async () => {

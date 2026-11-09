@@ -134,7 +134,7 @@ export function RentalApplicationApply({
             className="mx-auto h-10 w-10 text-warning"
           />
           <h1 className="mt-4 font-display text-xl font-bold text-fg">
-            Hệ thống đặt thuê đang bảo trì
+            Hệ thống đăng ký thuê đang bảo trì
           </h1>
           <p className="mt-2 text-sm text-muted">
             Luồng tiếp nhận hồ sơ đặt thuê trực tuyến đang tạm tắt để cập nhật.
@@ -231,7 +231,7 @@ export function RentalApplicationApply({
           <span>Quy trình nộp hồ sơ & xác lập hợp đồng số</span>
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl lg:text-4xl">
-          Đặt thuê: {listingTitle}
+          Đăng ký thuê: {listingTitle}
         </h1>
         {listingAddress ? (
           <p className="text-sm text-muted">{listingAddress}</p>

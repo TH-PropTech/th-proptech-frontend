@@ -25,10 +25,11 @@ export default function ApplyPageError({
           className="mx-auto h-10 w-10 text-danger"
         />
         <h1 className="mt-4 font-display text-xl font-bold text-fg">
-          Đã xảy ra lỗi khi tải luồng đặt thuê
+          Đã xảy ra lỗi khi tải luồng đăng ký thuê
         </h1>
         <p className="mt-2 text-sm text-muted">
-          {error.message || 'Không thể hiển thị trang đặt thuê vào lúc này.'}
+          {error.message ||
+            'Không thể hiển thị trang đăng ký thuê vào lúc này.'}
         </p>
         <div className="mt-6 flex justify-center">
           <Button
