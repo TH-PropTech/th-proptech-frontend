@@ -42,6 +42,14 @@ describe('Cẩm nang: bài viết và hướng dẫn', () => {
     expect(articles.some(a => a.id === 'floorplan-3d')).toBe(true)
   })
 
+  it('bài cài đặt SmartCA có khung trích dẫn nguồn chính thức VNPT', () => {
+    const html = renderToStaticMarkup(
+      <>{articles.find(a => a.id === 'smartca-setup')?.content}</>
+    )
+    expect(html).toContain('Nội dung theo nguồn chính thức của VNPT SmartCA')
+    expect(html).toContain('https://smartca.vnpt.vn/')
+  })
+
   it('không còn câu sai nghiệp vụ trong bài lẫn lời đọc', () => {
     const text = [
       ...articles.map(

@@ -120,6 +120,59 @@ export function PdfCard({
   )
 }
 
+export interface SourceRef {
+  label: string
+  href: string
+  detail: string
+}
+
+/** Khung trích dẫn nguồn chính thức, đặt giữa bài, chữ lớn, để người đọc kiểm chứng. */
+export function SourceNote({
+  issuer,
+  retrievedAt,
+  sources,
+}: {
+  issuer: string
+  retrievedAt: string
+  sources: SourceRef[]
+}): React.ReactElement {
+  return (
+    <aside
+      aria-label="Nguồn tham chiếu chính thức"
+      className="mx-auto my-6 w-full max-w-2xl rounded-xl border-2 border-primary bg-primary/5 p-5 text-center"
+    >
+      <span className="block text-base md:text-lg font-extrabold text-primary uppercase tracking-wide">
+        Nội dung theo nguồn chính thức của {issuer}
+      </span>
+      <p className="mt-2 text-sm md:text-base text-fg">
+        Các bước, tên màn hình và số liệu trong bài này được trích và tóm lược
+        từ tài liệu, video và trang hỗ trợ do {issuer} công bố. TH-PropTech
+        không phải đơn vị cung cấp chữ ký số và không thay đổi quy trình của{' '}
+        {issuer}.
+      </p>
+      <ul className="mt-4 space-y-2 text-left text-xs md:text-sm">
+        {sources.map(s => (
+          <li key={s.href}>
+            <a
+              href={s.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-primary hover:underline"
+            >
+              {s.label}
+            </a>
+            <span className="block">{s.detail}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-xs">
+        Đối chiếu ngày {retrievedAt}. Nếu giao diện ứng dụng khác bài viết, hãy
+        theo hướng dẫn mới nhất của {issuer}.
+      </p>
+    </aside>
+  )
+}
+
 export function Note({
   title,
   children,
