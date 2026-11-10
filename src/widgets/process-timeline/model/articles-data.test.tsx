@@ -38,6 +38,7 @@ describe('Cẩm nang: bài viết và hướng dẫn', () => {
 
   it('có bài về VNPT SmartCA và sơ đồ 3D', () => {
     expect(articles.some(a => a.id === 'smartca-sign')).toBe(true)
+    expect(articles.some(a => a.id === 'smartca-setup')).toBe(true)
     expect(articles.some(a => a.id === 'floorplan-3d')).toBe(true)
   })
 
