@@ -17,7 +17,6 @@ export {
   createApartment,
   updateApartment,
   uploadApartmentImages,
-  searchProjects,
   resubmitApartment,
   renewApartment,
   getMyListings,

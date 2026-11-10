@@ -1,9 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, Loader2, PencilLine } from 'lucide-react'
-import { apiClient } from '@/shared/api/api-client'
 import {
   Dialog,
   DialogContent,
@@ -21,7 +19,6 @@ const TITLE_MAX_LENGTH = 150
 const CONTENT_MAX_LENGTH = 5000
 const PROJECT_MAX_LENGTH = 120
 const TOPIC_KEYS = Object.keys(TOPIC_LABELS) as CommunityTopic[]
-const PROJECT_LIST_ID = 'community-project-options'
 
 const FIELD_CLASSES =
   'w-full rounded-xl border border-border bg-surface-muted/40 px-4 py-2.5 text-sm text-fg placeholder:text-subtle transition-all focus:border-primary focus:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20'
@@ -32,22 +29,6 @@ interface CreatePostModalProps {
   isOpen: boolean
   onClose: () => void
   onSubmit: (payload: CreatePostPayload) => Promise<unknown>
-}
-
-function useProjectSuggestions(enabled: boolean): string[] {
-  const { data } = useQuery({
-    queryKey: ['projects', 'names'],
-    queryFn: () => apiClient.get<{ name?: string }[]>('/projects'),
-    enabled,
-    staleTime: 5 * 60_000,
-  })
-  return React.useMemo(
-    () =>
-      (data ?? [])
-        .map(project => project.name)
-        .filter((name): name is string => Boolean(name)),
-    [data]
-  )
 }
 
 export function CreatePostModal({
@@ -61,7 +42,6 @@ export function CreatePostModal({
   const [projectName, setProjectName] = React.useState('')
   const [errorMessage, setErrorMessage] = React.useState('')
   const [isSubmitting, setIsSubmitting] = React.useState(false)
-  const projects = useProjectSuggestions(isOpen)
 
   const handleSubmit = async (event: React.FormEvent): Promise<void> => {
     event.preventDefault()
@@ -185,18 +165,12 @@ export function CreatePostModal({
               <input
                 id="community-post-project"
                 type="text"
-                list={PROJECT_LIST_ID}
                 value={projectName}
                 maxLength={PROJECT_MAX_LENGTH}
                 onChange={event => setProjectName(event.target.value)}
                 placeholder="Ví dụ: Landmark 81..."
                 className={`${FIELD_CLASSES} min-h-11 font-semibold`}
               />
-              <datalist id={PROJECT_LIST_ID}>
-                {projects.map(name => (
-                  <option key={name} value={name} />
-                ))}
-              </datalist>
             </div>
           </div>
 

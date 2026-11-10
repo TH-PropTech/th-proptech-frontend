@@ -80,28 +80,6 @@ describe('CreatePostModal', () => {
     expect(document.querySelector('input[type="file"]')).toBeNull()
   })
 
-  it('suggests projects from the project list, skipping nameless entries', async () => {
-    renderModal()
-
-    await waitFor(() =>
-      expect(document.querySelectorAll('datalist option')).toHaveLength(2)
-    )
-    expect(
-      Array.from(document.querySelectorAll('datalist option')).map(
-        option => (option as HTMLOptionElement).value
-      )
-    ).toEqual(['Landmark 81', 'Masteri'])
-  })
-
-  it('still works when project suggestions fail to load', async () => {
-    vi.mocked(apiClient.get).mockRejectedValue(new Error('down'))
-    renderModal()
-
-    await waitFor(() => expect(apiClient.get).toHaveBeenCalled())
-    expect(document.querySelectorAll('datalist option')).toHaveLength(0)
-    expect(screen.getByLabelText('Tên dự án / Chung cư')).toBeEnabled()
-  })
-
   it('requires a title and content', async () => {
     const { onSubmit } = renderModal()
     fill('Tên dự án / Chung cư', 'Landmark 81')

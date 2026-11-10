@@ -81,7 +81,6 @@ export function ApartmentPostingForm({
         gallery: initialData.gallery || [],
         amenities: initialData.amenities || [],
         projectName: initialData.projectName || '',
-        projectId: initialData.projectId || null,
         rentalPackages: initialData.rentalPackages || [],
       }
     }
@@ -113,7 +112,6 @@ export function ApartmentPostingForm({
       gallery: [],
       amenities: [],
       projectName: '',
-      projectId: null,
     }
   }, [initialData])
 

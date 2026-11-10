@@ -233,25 +233,7 @@ describe('usePropertiesFilters - Query Parameters & Normalization Suite (5 Dimen
         expect(result.current.apartmentsError?.message).toBe('Network down')
       })
       expect(result.current.filteredApartments).toEqual([])
-      expect(result.current.apiProjects).toEqual([])
-      expect(result.current.projectsError?.message).toBe('Network down')
       errorSpy.mockRestore()
-    })
-
-    it('returns projects from the backend and clears the project error', async () => {
-      vi.mocked(apiClient.get).mockImplementation((path: string) =>
-        Promise.resolve(
-          path.startsWith('/projects')
-            ? [{ id: 'p1', name: 'Dự án A' }]
-            : [makeApartment()]
-        )
-      )
-      const { result } = renderHook(() => usePropertiesFilters())
-
-      await waitFor(() => {
-        expect(result.current.apiProjects).toHaveLength(1)
-      })
-      expect(result.current.projectsError).toBeNull()
     })
   })
 

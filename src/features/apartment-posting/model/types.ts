@@ -36,6 +36,5 @@ export interface LandlordApartmentItem {
   approvedAt: string | null
   expiresAt: string | null
   projectName: string
-  projectId: string | null
   rentalPackages?: ApartmentPostingSchemaType['rentalPackages']
 }
