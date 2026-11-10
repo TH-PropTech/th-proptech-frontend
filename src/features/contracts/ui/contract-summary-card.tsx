@@ -201,7 +201,7 @@ export function ContractSummaryCard({
           </span>
         </div>
       </div>
-      <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--border)] pt-3 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+      <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--border)] pt-3 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
         <Users className="h-3 w-3" aria-hidden="true" />
         Các bên &amp; thời hạn
       </div>
@@ -219,7 +219,7 @@ export function ContractSummaryCard({
         ))}
       </dl>
 
-      <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--border)] pt-3 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+      <div className="mt-4 flex items-center gap-1.5 border-t border-[var(--border)] pt-3 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
         <Wallet className="h-3 w-3" aria-hidden="true" />
         Tài chính
       </div>

@@ -41,6 +41,9 @@ import {
   getContractStatusLabel,
   resolveContractActiveStep,
   resolvePanelActivity,
+  TerminationWizard,
+  TerminationStatusCard,
+  useContractTermination,
 } from '@/features/contracts'
 import { ledgerEventLabel } from '@/shared/lib/ledger-event-labels'
 import { TransactionTimeline } from '@/features/rental-transactions'
@@ -97,6 +100,8 @@ export function ContractWorkspace({
   const [pdfVariant, setPdfVariant] = useState<'canonical' | 'signed'>(
     'canonical'
   )
+  const [isTerminationWizardOpen, setIsTerminationWizardOpen] = useState(false)
+  const termination = useContractTermination(contractId, () => void refresh())
 
   if (isLoading) {
     return (
@@ -560,6 +565,53 @@ export function ContractWorkspace({
               )}
               onApplied={() => void refresh()}
             />
+
+            {/* Yêu cầu chấm dứt hợp đồng */}
+            {termination.openRequest ? (
+              <TerminationStatusCard
+                contractId={contractId}
+                request={termination.openRequest}
+                viewerRole={signerRole}
+                grounds={termination.grounds}
+                onAccept={termination.accept}
+                onReject={termination.reject}
+                onCancel={termination.cancel}
+                onAcknowledge={termination.acknowledge}
+                onObject={termination.objectTo}
+                busy={termination.busy}
+              />
+            ) : contract.status === 'active' &&
+              (data.access?.canSign || signerRole) ? (
+              <div
+                data-testid="contract-termination-trigger-card"
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 shadow-sm space-y-3"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-[var(--surface-muted)] text-[var(--muted)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                    <FileSignature className="w-4 h-4" />
+                  </div>
+                  <div className="space-y-0.5">
+                    <h3 className="text-xs font-bold text-[var(--fg)]">
+                      Chấm dứt hợp đồng
+                    </h3>
+                    <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+                      Đề xuất thỏa thuận hoặc gửi thông báo đơn phương chấm dứt
+                      hợp đồng theo quy định pháp luật.
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  data-testid="open-termination-wizard-btn"
+                  variant="outline"
+                  onClick={() => setIsTerminationWizardOpen(true)}
+                  className="h-11 min-h-11 w-full text-xs font-semibold text-[var(--muted)] hover:text-[var(--danger)] hover:border-[var(--danger)]/50"
+                >
+                  <FileSignature className="w-4 h-4 mr-1.5" />
+                  <span>Chấm dứt hợp đồng</span>
+                </Button>
+              </div>
+            ) : null}
           </RailGroup>
 
           <RailGroup
@@ -662,6 +714,22 @@ export function ContractWorkspace({
         signerRole={signerRole}
         onSigningSuccess={() => {
           setIsSigningModalOpen(false)
+          void refresh()
+        }}
+      />
+
+      {/* Termination Wizard Modal */}
+      <TerminationWizard
+        isOpen={isTerminationWizardOpen}
+        onClose={() => setIsTerminationWizardOpen(false)}
+        contractId={contractId}
+        contractEndDate={contract.endDate}
+        terminationNoticeDays={contract.commercial?.terminationNoticeDays}
+        grounds={termination.grounds}
+        onSubmit={termination.create}
+        isSubmitting={termination.busy}
+        onSuccess={() => {
+          setIsTerminationWizardOpen(false)
           void refresh()
         }}
       />

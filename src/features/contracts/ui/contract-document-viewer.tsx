@@ -84,7 +84,7 @@ function LegalBasisChip({ id }: { id: string }) {
   const label = getLegalBasisLabel(id)
   const sourceUrl = getLegalBasisSourceUrl(id)
   const className =
-    'rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[10px] leading-snug text-[var(--fg)]'
+    'rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] leading-snug text-[var(--fg)]'
 
   return sourceUrl ? (
     <a
@@ -112,7 +112,7 @@ function SignatureEvidence({
   return (
     <div
       data-testid={`${role}-signature-evidence`}
-      className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/60 p-2.5 text-left text-[10px] text-[var(--muted)] space-y-1"
+      className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]/60 p-2.5 text-left text-[11px] text-[var(--muted)] space-y-1"
     >
       <div className="flex items-center gap-1 font-semibold text-[var(--fg)]">
         <Lock className="w-3 h-3 text-[var(--primary)]" />
@@ -306,7 +306,7 @@ export function ContractDocumentViewer({
           {section.protected && (
             <span
               title="Điều khoản chuẩn bảo vệ pháp lý theo Nghị định 96/2024/NĐ-CP"
-              className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium rounded-full bg-[var(--surface-muted)] text-[var(--primary)] border border-[var(--border)]"
+              className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium rounded-full bg-[var(--surface-muted)] text-[var(--primary)] border border-[var(--border)]"
             >
               <ShieldCheck className="w-3 h-3 text-[var(--primary)]" />
               Bảo vệ
@@ -527,7 +527,7 @@ export function ContractDocumentViewer({
               </button>
             </div>
 
-            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] text-[var(--muted)] font-medium">
+            <span className="hidden sm:inline-flex items-center gap-1 text-[11px] text-[var(--muted)] font-medium">
               <ShieldCheck className="w-3.5 h-3.5 text-[var(--success)]" />
               <span>
                 {document.sections?.length ?? 0} Điều · Chuẩn NĐ 96/2024
@@ -586,7 +586,7 @@ export function ContractDocumentViewer({
                   <li
                     key={block.blockId}
                     data-testid={`layout-block-${block.blockId}`}
-                    className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[10px] text-[var(--muted)]"
+                    className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--muted)]"
                   >
                     {block.title}
                   </li>
@@ -710,7 +710,7 @@ export function ContractDocumentViewer({
                           {document.canonicalArtifact.canonicalContentHash}
                         </p>
                       ) : null}
-                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-[var(--muted)]">
+                      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--muted)]">
                         {document.canonicalArtifact.rendererVersion ? (
                           <span>
                             Công cụ tạo PDF:{' '}
@@ -1111,14 +1111,14 @@ export function ContractDocumentViewer({
                         {annex.required ? (
                           <Badge
                             variant="outline"
-                            className="text-[10px] font-bold text-[var(--primary)] bg-[var(--surface)] shrink-0 whitespace-nowrap px-2 py-0.5"
+                            className="text-[11px] font-bold text-[var(--primary)] bg-[var(--surface)] shrink-0 whitespace-nowrap px-2 py-0.5"
                           >
                             Bắt buộc
                           </Badge>
                         ) : (
                           <Badge
                             variant="outline"
-                            className="text-[10px] text-[var(--muted)] bg-[var(--surface)] shrink-0 whitespace-nowrap px-2 py-0.5"
+                            className="text-[11px] text-[var(--muted)] bg-[var(--surface)] shrink-0 whitespace-nowrap px-2 py-0.5"
                           >
                             Tùy chọn
                           </Badge>
@@ -1130,7 +1130,7 @@ export function ContractDocumentViewer({
                         </p>
                       )}
                     </div>
-                    <div className="pt-2.5 border-t border-[var(--border)]/60 flex items-center gap-1.5 text-[10px] text-[var(--muted)]">
+                    <div className="pt-2.5 border-t border-[var(--border)]/60 flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[var(--success)] shrink-0" />
                       <span>
                         {annex.id === 'LANDLORD_CUSTOM_CLAUSES'
@@ -1163,7 +1163,7 @@ export function ContractDocumentViewer({
                     <div className="flex flex-col items-center gap-1 text-[var(--success)] font-semibold">
                       <CheckCircle2 className="w-5 h-5 text-[var(--success)]" />
                       <span>Đã ký số xác nhận</span>
-                      <span className="text-[10px] font-normal text-[var(--muted)]">
+                      <span className="text-[11px] font-normal text-[var(--muted)]">
                         {parties?.landlord?.signedAt
                           ? formatDisplayDate(parties.landlord.signedAt)
                           : 'Chứng thư số X.509 hợp lệ'}
@@ -1201,7 +1201,7 @@ export function ContractDocumentViewer({
                     <div className="flex flex-col items-center gap-1 text-[var(--success)] font-semibold">
                       <CheckCircle2 className="w-5 h-5 text-[var(--success)]" />
                       <span>Đã ký số xác nhận</span>
-                      <span className="text-[10px] font-normal text-[var(--muted)]">
+                      <span className="text-[11px] font-normal text-[var(--muted)]">
                         {parties?.tenant?.signedAt
                           ? formatDisplayDate(parties.tenant.signedAt)
                           : 'Chứng thư số X.509 hợp lệ'}

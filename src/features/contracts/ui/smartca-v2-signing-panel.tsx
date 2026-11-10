@@ -104,7 +104,7 @@ export function SmartCaV2SigningPanel({
         <ol className="mt-3 space-y-2">
           {STEPS.map((step, index) => (
             <li key={step.text} className="flex items-start gap-2">
-              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--primary)]/15 text-[10px] font-bold text-[var(--primary)]">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--primary)]/15 text-[11px] font-bold text-[var(--primary)]">
                 {index + 1}
               </span>
               <step.icon

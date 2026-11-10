@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { formatPaymentDescription } from '../lib/payment-labels'
 import { Banknote, Loader2, RefreshCw } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import {
@@ -194,7 +195,7 @@ export function PaymentSchedulePanel({
             >
               <div>
                 <p className="text-sm font-semibold text-fg">
-                  {payment.description}
+                  {formatPaymentDescription(payment.description)}
                 </p>
                 <p className="text-xs text-muted">
                   Hạn {new Date(payment.dueDate).toLocaleDateString('vi-VN')} ·{' '}
