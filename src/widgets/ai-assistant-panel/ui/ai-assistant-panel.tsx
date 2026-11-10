@@ -468,14 +468,16 @@ export function AiAssistantPanel(): React.ReactElement {
                             key={card.id || idx}
                             className="snap-start shrink-0 w-56 bg-[var(--surface-raised)] border border-[var(--border)] rounded-xl overflow-hidden shadow-md transition-shadow hover:shadow-lg"
                           >
-                            <Image
-                              unoptimized
-                              src={card.image}
-                              alt={card.title}
-                              width={224}
-                              height={96}
-                              className="h-24 w-full object-cover"
-                            />
+                            <div className="relative h-24 w-full">
+                              <Image
+                                unoptimized
+                                src={card.image}
+                                alt={card.title}
+                                fill
+                                sizes="224px"
+                                className="object-cover"
+                              />
+                            </div>
                             <div className="p-2.5 space-y-1">
                               <h4 className="font-semibold text-xs text-[var(--fg)] line-clamp-2 break-words">
                                 {card.title}
@@ -518,14 +520,16 @@ export function AiAssistantPanel(): React.ReactElement {
                     ) : (
                       msg.propertyCard && (
                         <div className="mt-3 bg-[var(--surface-raised)] border border-[var(--border)] rounded-xl overflow-hidden shadow-md max-w-xs transition-shadow hover:shadow-lg">
-                          <Image
-                            unoptimized
-                            src={msg.propertyCard.image}
-                            alt={msg.propertyCard.title}
-                            width={320}
-                            height={112}
-                            className="h-28 w-full object-cover"
-                          />
+                          <div className="relative h-28 w-full">
+                            <Image
+                              unoptimized
+                              src={msg.propertyCard.image}
+                              alt={msg.propertyCard.title}
+                              fill
+                              sizes="320px"
+                              className="object-cover"
+                            />
+                          </div>
                           <div className="p-3 space-y-1">
                             <h4 className="font-semibold text-xs text-[var(--fg)] line-clamp-2 break-words">
                               {msg.propertyCard.title}
