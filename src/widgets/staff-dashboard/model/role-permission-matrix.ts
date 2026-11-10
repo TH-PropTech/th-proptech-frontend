@@ -75,13 +75,11 @@ export const SUBJECT_META: Record<string, { label: string; code: string }> = {
   Wallet: { label: 'Ví nhận tiền', code: 'WALLET' },
   Payout: { label: 'Chi trả cho chủ nhà', code: 'PAYOUT' },
   CommunityPost: { label: 'Cộng đồng', code: 'COMMUNITY' },
-  SupportTicket: { label: 'Hỗ trợ & SLA', code: 'SUPPORT' },
   SafetyReport: { label: 'Báo cáo an toàn', code: 'SAFETY_REPORT' },
   DesignRequest: { label: 'Thiết kế 3D', code: 'DESIGN_REQUEST' },
   AuditLog: { label: 'Kiểm toán Fabric', code: 'AUDIT_LOG' },
   Report: { label: 'Thống kê tổng quan', code: 'REPORT' },
   SavedSearch: { label: 'Tìm kiếm đã lưu', code: 'SAVED_SEARCH' },
-  ViewingNote: { label: 'Ghi chú xem nhà', code: 'VIEWING_NOTE' },
 }
 
 export const subjectMeta = (subject: string): { label: string; code: string } =>
@@ -313,8 +311,9 @@ export interface AssignableUser {
   _id: string
   fullName: string
   email: string
-  role: string
-  permissionProfile?: string | null
+  userType: string
+  /** `_id` của vai trò tùy chỉnh đang gán (`RoleTab.roleId`), null nếu không có. */
+  roleId?: string | null
 }
 
 const roleUsersKey = ['rbac', 'role-users'] as const
@@ -329,8 +328,8 @@ export function useAssignableUsers() {
         _id: u._id,
         fullName: u.fullName,
         email: u.email,
-        role: u.role,
-        permissionProfile: u.permissionProfile ?? null,
+        userType: u.userType,
+        roleId: u.roleId ?? null,
       }))
     },
   })

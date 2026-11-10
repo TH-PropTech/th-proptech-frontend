@@ -23,8 +23,11 @@ import {
 /** Gán người dùng vào một vai trò tùy chỉnh. Chỉ hiện người có đúng vai trò gốc. */
 export function AssignUsersDialog({
   tab,
+  roleNameById,
 }: {
   tab: RoleTab
+  /** Tên hiển thị của vai trò theo `_id`, dùng để ghi chú người đang thuộc vai trò khác. */
+  roleNameById: ReadonlyMap<string, string>
 }): React.ReactElement {
   const [open, setOpen] = React.useState(false)
   const [search, setSearch] = React.useState('')
@@ -33,15 +36,12 @@ export function AssignUsersDialog({
   const save = useSetRoleUsers()
 
   const candidates = React.useMemo(
-    () => (users.data ?? []).filter(user => user.role === tab.baseRole),
+    () => (users.data ?? []).filter(user => user.userType === tab.baseRole),
     [users.data, tab.baseRole]
   )
   const members = React.useMemo(
-    () =>
-      candidates
-        .filter(user => user.permissionProfile === tab.key)
-        .map(u => u._id),
-    [candidates, tab.key]
+    () => candidates.filter(user => user.roleId === tab.roleId).map(u => u._id),
+    [candidates, tab.roleId]
   )
   const selected = draft ?? members
   const query = search.trim().toLowerCase()
@@ -122,8 +122,7 @@ export function AssignUsersDialog({
         ) : (
           <ul className="max-h-72 divide-y divide-border overflow-y-auto rounded-xl border border-border">
             {visible.map(user => {
-              const elsewhere =
-                user.permissionProfile && user.permissionProfile !== tab.key
+              const elsewhere = user.roleId && user.roleId !== tab.roleId
               return (
                 <li key={user._id}>
                   <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-fg/5">
@@ -140,7 +139,7 @@ export function AssignUsersDialog({
                       <span className="block truncate text-[11px] text-muted">
                         {user.email}
                         {elsewhere
-                          ? ` · đang thuộc vai trò "${user.permissionProfile}"`
+                          ? ` · đang thuộc vai trò "${roleNameById.get(user.roleId ?? '') ?? user.roleId}"`
                           : ''}
                       </span>
                     </span>

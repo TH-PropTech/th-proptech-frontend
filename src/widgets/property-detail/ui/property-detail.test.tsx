@@ -58,11 +58,6 @@ vi.mock('@/features/listing-freshness', () => ({
 vi.mock('@/features/price-benchmark', () => ({
   PriceBenchmarkCard: () => null,
 }))
-vi.mock('@/features/viewing-notes', () => ({
-  ViewingNoteEditor: ({ apartmentId }: { apartmentId: string }) => (
-    <div data-testid="viewing-note-id">{apartmentId}</div>
-  ),
-}))
 vi.mock('@/features/listing-quality', () => ({
   getListingQualityScore: vi.fn(),
   ImprovementChecklist: () => null,
@@ -127,9 +122,6 @@ describe('PropertyDetail backend resource identity', () => {
       '6a811b784cb8ecf7051f5e8d'
     )
     expect(screen.getByTestId('decision-id')).toHaveTextContent(
-      '6a811b784cb8ecf7051f5e8d'
-    )
-    expect(screen.getByTestId('viewing-note-id')).toHaveTextContent(
       '6a811b784cb8ecf7051f5e8d'
     )
   })

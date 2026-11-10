@@ -18,7 +18,6 @@ import { KycApprovalsView } from './views/kyc-approvals-view'
 import { SchedulesView } from './views/schedules-view'
 import { CommunityView } from './views/community-view'
 import { SafetyReportsView } from './views/safety-reports-view'
-import { SupportQueueView } from './views/support-queue-view'
 import { ApartmentManagementView } from './views/apartment-management-view'
 import { FabricAuditView } from './views/fabric-audit-view'
 import { PermissionMatrixView } from './views/permission-matrix-view'
@@ -73,8 +72,6 @@ function renderView(
       return <AdminContractRecords />
     case 'safety-reports':
       return <SafetyReportsView />
-    case 'support-tickets':
-      return <SupportQueueView />
     case 'community':
       return <CommunityView />
     case 'design-requests':

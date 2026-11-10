@@ -58,6 +58,10 @@ export function PermissionMatrixView(): React.ReactElement {
   const data = matrix.data
   const tabs = React.useMemo(() => data?.tabs ?? [], [data])
   const tab = tabs.find(t => t.key === active)
+  const roleNameById = React.useMemo(
+    () => new Map(tabs.map(t => [t.roleId, t.key])),
+    [tabs]
+  )
 
   const saved = React.useMemo(() => {
     if (!data) return null
@@ -235,7 +239,7 @@ export function PermissionMatrixView(): React.ReactElement {
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               {tab.custom ? (
                 <>
-                  <AssignUsersDialog tab={tab} />
+                  <AssignUsersDialog tab={tab} roleNameById={roleNameById} />
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
                       <button

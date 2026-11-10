@@ -18,7 +18,6 @@ export interface OperationsStats {
     available: number
     rejected: number
   }
-  tickets: { total: number; open: number; inProgress: number; resolved: number }
 }
 
 export interface StaffWorkSummary {
@@ -27,7 +26,6 @@ export interface StaffWorkSummary {
   stats: OperationsStats | null
   kycPendingCount: number
   apartmentsPendingCount: number
-  ticketsOpenCount: number
   refetch: () => void
 }
 
@@ -70,7 +68,6 @@ export function useStaffWorkSummary(): StaffWorkSummary {
     stats,
     kycPendingCount: stats?.kyc?.pending ?? 0,
     apartmentsPendingCount: stats?.apartments?.pending ?? 0,
-    ticketsOpenCount: stats?.tickets?.open ?? 0,
     refetch,
   }
 }
