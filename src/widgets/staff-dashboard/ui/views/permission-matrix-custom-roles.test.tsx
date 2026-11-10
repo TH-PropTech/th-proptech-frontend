@@ -42,15 +42,25 @@ const ROLES = [
 ]
 
 const USERS = [
-  { _id: 'u-staff-1', fullName: 'Lê Văn A', email: 'a@x.vn', role: 'staff' },
+  {
+    _id: 'u-staff-1',
+    fullName: 'Lê Văn A',
+    email: 'a@x.vn',
+    userType: 'staff',
+  },
   {
     _id: 'u-staff-2',
     fullName: 'Trần Thị B',
     email: 'b@x.vn',
-    role: 'staff',
-    permissionProfile: 'kyc-reviewer',
+    userType: 'staff',
+    roleId: 'id-kyc',
   },
-  { _id: 'u-tenant-1', fullName: 'Khách C', email: 'c@x.vn', role: 'tenant' },
+  {
+    _id: 'u-tenant-1',
+    fullName: 'Khách C',
+    email: 'c@x.vn',
+    userType: 'tenant',
+  },
 ]
 
 function mockApi(): void {

@@ -313,8 +313,9 @@ export interface AssignableUser {
   _id: string
   fullName: string
   email: string
-  role: string
-  permissionProfile?: string | null
+  userType: string
+  /** `_id` của vai trò tùy chỉnh đang gán (`RoleTab.roleId`), null nếu không có. */
+  roleId?: string | null
 }
 
 const roleUsersKey = ['rbac', 'role-users'] as const
@@ -329,8 +330,8 @@ export function useAssignableUsers() {
         _id: u._id,
         fullName: u.fullName,
         email: u.email,
-        role: u.role,
-        permissionProfile: u.permissionProfile ?? null,
+        userType: u.userType,
+        roleId: u.roleId ?? null,
       }))
     },
   })
