@@ -45,7 +45,6 @@ function buildItem(
     approvedAt: null,
     expiresAt: null,
     projectName: '',
-    projectId: null,
     ...overrides,
   }
 }

@@ -19,7 +19,6 @@ vi.mock('../api/apartment-posting-api', () => ({
   updateApartment: vi.fn(),
   resubmitApartment: vi.fn(),
   uploadApartmentImages: vi.fn(),
-  searchProjects: vi.fn().mockResolvedValue([]),
 }))
 
 vi.mock('sonner', () => ({
@@ -79,7 +78,6 @@ describe('ApartmentPostingForm', () => {
           approvedAt: null,
           expiresAt: null,
           projectName: 'River Gate',
-          projectId: 'p-1',
           rentalPackages: [],
         }}
       />

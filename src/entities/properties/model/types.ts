@@ -86,16 +86,3 @@ export interface ApartmentItem {
 }
 
 /** Backend API response shape for a Project */
-export interface ApiProjectItem {
-  id: string
-  name: string
-  description: string
-  location: string
-  city: string
-  district: string
-  investor: string
-  amenities: string[]
-  images: string[]
-  createdAt: string
-  updatedAt: string
-}

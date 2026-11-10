@@ -213,7 +213,6 @@ export const apartmentPostingSchema = z.object({
   gallery: z.array(z.string()).default([]),
   amenities: z.array(z.string()).default([]),
   projectName: z.string().optional().default(''),
-  projectId: z.string().nullable().default(null),
 })
 
 export type ApartmentPostingSchemaType = z.infer<typeof apartmentPostingSchema>

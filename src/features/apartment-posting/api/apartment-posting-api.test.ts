@@ -3,7 +3,6 @@ import {
   createApartment,
   resubmitApartment,
   uploadApartmentImages,
-  searchProjects,
   getMyListings,
   renewApartment,
 } from './apartment-posting-api'
@@ -48,7 +47,6 @@ describe('apartment-posting-api', () => {
     gallery: ['https://example.com/img1.jpg'],
     amenities: ['pool', 'gym'],
     projectName: 'Vinhomes Smart City',
-    projectId: 'proj-1',
     rentalPackages: [
       {
         packageId: 'pkg-12m',
@@ -124,14 +122,6 @@ describe('apartment-posting-api', () => {
       '/apartments/upload',
       expect.any(FormData)
     )
-  })
-
-  it('searchProjects queries with search param', async () => {
-    vi.mocked(apiClient.get).mockResolvedValueOnce([])
-
-    await searchProjects('Vinhomes')
-
-    expect(apiClient.get).toHaveBeenCalledWith('/projects?search=Vinhomes')
   })
 
   it('renewApartment sends patch to /apartments/:id/renew', async () => {

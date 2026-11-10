@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { useSearchParams } from 'next/navigation'
-import { ApartmentItem, type ApiProjectItem } from '@/entities/properties'
+import { ApartmentItem } from '@/entities/properties'
 import { apiClient } from '@/shared/api/api-client'
 export function removeVietnameseTones(str: string): string {
   return str
@@ -778,7 +778,6 @@ function amenityMatchesKey(dbAmenity: string, key: string): boolean {
 
 export function usePropertiesFilters() {
   const searchParams = useSearchParams()
-  const tabParam = searchParams?.get('tab')
   const cityParam = searchParams?.get('city')
   const districtParam = searchParams?.get('district')
   const wardParam = searchParams?.get('ward') || ''
@@ -794,9 +793,6 @@ export function usePropertiesFilters() {
   const parsedInitialMinPrice: number | '' = parsePriceParam(minPriceParam)
   const parsedInitialMaxPrice: number | '' = parsePriceParam(maxPriceParam)
 
-  const [activeTab, setActiveTab] = React.useState<'single' | 'project'>(
-    tabParam === 'project' ? 'project' : 'single'
-  )
   const [searchKeyword, setSearchKeyword] = React.useState(searchParam || '')
   const [searchStatus, setSearchStatus] = React.useState('')
 
@@ -1082,72 +1078,6 @@ export function usePropertiesFilters() {
     appliedAmenities,
   ])
 
-  // ── State for fetched projects from backend ──
-  const [apiProjects, setApiProjects] = React.useState<ApiProjectItem[]>([])
-  const [isLoadingProjects, setIsLoadingProjects] = React.useState(false)
-  const [projectsError, setProjectsError] = React.useState<Error | null>(null)
-
-  React.useEffect(() => {
-    let active = true
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsLoadingProjects(true)
-    const queryParams = new URLSearchParams()
-    if (debouncedKeyword) queryParams.append('search', debouncedKeyword)
-    if (appliedCity) queryParams.append('city', appliedCity)
-    if (appliedDistrict && !isAllDistrict(appliedDistrict))
-      queryParams.append('district', appliedDistrict)
-    if (minPrice !== '') queryParams.append('minPrice', String(minPrice))
-    if (maxPrice !== '') queryParams.append('maxPrice', String(maxPrice))
-
-    // Advanced project filters
-    if (appliedBedroomsFilter !== 'all')
-      queryParams.append('bedrooms', String(appliedBedroomsFilter))
-    if (appliedBathroomsFilter !== 'all')
-      queryParams.append('bathrooms', String(appliedBathroomsFilter))
-    if (appliedAmenities.length > 0) {
-      const dbAmenities = appliedAmenities.map(a => AMENITY_MAP_TO_DB[a] || a)
-      queryParams.append('amenities', dbAmenities.join(','))
-    }
-
-    apiClient
-      .get<ApiProjectItem[]>(`/projects?${queryParams.toString()}`)
-      .then(data => {
-        if (active && data && Array.isArray(data)) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const mapped = data.map((item: any) => ({
-            ...item,
-            id: item.id || item._id?.toString() || item._id,
-          }))
-          setApiProjects(mapped)
-          setProjectsError(null)
-        }
-      })
-      .catch(err => {
-        const normalizedError =
-          err instanceof Error ? err : new Error('Failed to fetch projects')
-        console.error('Failed to fetch projects from backend:', normalizedError)
-        if (active) {
-          setApiProjects([])
-          setProjectsError(normalizedError)
-        }
-      })
-      .finally(() => {
-        if (active) setIsLoadingProjects(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [
-    debouncedKeyword,
-    appliedCity,
-    appliedDistrict,
-    minPrice,
-    maxPrice,
-    appliedBedroomsFilter,
-    appliedBathroomsFilter,
-    appliedAmenities,
-  ])
-
   // Filter apartments
   const filteredApartments = React.useMemo(() => {
     return apartments.filter(apt => {
@@ -1342,107 +1272,7 @@ export function usePropertiesFilters() {
     selectedAmenities,
   ])
 
-  // Draft Filter API projects
-  const draftFilteredApiProjects = React.useMemo(() => {
-    return apiProjects.filter(proj => {
-      if (searchKeyword.trim()) {
-        const kw = removeVietnameseTones(searchKeyword)
-        const nameToMatch =
-          proj.name || (proj as unknown as { title?: string }).title || ''
-        const devToMatch =
-          proj.investor ||
-          (proj as unknown as { developer?: string }).developer ||
-          ''
-        const matchName = removeVietnameseTones(nameToMatch).includes(kw)
-        const matchDesc = removeVietnameseTones(
-          proj.description || ''
-        ).includes(kw)
-        const matchLoc = removeVietnameseTones(proj.location).includes(kw)
-        const matchInvestor = removeVietnameseTones(devToMatch).includes(kw)
-        const matchDistrict = removeVietnameseTones(
-          proj.district || ''
-        ).includes(kw)
-        if (
-          !matchName &&
-          !matchDesc &&
-          !matchLoc &&
-          !matchInvestor &&
-          !matchDistrict
-        )
-          return false
-      }
-
-      if (
-        selectedCity &&
-        normalizeCity(proj.city) !== normalizeCity(selectedCity)
-      )
-        return false
-      if (
-        selectedDistrict &&
-        !isAllDistrict(selectedDistrict) &&
-        !matchDistrict(proj.district, selectedDistrict)
-      )
-        return false
-
-      // Calculate price range from apartments belonging to this project
-      const projectApartments = apartments.filter(
-        apt => apt.projectName === proj.name
-      )
-      if (projectApartments.length > 0) {
-        const prices = projectApartments.map(apt => apt.priceNum)
-        const projectMinPrice = Math.min(...prices)
-        const projectMaxPrice = Math.max(...prices)
-
-        if (minPrice !== '' && projectMaxPrice < Number(minPrice)) return false
-        if (maxPrice !== '' && projectMinPrice > Number(maxPrice)) return false
-      }
-
-      // Filter by bedrooms and bathrooms in apartments belonging to this project
-      if (bedroomsFilter !== 'all') {
-        const hasMatchingApt = projectApartments.some(apt =>
-          matchBedrooms(apt.bedrooms, bedroomsFilter)
-        )
-        if (!hasMatchingApt) return false
-      }
-      if (bathroomsFilter !== 'all') {
-        const hasMatchingApt = projectApartments.some(
-          apt => apt.bathrooms === Number(bathroomsFilter)
-        )
-        if (!hasMatchingApt) return false
-      }
-
-      if (selectedAmenities.length > 0) {
-        const hasAll = selectedAmenities.every(amenity =>
-          proj.amenities.some(a => amenityMatchesKey(a, amenity))
-        )
-        if (!hasAll) return false
-      }
-
-      return true
-    })
-  }, [
-    apiProjects,
-    searchKeyword,
-    selectedCity,
-    selectedDistrict,
-    minPrice,
-    maxPrice,
-    selectedAmenities,
-    apartments,
-    bedroomsFilter,
-    bathroomsFilter,
-  ])
-
-  // Draft count for current active tab
-  const draftCount = React.useMemo(() => {
-    return activeTab === 'single'
-      ? draftFilteredApartments.length
-      : draftFilteredApiProjects.length
-  }, [
-    activeTab,
-    draftFilteredApartments.length,
-    draftFilteredApiProjects.length,
-  ])
+  const draftCount = draftFilteredApartments.length
 
   const locationLabel = React.useMemo(() => {
     const parts = []
@@ -1567,8 +1397,6 @@ export function usePropertiesFilters() {
 
   return {
     triggerSearch,
-    activeTab,
-    setActiveTab,
     searchKeyword,
     setSearchKeyword,
     searchStatus,
@@ -1624,9 +1452,6 @@ export function usePropertiesFilters() {
     priceLabel,
     areaLabel,
     // Backend API data for projects
-    apiProjects,
-    isLoadingProjects,
-    projectsError,
     // Applied states and Apply function
     applyAdvancedFilters,
     revertAdvancedFilters,

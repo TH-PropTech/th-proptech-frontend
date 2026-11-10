@@ -9,7 +9,6 @@ import { ApartmentCard } from './components/apartment-card'
 import { PropertiesSearchConsole } from './components/properties-search-console'
 import { AdvancedDrawer } from './components/advanced-drawer'
 import { CompareModal } from './components/compare-modal'
-import { ProjectGridView } from './components/project-grid-view'
 import { LandlordActionBar } from './components/landlord-action-bar'
 import { SavedSearchControl } from './components/saved-search-control'
 import type { SavedSearchFilters } from '@/features/saved-searches'
@@ -18,8 +17,6 @@ import { toast } from 'sonner'
 
 export function PropertiesDashboard(): React.ReactElement {
   const {
-    activeTab,
-    setActiveTab,
     searchKeyword,
     setSearchKeyword,
     searchStatus,
@@ -74,9 +71,6 @@ export function PropertiesDashboard(): React.ReactElement {
     locationLabel,
     priceLabel,
     areaLabel,
-    apiProjects,
-    isLoadingProjects,
-    projectsError,
     applyAdvancedFilters,
     revertAdvancedFilters,
     draftCount,
@@ -182,7 +176,7 @@ export function PropertiesDashboard(): React.ReactElement {
 
         <>
           <PropertiesSearchConsole
-            activeTab={activeTab}
+            activeTab="single"
             searchKeyword={searchKeyword}
             setSearchKeyword={setSearchKeyword}
             isLocationModalOpen={isLocationModalOpen}
@@ -221,41 +215,6 @@ export function PropertiesDashboard(): React.ReactElement {
           <SavedSearchControl filters={savedSearchFilters} />
         </>
 
-        <section className="mx-auto max-w-lg mt-12 px-6">
-          <div className="flex rounded-full bg-surface-muted p-1 border border-border">
-            <button
-              onClick={() => {
-                setActiveTab('single')
-                setSearchStatus('')
-              }}
-              className={`flex-1 rounded-full py-2.5 px-3 text-xs font-bold transition-all duration-300 whitespace-nowrap ${
-                activeTab === 'single'
-                  ? 'bg-primary text-white shadow-md'
-                  : 'text-muted hover:text-fg'
-              }`}
-            >
-              <span className="sm:hidden">Căn hộ cá nhân</span>
-              <span className="hidden sm:inline">
-                Căn hộ thuê lẻ (Chủ nhà cá nhân)
-              </span>
-            </button>
-            <button
-              onClick={() => {
-                setActiveTab('project')
-                setSearchStatus('')
-              }}
-              className={`flex-1 rounded-full py-2.5 px-3 text-xs font-bold transition-all duration-300 whitespace-nowrap ${
-                activeTab === 'project'
-                  ? 'bg-primary text-white shadow-md'
-                  : 'text-muted hover:text-fg'
-              }`}
-            >
-              <span className="sm:hidden">Dự án CĐT</span>
-              <span className="hidden sm:inline">Dự án (Chủ đầu tư)</span>
-            </button>
-          </div>
-        </section>
-
         <section className="mx-auto max-w-6xl px-6 py-12 md:px-10">
           <div className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div className="space-y-2">
@@ -263,13 +222,11 @@ export function PropertiesDashboard(): React.ReactElement {
                 KẾT QUẢ TÌM KIẾM
               </span>
               <h2 className="font-marketing text-3xl font-bold text-fg sm:text-4xl">
-                {activeTab === 'single'
-                  ? isLoadingApartments
-                    ? onlyAvailable
-                      ? 'Căn hộ còn trống'
-                      : 'Căn hộ cho thuê'
-                    : `${onlyAvailable ? 'Căn hộ còn trống' : 'Căn hộ cho thuê'} (${filteredApartments.length})`
-                  : `Dự án từ Chủ đầu tư (${apiProjects.length})`}
+                {isLoadingApartments
+                  ? onlyAvailable
+                    ? 'Căn hộ còn trống'
+                    : 'Căn hộ cho thuê'
+                  : `${onlyAvailable ? 'Căn hộ còn trống' : 'Căn hộ cho thuê'} (${filteredApartments.length})`}
               </h2>
             </div>
             <div className="flex items-center gap-3">
@@ -278,23 +235,21 @@ export function PropertiesDashboard(): React.ReactElement {
                   {searchStatus}
                 </p>
               )}
-              {activeTab === 'single' && (
-                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-muted sm:min-h-0">
-                  <input
-                    type="checkbox"
-                    checked={onlyAvailable}
-                    onChange={e => setOnlyAvailable(e.target.checked)}
-                    className="h-4 w-4 cursor-pointer accent-primary"
-                  />
-                  Chỉ căn còn trống
-                </label>
-              )}
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs font-bold text-muted sm:min-h-0">
+                <input
+                  type="checkbox"
+                  checked={onlyAvailable}
+                  onChange={e => setOnlyAvailable(e.target.checked)}
+                  className="h-4 w-4 cursor-pointer accent-primary"
+                />
+                Chỉ căn còn trống
+              </label>
             </div>
           </div>
 
           <LandlordActionBar />
 
-          {activeTab === 'single' && apartmentsError ? (
+          {apartmentsError ? (
             <div
               role="alert"
               className="mb-6 rounded-2xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
@@ -304,57 +259,47 @@ export function PropertiesDashboard(): React.ReactElement {
             </div>
           ) : null}
 
-          {activeTab === 'single' ? (
-            isLoadingApartments ? (
-              <div
-                data-testid="apartments-loading-grid"
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
-              >
-                {Array.from({ length: 6 }).map((_, idx) => (
-                  <div
-                    key={idx}
-                    className="rounded-xl border border-border bg-white p-4 shadow-sm space-y-3 animate-pulse"
-                  >
-                    <div className="h-32 w-full rounded-lg bg-surface-muted" />
-                    <div className="h-5 w-3/4 rounded bg-surface-muted" />
-                    <div className="h-4 w-1/3 rounded bg-primary/20" />
-                    <div className="h-3 w-1/2 rounded bg-surface-muted" />
-                    <div className="flex items-center gap-3 pt-2 border-t border-border/50">
-                      <div className="h-3 w-16 rounded bg-surface-muted" />
-                      <div className="h-3 w-20 rounded bg-surface-muted" />
-                    </div>
-                    <div className="h-9 w-full rounded-xl bg-surface-muted mt-2" />
+          {isLoadingApartments ? (
+            <div
+              data-testid="apartments-loading-grid"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
+            >
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-border bg-white p-4 shadow-sm space-y-3 animate-pulse"
+                >
+                  <div className="h-32 w-full rounded-lg bg-surface-muted" />
+                  <div className="h-5 w-3/4 rounded bg-surface-muted" />
+                  <div className="h-4 w-1/3 rounded bg-primary/20" />
+                  <div className="h-3 w-1/2 rounded bg-surface-muted" />
+                  <div className="flex items-center gap-3 pt-2 border-t border-border/50">
+                    <div className="h-3 w-16 rounded bg-surface-muted" />
+                    <div className="h-3 w-20 rounded bg-surface-muted" />
                   </div>
-                ))}
-              </div>
-            ) : filteredApartments.length === 0 ? (
-              <div className="text-center py-20 rounded-3xl border border-dashed border-border bg-surface-muted/40">
-                <p className="font-body text-sm text-muted">
-                  Không tìm thấy căn hộ phù hợp với bộ lọc hiện tại.
-                </p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                {filteredApartments.map(apt => (
-                  <ApartmentCard
-                    key={apt.id}
-                    apt={apt}
-                    showCompareCheckbox={true}
-                    isSelected={compareIds.includes(apt.id)}
-                    onToggleCompare={() => handleToggleCompare(apt.id)}
-                    disableCompare={compareIds.length >= 4}
-                  />
-                ))}
-              </div>
-            )
+                  <div className="h-9 w-full rounded-xl bg-surface-muted mt-2" />
+                </div>
+              ))}
+            </div>
+          ) : filteredApartments.length === 0 ? (
+            <div className="text-center py-20 rounded-3xl border border-dashed border-border bg-surface-muted/40">
+              <p className="font-body text-sm text-muted">
+                Không tìm thấy căn hộ phù hợp với bộ lọc hiện tại.
+              </p>
+            </div>
           ) : (
-            <ProjectGridView
-              apiProjects={apiProjects}
-              isLoadingProjects={isLoadingProjects}
-              hasError={Boolean(projectsError)}
-              setActiveTab={setActiveTab}
-              setSearchKeyword={setSearchKeyword}
-            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              {filteredApartments.map(apt => (
+                <ApartmentCard
+                  key={apt.id}
+                  apt={apt}
+                  showCompareCheckbox={true}
+                  isSelected={compareIds.includes(apt.id)}
+                  onToggleCompare={() => handleToggleCompare(apt.id)}
+                  disableCompare={compareIds.length >= 4}
+                />
+              ))}
+            </div>
           )}
         </section>
       </main>
@@ -362,7 +307,7 @@ export function PropertiesDashboard(): React.ReactElement {
       <Footer />
 
       <AdvancedDrawer
-        activeTab={activeTab}
+        activeTab="single"
         isOpen={isAdvancedDrawerOpen}
         onClose={() => {
           revertAdvancedFilters()
