@@ -77,7 +77,7 @@ export function SignatureAnimation({
         <span className="text-xs font-bold font-serif text-[var(--fg)] tracking-wide mt-1">
           {signerName}
         </span>
-        <span className="text-[10px] text-[var(--muted)]">{roleText}</span>
+        <span className="text-[11px] text-[var(--muted)]">{roleText}</span>
 
         {/* Digital Seal Stamp */}
         <div

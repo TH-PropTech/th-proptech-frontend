@@ -104,7 +104,7 @@ export function NextActionBanner({
           aria-hidden="true"
         />
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
             Việc cần làm tiếp theo
           </p>
           <h2 className="text-sm font-bold text-[var(--fg)]">{title}</h2>

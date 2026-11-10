@@ -156,7 +156,7 @@ export function PublicServiceDetailModal({
                         {item.title}
                       </h5>
                       {item.isPropTechExport && (
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--success)] text-white">
+                        <span className="px-1.5 py-0.5 rounded text-[11px] font-bold bg-[var(--success)] text-white">
                           Có sẵn từ TH-PropTech
                         </span>
                       )}

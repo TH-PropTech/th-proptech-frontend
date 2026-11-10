@@ -247,7 +247,7 @@ export function FabricLedgerEvidenceCard({
           <div className="flex items-center gap-2 min-w-0">
             <Blocks className="h-4 w-4 text-[var(--primary)] shrink-0" />
             <div className="flex flex-col min-w-0">
-              <span className="text-[10px] uppercase text-[var(--muted)] font-semibold">
+              <span className="text-[11px] uppercase text-[var(--muted)] font-semibold">
                 Số khối lưu vết
               </span>
               <span
@@ -269,7 +269,7 @@ export function FabricLedgerEvidenceCard({
           <div className="flex items-center gap-2 min-w-0">
             <Clock className="h-4 w-4 text-[var(--primary)] shrink-0" />
             <div className="flex flex-col min-w-0">
-              <span className="text-[10px] uppercase text-[var(--muted)] font-semibold">
+              <span className="text-[11px] uppercase text-[var(--muted)] font-semibold">
                 Thời điểm lưu vết
               </span>
               <span
@@ -287,7 +287,7 @@ export function FabricLedgerEvidenceCard({
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <Hash className="h-4 w-4 text-[var(--primary)] shrink-0" />
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1 text-[10px] uppercase text-[var(--muted)] font-semibold">
+              <span className="inline-flex items-center gap-1 text-[11px] uppercase text-[var(--muted)] font-semibold">
                 Mã giao dịch lưu vết
                 <HelpTip term="transactionId" />
               </span>
@@ -325,7 +325,7 @@ export function FabricLedgerEvidenceCard({
           <div className="flex items-center gap-2 min-w-0 flex-1">
             <FileCheck2 className="h-4 w-4 text-[var(--primary)] shrink-0" />
             <div className="flex flex-col min-w-0 flex-1">
-              <span className="inline-flex items-center gap-1 text-[10px] uppercase text-[var(--muted)] font-semibold">
+              <span className="inline-flex items-center gap-1 text-[11px] uppercase text-[var(--muted)] font-semibold">
                 Mã xác thực nội dung hợp đồng
                 <HelpTip term="contentHash" />
               </span>
@@ -390,7 +390,7 @@ export function FabricLedgerEvidenceCard({
           data-testid="integrity-layers"
           className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3"
         >
-          <h5 className="text-[10px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+          <h5 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
             Ba lớp xác minh
           </h5>
           <div className="grid gap-2 sm:grid-cols-3">
@@ -415,7 +415,7 @@ export function FabricLedgerEvidenceCard({
                     {layerStateLabel(normalizeLayerStatus(layer?.status))}
                   </div>
                   {layer?.reason ? (
-                    <p className="mt-1 text-[10px] text-[var(--muted)]">
+                    <p className="mt-1 text-[11px] text-[var(--muted)]">
                       {layer.reason}
                     </p>
                   ) : null}

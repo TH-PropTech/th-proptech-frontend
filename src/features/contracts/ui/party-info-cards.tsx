@@ -60,7 +60,7 @@ export function PartyInfoCards({
               <Badge
                 data-testid="current-user-badge"
                 variant="default"
-                className="text-[10px] font-semibold px-2 py-0.5 shrink-0 bg-[var(--primary)] text-white"
+                className="text-[11px] font-semibold px-2 py-0.5 shrink-0 bg-[var(--primary)] text-white"
               >
                 Bạn
               </Badge>

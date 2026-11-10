@@ -100,7 +100,7 @@ function SignedDetails({
             data-testid="signing-method-label"
             className={
               provider.dev
-                ? 'rounded-full border border-[var(--warning)] px-2 py-0.5 text-[10px] font-bold text-[var(--warning)]'
+                ? 'rounded-full border border-[var(--warning)] px-2 py-0.5 text-[11px] font-bold text-[var(--warning)]'
                 : 'font-semibold'
             }
           >
@@ -257,7 +257,7 @@ export function BilateralSigningTimeline({
 
               <span
                 data-testid="tenant-signed-badge"
-                className={`shrink-0 whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                className={`shrink-0 whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full uppercase ${
                   tenant.hasSigned
                     ? 'bg-[var(--surface-muted)] text-[var(--success)] border border-[var(--border)]'
                     : 'bg-[var(--surface-muted)] text-[var(--muted)] border border-[var(--border)]'
@@ -334,7 +334,7 @@ export function BilateralSigningTimeline({
 
               <span
                 data-testid="landlord-signed-badge"
-                className={`shrink-0 whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                className={`shrink-0 whitespace-nowrap text-[11px] font-bold px-2 py-0.5 rounded-full uppercase ${
                   landlord.hasSigned
                     ? 'bg-[var(--surface-muted)] text-[var(--success)] border border-[var(--border)]'
                     : 'bg-[var(--surface-muted)] text-[var(--muted)] border border-[var(--border)]'

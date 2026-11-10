@@ -1,4 +1,5 @@
 import type { ContractStatus } from '../api/contracts-api'
+export * from './termination-labels'
 
 const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
   draft: 'Bản nháp',

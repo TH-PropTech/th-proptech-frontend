@@ -97,7 +97,7 @@ export function BlockchainVerifyBadge({
         {/* Transaction Hash */}
         <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)]">
           <div className="flex flex-col min-w-0">
-            <span className="text-[10px] uppercase font-bold text-[var(--muted)]">
+            <span className="text-[11px] uppercase font-bold text-[var(--muted)]">
               Mã giao dịch lưu vết
             </span>
             <span
@@ -121,7 +121,7 @@ export function BlockchainVerifyBadge({
                 <Copy className="w-3.5 h-3.5" />
               )}
               {copied && (
-                <span className="absolute -top-7 right-0 px-1.5 py-0.5 text-[10px] font-medium bg-[var(--surface-raised)] text-[var(--fg)] rounded shadow-sm border border-[var(--border)] whitespace-nowrap">
+                <span className="absolute -top-7 right-0 px-1.5 py-0.5 text-[11px] font-medium bg-[var(--surface-raised)] text-[var(--fg)] rounded shadow-sm border border-[var(--border)] whitespace-nowrap">
                   Đã sao chép!
                 </span>
               )}
@@ -132,7 +132,7 @@ export function BlockchainVerifyBadge({
         {/* Block Number & Timestamp */}
         <div className="grid grid-cols-2 gap-2 text-xs">
           <div className="p-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)]">
-            <span className="text-[10px] uppercase font-bold text-[var(--muted)] block">
+            <span className="text-[11px] uppercase font-bold text-[var(--muted)] block">
               Số khối (Block)
             </span>
             <span className="font-mono font-medium text-[var(--fg)] text-[11px]">
@@ -145,7 +145,7 @@ export function BlockchainVerifyBadge({
           </div>
 
           <div className="p-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)]">
-            <span className="text-[10px] uppercase font-bold text-[var(--muted)] block">
+            <span className="text-[11px] uppercase font-bold text-[var(--muted)] block">
               Trạng thái lưu vết
             </span>
             <span className="font-medium text-[var(--primary)] text-[11px] uppercase">
