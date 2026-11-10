@@ -115,46 +115,6 @@ export const AI_GUIDES: Record<string, AiGuide> = {
       'Bước 5: Nếu hợp đồng có quyết toán nhận nhà, bạn thanh toán các khoản đến hạn rồi hai bên xác nhận bàn giao.',
     ],
   },
-  'smartca-setup': {
-    title: 'Hướng dẫn cài đặt VNPT SmartCA',
-    summary:
-      'Bạn cần cài ứng dụng VNPT SmartCA và được cấp chứng thư số một lần trước khi ký hợp đồng. Bài có video và tài liệu PDF chính thức của VNPT.',
-    steps: [
-      'Đăng ký dịch vụ VNPT SmartCA tại smartca.vnpt.vn hoặc tạo chữ ký số trong ứng dụng VNeID.',
-      'Cài ứng dụng VNPT SmartCA từ App Store hoặc CH Play.',
-      'Nhập số CCCD, mã kích hoạt nhận qua email hoặc tin nhắn và tự đặt mật khẩu.',
-      'Chụp hai mặt giấy tờ và chân dung để xác thực eKYC.',
-      'Tạo mã PIN 6 số, bật sinh trắc học và ký biên bản nghiệm thu khi chứng thư được cấp.',
-    ],
-    tip: 'Mật khẩu, mã PIN và mã kích hoạt chỉ nhập trong ứng dụng VNPT SmartCA. Cần hỗ trợ thì gọi tổng đài miễn phí 1800 1260 của VNPT.',
-    stepTips: [
-      'Bước 1: Đăng ký gói dịch vụ cá nhân tại smartca.vnpt.vn, khai báo đúng họ tên và số giấy tờ. Công dân cũng có thể tạo chữ ký số ngay trong ứng dụng VNeID.',
-      'Bước 2: Mở App Store hoặc CH Play, tìm VNPT SmartCA rồi cài đặt. Đây không phải ứng dụng MyVNPT.',
-      'Bước 3: Tên đăng nhập là số căn cước công dân, mã kích hoạt lấy từ email hoặc tin nhắn của VNPT. Mật khẩu cần ít nhất 8 ký tự gồm chữ hoa, chữ thường và ký tự đặc biệt.',
-      'Bước 4: Làm theo hướng dẫn trên màn hình để chụp hai mặt giấy tờ và chụp chân dung. Nếu eKYC không thành công, hãy chụp lại nơi đủ sáng hoặc nhấn Trợ giúp.',
-      'Bước 5: Đặt mã PIN 6 số và bật sinh trắc học. Khi ứng dụng báo chứng thư đã được cấp, nhấn Xác nhận ký số để ký biên bản nghiệm thu, sau đó bạn có thể ký hợp đồng trên TH-PropTech.',
-    ],
-  },
-  'smartca-sign': {
-    title: 'Hướng dẫn ký bằng VNPT SmartCA',
-    summary:
-      'Hợp đồng được ký điện tử bằng chứng thư số VNPT SmartCA. Bạn chỉ cần duyệt giao dịch trong ứng dụng VNPT SmartCA trên điện thoại.',
-    steps: [
-      'Hoàn tất xác minh KYC và cài ứng dụng VNPT SmartCA đã có chứng thư số.',
-      'Trong trang hợp đồng, chuyển sang bước Ký số và nhấn Chuẩn bị ký VNPT SmartCA.',
-      'Chọn đúng chứng thư số của bạn rồi nhấn Gửi yêu cầu ký VNPT SmartCA.',
-      'Mở ứng dụng VNPT SmartCA, kiểm tra thông tin giao dịch và đồng ý ký trước khi hết thời gian đếm ngược.',
-      'Khi hiện Đã ký, đợi bên còn lại ký rồi chuyển sang bước đặt cọc và kích hoạt hợp đồng.',
-    ],
-    tip: 'Trang web không bao giờ hỏi mật khẩu hay mã OTP SmartCA của bạn. Chỉ duyệt giao dịch khi chính bạn vừa gửi yêu cầu ký.',
-    stepTips: [
-      'Bước 1: Hãy chắc chắn tài khoản đã được duyệt KYC và bạn đã cài ứng dụng VNPT SmartCA có chứng thư số. Thiếu một trong hai thì hệ thống sẽ báo chưa thể ký.',
-      'Bước 2: Ở bước Ký số của hợp đồng, nhấn nút Chuẩn bị ký VNPT SmartCA để hệ thống tải chứng thư số của bạn.',
-      'Bước 3: Nếu bạn có nhiều chứng thư, chọn đúng chứng thư của mình rồi nhấn Gửi yêu cầu ký VNPT SmartCA.',
-      'Bước 4: Mở ứng dụng VNPT SmartCA trên điện thoại, đọc lại thông tin giao dịch và đồng ý ký. Hãy làm trước khi đồng hồ đếm ngược kết thúc, nếu hết hạn bạn chỉ cần gửi yêu cầu ký lại.',
-      'Bước 5: Khi thấy thông báo Đã ký, chữ ký của bạn đã được ghi nhận. Hợp đồng có hiệu lực khi cả hai bên cùng ký và tiền cọc đã được xác nhận.',
-    ],
-  },
   'ai-recommender': {
     title: 'Hướng dẫn gợi ý căn hộ',
     summary:
