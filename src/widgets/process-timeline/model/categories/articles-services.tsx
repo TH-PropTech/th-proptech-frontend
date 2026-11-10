@@ -1,7 +1,16 @@
 import * as React from 'react'
 import Link from 'next/link'
 import type { Article } from '../articles-data'
-import { Bullets, H3, Lead, Note, Prose, Steps } from './article-blocks'
+import {
+  Bullets,
+  H3,
+  Lead,
+  Note,
+  PdfCard,
+  Prose,
+  Steps,
+  VideoEmbed,
+} from './article-blocks'
 
 export const servicesArticles: Article[] = [
   {
@@ -74,6 +83,141 @@ export const servicesArticles: Article[] = [
         <Note title="Lưu ý:">
           Hợp đồng có hiệu lực khi đủ chữ ký của cả hai bên và tiền cọc đã được
           xác nhận. Hãy đọc kỹ điều khoản trước khi ký.
+        </Note>
+      </Prose>
+    ),
+  },
+  {
+    id: 'smartca-setup',
+    title: 'Cài đặt và kích hoạt VNPT SmartCA',
+    breadcrumbs: ['Sản phẩm & Dịch vụ', 'Cài đặt và kích hoạt VNPT SmartCA'],
+    updatedAt: '10/11/2026',
+    content: (
+      <Prose>
+        <Lead>Cần làm gì trước khi ký hợp đồng?</Lead>
+        <p>
+          Để ký hợp đồng thuê nhà, bạn cần một tài khoản VNPT SmartCA đã được
+          cấp chứng thư số. Việc này làm một lần, trên điện thoại, mất khoảng 10
+          đến 15 phút. VNPT SmartCA là dịch vụ của VNPT, độc lập với
+          TH-PropTech; các màn hình và giá dịch vụ do VNPT quy định.
+        </p>
+
+        <H3>Chuẩn bị:</H3>
+        <Bullets>
+          <li>
+            Điện thoại Android 6.0 trở lên hoặc iPhone iOS 12.0 trở lên, có kết
+            nối mạng.
+          </li>
+          <li>
+            Căn cước công dân gắn chip (hoặc CMND, hộ chiếu) còn hạn, ảnh chụp
+            rõ nét.
+          </li>
+          <li>Số điện thoại chính chủ và email đang dùng được.</li>
+        </Bullets>
+
+        <H3>Xem video hướng dẫn:</H3>
+        <VideoEmbed
+          id="hFDu7AU4NPM"
+          title="Hướng dẫn kích hoạt tài khoản trên VNPT SmartCA"
+          source="Kênh oneSME của VNPT"
+        />
+        <VideoEmbed
+          id="5_T1cjt2Xt4"
+          title="Đăng ký chữ ký số SmartCA qua VNeID"
+          source="Kênh oneSME của VNPT"
+        />
+
+        <H3>Tài liệu PDF chính thức:</H3>
+        <PdfCard
+          href="/guides/huong-dan-dang-ky-vnpt-smartca.pdf"
+          title="Hướng dẫn đăng ký chứng thư số VNPT SmartCA online"
+          meta="Tài liệu của VNPT (Ban CA&eContract), 42 trang, 5,6 MB"
+        />
+
+        <H3>Các bước cài đặt và kích hoạt:</H3>
+        <Steps>
+          <li>
+            <strong>Đăng ký dịch vụ:</strong> vào{' '}
+            <a
+              href="https://smartca.vnpt.vn/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline font-semibold"
+            >
+              smartca.vnpt.vn
+            </a>
+            , chọn gói dịch vụ cá nhân, khai báo đúng họ tên và số giấy tờ rồi
+            thanh toán và ký hợp đồng cung cấp dịch vụ bằng mã OTP gửi về điện
+            thoại. Công dân cũng có thể tạo chữ ký số ngay trong ứng dụng VNeID
+            theo video thứ hai ở trên.
+          </li>
+          <li>
+            <strong>Tải ứng dụng:</strong> mở App Store (iPhone) hoặc CH Play
+            (Android), tìm <em>VNPT SmartCA</em> rồi cài đặt. Đây là ứng dụng ký
+            số từ xa của VNPT, khác với ứng dụng MyVNPT.
+          </li>
+          <li>
+            <strong>Nhập thông tin kích hoạt:</strong> tên đăng nhập là số
+            CCCD/CMND/hộ chiếu, mã kích hoạt lấy từ email hoặc tin nhắn VNPT
+            gửi, sau đó tự đặt mật khẩu (ít nhất 8 ký tự, có chữ hoa, chữ thường
+            và ký tự đặc biệt).
+          </li>
+          <li>
+            <strong>Xác thực eKYC:</strong> làm theo hướng dẫn trên màn hình để
+            chụp hai mặt giấy tờ và chụp chân dung so khớp khuôn mặt.
+          </li>
+          <li>
+            <strong>Tạo mã PIN:</strong> đặt mã PIN gồm 6 số và nhập lại. Nên
+            bật <em>Sử dụng sinh trắc học</em> để duyệt giao dịch bằng vân tay
+            hoặc khuôn mặt, không cần gõ PIN.
+          </li>
+          <li>
+            <strong>Chờ cấp chứng thư số:</strong> VNPT kiểm tra hồ sơ và cấp
+            chứng thư. Khi ứng dụng báo chứng thư đã được cấp, nhấn{' '}
+            <em>Xác nhận ký số</em> để ký biên bản nghiệm thu bằng PIN hoặc sinh
+            trắc học. Ký xong là có thể dùng.
+          </li>
+          <li>
+            <strong>Quay lại TH-PropTech:</strong> hoàn tất xác minh KYC trong
+            Trang cá nhân rồi làm theo bài{' '}
+            <Link
+              href="/process?article=smartca-sign"
+              className="text-primary hover:underline font-semibold"
+            >
+              Ký hợp đồng bằng VNPT SmartCA
+            </Link>
+            .
+          </li>
+        </Steps>
+
+        <H3>Gặp lỗi thường gặp:</H3>
+        <Bullets>
+          <li>
+            <strong>eKYC không thành công:</strong> họ tên hoặc số giấy tờ không
+            khớp với giấy tờ, hoặc ảnh chân dung không khớp. Chụp lại nơi đủ
+            sáng, rồi nhấn <em>Trợ giúp</em> trong ứng dụng để nhân viên VNPT hỗ
+            trợ.
+          </li>
+          <li>
+            <strong>Không thấy cửa sổ ký hợp đồng dịch vụ:</strong> trình duyệt
+            đang chặn cửa sổ bật lên. Cho phép cửa sổ bật lên cho trang đó rồi
+            thử lại.
+          </li>
+          <li>
+            <strong>Mã OTP hết hạn hoặc sai:</strong> mã có hiệu lực 5 phút và
+            chỉ được nhập sai tối đa 3 lần. Chọn <em>Gửi lại mã OTP</em> khi
+            cần.
+          </li>
+          <li>
+            <strong>VNPT không duyệt hồ sơ hoặc lỗi khác:</strong> gọi tổng đài
+            miễn phí <strong>1800 1260</strong> của VNPT.
+          </li>
+        </Bullets>
+
+        <Note title="Lưu ý an toàn:">
+          Mật khẩu, mã PIN và mã kích hoạt SmartCA chỉ nhập trong ứng dụng VNPT
+          SmartCA. TH-PropTech không bao giờ hỏi các thông tin này, và không ai
+          được biết mã PIN của bạn.
         </Note>
       </Prose>
     ),
