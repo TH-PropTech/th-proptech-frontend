@@ -82,6 +82,7 @@ export function HomeHeader(): React.ReactElement {
     { name: 'Căn hộ', href: '/properties' },
     { name: 'Cộng đồng', href: '/community' },
     { name: 'Cẩm nang', href: '/process' },
+    { name: 'VNPT SmartCA', href: '/smartca' },
   ]
 
   const isLightHeader = pathname !== '/' || isScrolled

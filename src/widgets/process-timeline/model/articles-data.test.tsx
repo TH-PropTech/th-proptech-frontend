@@ -36,18 +36,9 @@ describe('Cẩm nang: bài viết và hướng dẫn', () => {
     }
   })
 
-  it('có bài về VNPT SmartCA và sơ đồ 3D', () => {
-    expect(articles.some(a => a.id === 'smartca-sign')).toBe(true)
-    expect(articles.some(a => a.id === 'smartca-setup')).toBe(true)
+  it('có bài sơ đồ 3D; hướng dẫn SmartCA nằm ở trang riêng /smartca', () => {
     expect(articles.some(a => a.id === 'floorplan-3d')).toBe(true)
-  })
-
-  it('bài cài đặt SmartCA có khung trích dẫn nguồn chính thức VNPT', () => {
-    const html = renderToStaticMarkup(
-      <>{articles.find(a => a.id === 'smartca-setup')?.content}</>
-    )
-    expect(html).toContain('Nội dung theo nguồn chính thức của VNPT SmartCA')
-    expect(html).toContain('https://smartca.vnpt.vn/')
+    expect(articles.some(a => a.id.startsWith('smartca'))).toBe(false)
   })
 
   it('không còn câu sai nghiệp vụ trong bài lẫn lời đọc', () => {
