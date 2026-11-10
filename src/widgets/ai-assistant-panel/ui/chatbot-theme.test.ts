@@ -36,3 +36,28 @@ describe('chatbot panel theming', () => {
     expect(src.match(/flex-1 min-h-10/g)?.length).toBeGreaterThanOrEqual(4)
   })
 })
+
+describe('chatbot panel message bubbles', () => {
+  it('links a citation only when its url is http(s) (regex is not commented out)', () => {
+    const src = read('ai-assistant-panel.tsx')
+    const match =
+      /const isHttpUrl =\s*!!citation\.url && (\/.+\/i)\.test\(citation\.url\)/.exec(
+        src
+      )
+    expect(match).not.toBeNull()
+    const pattern = match?.[1] ?? ''
+    expect(pattern).toBe(String.raw`/^https?:\/\//i`)
+    const re = new RegExp(pattern.slice(1, -2), 'i')
+    expect(re.test('https://thuvienphapluat.vn/a')).toBe(true)
+    expect(re.test('HTTP://x.vn')).toBe(true)
+    expect(re.test('javascript:alert(1)')).toBe(false)
+    expect(re.test('/relative/path')).toBe(false)
+    expect(re.test('https:no-slashes')).toBe(false)
+  })
+
+  it('bubbles wrap long unbroken strings', () => {
+    const src = read('ai-assistant-panel.tsx')
+    expect(src).toContain('max-w-[85%] break-words')
+    expect(src).toContain('[overflow-wrap:anywhere]')
+  })
+})
