@@ -8,6 +8,7 @@ import {
   Note,
   PdfCard,
   Prose,
+  SourceNote,
   Steps,
   VideoEmbed,
 } from './article-blocks'
@@ -101,6 +102,42 @@ export const servicesArticles: Article[] = [
           đến 15 phút. VNPT SmartCA là dịch vụ của VNPT, độc lập với
           TH-PropTech; các màn hình và giá dịch vụ do VNPT quy định.
         </p>
+
+        <SourceNote
+          issuer="VNPT SmartCA"
+          retrievedAt="10/11/2026"
+          sources={[
+            {
+              label: 'Tài liệu Hướng dẫn sử dụng Đăng ký Chứng thư số Online',
+              href: 'https://smartca.vnpt.vn/cms_img/upload/20230310091122H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20%C4%90%C4%83ng%20k%C3%BD%20SmartCA%20Full%2001.03.pdf',
+              detail:
+                'Tập đoàn VNPT, Ban CA&eContract, phiên bản 1.0, 42 trang. Nguồn của các bước tải app, kích hoạt, eKYC, PIN và phần lỗi thường gặp.',
+            },
+            {
+              label: 'Trang chủ dịch vụ VNPT SmartCA (smartca.vnpt.vn)',
+              href: 'https://smartca.vnpt.vn/',
+              detail:
+                'Trang chính thức của VNPT để đăng ký dịch vụ và tải ứng dụng.',
+            },
+            {
+              label: 'Câu hỏi thường gặp của VNPT SmartCA',
+              href: 'https://smartca.vnpt.vn/help/docs/faq/index.html',
+              detail: 'Trang hỗ trợ chính thức cho các lỗi khác.',
+            },
+            {
+              label: 'Video trên kênh oneSME của VNPT',
+              href: 'https://www.youtube.com/@oneSMEbyVNPT',
+              detail:
+                'Kênh chính thức đăng hai video hướng dẫn được nhúng trong bài.',
+            },
+            {
+              label: 'Ứng dụng VNPT SmartCA trên App Store và CH Play',
+              href: 'https://apps.apple.com/vn/app/vnpt-SmartCA/id1540522462',
+              detail:
+                'Bản Android: gói com.vnptit.vnpt_kyso_v2 trên CH Play. Tổng đài hỗ trợ miễn phí của VNPT: 1800 1260.',
+            },
+          ]}
+        />
 
         <H3>Chuẩn bị:</H3>
         <Bullets>
