@@ -304,7 +304,10 @@ export function AiAssistantPanel(): React.ReactElement {
 
   // Removed getFontSizeClass to use static text-sm
 
-  const formatPrice = (price: number) => formatRentPrice(price / 1_000_000)
+  const formatPrice = (price: number) => {
+    const inMillions = price >= 1_000 ? price / 1_000_000 : price
+    return formatRentPrice(inMillions)
+  }
 
   return (
     <div
@@ -480,12 +483,9 @@ export function AiAssistantPanel(): React.ReactElement {
                               <p className="text-[11px] text-[var(--muted)] break-words">
                                 {card.location}
                               </p>
-                              {(card.landlordName || card.landlordPhone) && (
+                              {card.landlordName && (
                                 <p className="text-[11px] text-[var(--primary)] font-semibold break-words">
-                                  Chủ: {card.landlordName || 'Chưa rõ'}{' '}
-                                  {card.landlordPhone
-                                    ? `(${card.landlordPhone})`
-                                    : ''}
+                                  Chủ: {card.landlordName}
                                 </p>
                               )}
                               <div className="flex flex-col gap-2 pt-1">
@@ -533,14 +533,9 @@ export function AiAssistantPanel(): React.ReactElement {
                             <p className="text-[11px] text-[var(--muted)]">
                               {msg.propertyCard.location}
                             </p>
-                            {(msg.propertyCard.landlordName ||
-                              msg.propertyCard.landlordPhone) && (
+                            {msg.propertyCard.landlordName && (
                               <p className="text-[11px] text-[var(--primary)] font-semibold mt-0.5">
-                                Chủ:{' '}
-                                {msg.propertyCard.landlordName || 'Chưa rõ'}{' '}
-                                {msg.propertyCard.landlordPhone
-                                  ? `(${msg.propertyCard.landlordPhone})`
-                                  : ''}
+                                Chủ: {msg.propertyCard.landlordName}
                               </p>
                             )}
                             <div className="flex flex-col gap-2 pt-1">

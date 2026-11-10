@@ -41,7 +41,7 @@ describe('chatbot panel message bubbles', () => {
   it('links a citation only when its url is http(s) (regex is not commented out)', () => {
     const src = read('ai-assistant-panel.tsx')
     const match =
-      /const isHttpUrl = !!citation\.url && (\/.+\/i)\.test\(citation\.url\)/.exec(
+      /const isHttpUrl =\s*!!citation\.url && (\/.+\/i)\.test\(citation\.url\)/.exec(
         src
       )
     expect(match).not.toBeNull()
