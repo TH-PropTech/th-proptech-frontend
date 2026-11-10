@@ -176,7 +176,6 @@ export function PropertiesDashboard(): React.ReactElement {
 
         <>
           <PropertiesSearchConsole
-            activeTab="single"
             searchKeyword={searchKeyword}
             setSearchKeyword={setSearchKeyword}
             isLocationModalOpen={isLocationModalOpen}
@@ -307,7 +306,6 @@ export function PropertiesDashboard(): React.ReactElement {
       <Footer />
 
       <AdvancedDrawer
-        activeTab="single"
         isOpen={isAdvancedDrawerOpen}
         onClose={() => {
           revertAdvancedFilters()

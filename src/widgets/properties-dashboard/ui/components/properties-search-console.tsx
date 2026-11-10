@@ -7,7 +7,6 @@ import { PriceFilterModal } from './price-filter-modal'
 import { AreaFilterModal } from './area-filter-modal'
 
 interface PropertiesSearchConsoleProps {
-  activeTab: 'single' | 'project'
   searchKeyword: string
   setSearchKeyword: (val: string) => void
   isLocationModalOpen: boolean
@@ -49,7 +48,6 @@ interface PropertiesSearchConsoleProps {
 }
 
 export function PropertiesSearchConsole({
-  activeTab,
   searchKeyword,
   setSearchKeyword,
   isLocationModalOpen,
@@ -90,11 +88,7 @@ export function PropertiesSearchConsole({
       <div className="rounded-[24px] lg:rounded-full bg-white border border-border shadow-[0_0_0_1px_rgba(var(--primary-rgb),0.08),0_20px_50px_rgba(var(--fg-rgb),0.12)] p-2">
         <form
           onSubmit={handleSearchSubmit}
-          className={`grid grid-cols-2 items-center w-full gap-1 lg:gap-0 ${
-            activeTab === 'project'
-              ? 'lg:grid-cols-[1.5fr_1.2fr_1.2fr_auto_auto]'
-              : 'lg:grid-cols-[1.4fr_1.1fr_1fr_1fr_auto_auto]'
-          }`}
+          className="grid grid-cols-2 items-center w-full gap-1 lg:gap-0 lg:grid-cols-[1.4fr_1.1fr_1fr_1fr_auto_auto]"
         >
           {/* Keyword Section */}
           <div className="col-span-2 lg:col-span-1 flex items-center gap-3 rounded-2xl lg:rounded-none lg:rounded-l-full hover:bg-primary/5 px-4 sm:px-5 py-2.5 transition-all cursor-text focus-within:bg-primary/5 lg:border-r lg:border-primary/15">
@@ -184,7 +178,7 @@ export function PropertiesSearchConsole({
                 setSelectedProvinceCode={setSelectedProvinceCode}
                 selectedDistrictCode={selectedDistrictCode}
                 setSelectedDistrictCode={setSelectedDistrictCode}
-                showWard={activeTab === 'single'}
+                showWard
               />
             </PopoverContent>
           </Popover>
@@ -231,52 +225,47 @@ export function PropertiesSearchConsole({
           </Popover>
 
           {/* Area Section */}
-          {activeTab === 'single' && (
-            <Popover open={isAreaModalOpen} onOpenChange={setIsAreaOpen}>
-              <PopoverTrigger asChild>
-                <div className="col-span-1 flex items-center gap-3 rounded-2xl lg:rounded-none hover:bg-primary/5 px-4 sm:px-5 py-2.5 transition-all cursor-pointer relative group lg:border-r lg:border-primary/15">
-                  <svg
-                    className="h-5 w-5 text-primary shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3.75 3.75v16.5m0-16.5h16.5m-16.5 0v16.5m16.5-16.5v16.5m0-16.5H3.75m16.5 16.5H3.75m16.5 0V3.75"
-                    />
-                  </svg>
-                  <div className="flex flex-col flex-1 min-w-0 select-none">
-                    <span className="text-[10px] uppercase font-bold text-muted tracking-wider">
-                      Diện tích
-                    </span>
-                    <span className="font-semibold text-fg text-xs mt-0.5 truncate">
-                      {areaLabel}
-                    </span>
-                  </div>
+          <Popover open={isAreaModalOpen} onOpenChange={setIsAreaOpen}>
+            <PopoverTrigger asChild>
+              <div className="col-span-1 flex items-center gap-3 rounded-2xl lg:rounded-none hover:bg-primary/5 px-4 sm:px-5 py-2.5 transition-all cursor-pointer relative group lg:border-r lg:border-primary/15">
+                <svg
+                  className="h-5 w-5 text-primary shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3.75 3.75v16.5m0-16.5h16.5m-16.5 0v16.5m16.5-16.5v16.5m0-16.5H3.75m16.5 16.5H3.75m16.5 0V3.75"
+                  />
+                </svg>
+                <div className="flex flex-col flex-1 min-w-0 select-none">
+                  <span className="text-[10px] uppercase font-bold text-muted tracking-wider">
+                    Diện tích
+                  </span>
+                  <span className="font-semibold text-fg text-xs mt-0.5 truncate">
+                    {areaLabel}
+                  </span>
                 </div>
-              </PopoverTrigger>
-              <PopoverContent
-                className="w-72 rounded-2xl border border-border bg-white p-4 shadow-xl outline-none"
-                align="end"
-              >
-                <AreaFilterModal
-                  onClose={() => setIsAreaOpen(false)}
-                  minArea={minArea}
-                  setMinArea={setMinArea}
-                  maxArea={maxArea}
-                  setMaxArea={setMaxArea}
-                />
-              </PopoverContent>
-            </Popover>
-          )}
-
+              </div>
+            </PopoverTrigger>
+            <PopoverContent
+              className="w-72 rounded-2xl border border-border bg-white p-4 shadow-xl outline-none"
+              align="end"
+            >
+              <AreaFilterModal
+                onClose={() => setIsAreaOpen(false)}
+                minArea={minArea}
+                setMinArea={setMinArea}
+                maxArea={maxArea}
+                setMaxArea={setMaxArea}
+              />
+            </PopoverContent>
+          </Popover>
           {/* Advanced Filters Button */}
-          <div
-            className={`${activeTab === 'project' ? 'col-span-2 lg:col-span-1' : 'col-span-1'} px-3 py-1 flex justify-center`}
-          >
+          <div className="col-span-1 px-3 py-1 flex justify-center">
             <button
               type="button"
               onClick={() => setIsAdvancedDrawerOpen(true)}
