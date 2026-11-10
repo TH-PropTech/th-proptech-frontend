@@ -16,6 +16,7 @@ import { useRateLimitCountdown } from '@/shared/lib/use-rate-limit-countdown'
 import { toast } from 'sonner'
 import { FeePolicyModal } from './auth-modals'
 import { loginSchema } from '../model/auth-validation'
+import { getHomeForRoles } from '../model/get-home-for-roles'
 import { syncGuestFavorites } from '@/shared/lib/use-favorites'
 
 type LoginMode = 'password' | 'passwordless-email' | 'two-factor'
@@ -131,13 +132,7 @@ export function LoginForm(): React.ReactElement {
         }
 
         setTimeout(() => {
-          if (successResp.user.roles.includes('admin')) {
-            router.push('/admin' as Route)
-          } else if (successResp.user.roles.includes('staff')) {
-            router.push('/staff' as Route)
-          } else {
-            router.push('/' as Route)
-          }
+          router.push(getHomeForRoles(successResp.user.roles))
         }, 800)
       } catch (err: unknown) {
         reportError(err, 'Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.')
@@ -203,13 +198,7 @@ export function LoginForm(): React.ReactElement {
         }
 
         setTimeout(() => {
-          if (response.user.roles.includes('admin')) {
-            router.push('/admin' as Route)
-          } else if (response.user.roles.includes('staff')) {
-            router.push('/staff' as Route)
-          } else {
-            router.push('/' as Route)
-          }
+          router.push(getHomeForRoles(response.user.roles))
         }, 800)
       } catch (err: unknown) {
         reportError(err, 'Xác thực 2FA thất bại. Vui lòng kiểm tra lại mã.')

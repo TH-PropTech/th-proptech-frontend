@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Route } from 'next'
 import { Logo } from '@/shared/ui/logo'
 import { AuthBrandingPanel } from '@/features/auth/ui/auth-branding-panel'
+import { GuestOnly } from '@/features/auth'
 
 export const metadata: Metadata = {
   title: {
@@ -35,7 +36,9 @@ export default function AuthLayout({
 
         {/* Form container */}
         <div className="flex flex-1 items-center justify-center px-6 py-10 sm:px-10 lg:px-16">
-          <div className="w-full max-w-[440px]">{children}</div>
+          <div className="w-full max-w-[440px]">
+            <GuestOnly>{children}</GuestOnly>
+          </div>
         </div>
 
         {/* Footer */}
