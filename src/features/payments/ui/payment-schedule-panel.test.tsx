@@ -194,7 +194,7 @@ describe('PaymentSchedulePanel', () => {
       ])
       render(<PaymentSchedulePanel contractId="contract-1" />)
 
-      await screen.findByText(/Rent 2030-01/)
+      await screen.findByText('Tiền thuê tháng 01/2030')
       expect(screen.queryByTestId('accrued-interest')).toBeNull()
     })
 
@@ -276,7 +276,7 @@ describe('PaymentSchedulePanel', () => {
         <PaymentSchedulePanel contractId="contract-1" viewerRole="landlord" />
       )
 
-      await screen.findByText(/Rent 2030-01/)
+      await screen.findByText('Tiền thuê tháng 01/2030')
       expect(screen.queryByText(/Landlord platform commission/)).toBeNull()
       expect(
         screen.queryByRole('button', { name: 'Miễn khoản phạt' })
@@ -294,5 +294,30 @@ describe('PaymentSchedulePanel', () => {
       ).toBeTruthy()
       expect(screen.queryByRole('button', { name: 'Thanh toán' })).toBeNull()
     })
+  })
+
+  it('shows rent rows in Vietnamese without the raw English label', async () => {
+    mocks.schedule.mockResolvedValue([
+      {
+        _id: 'rent-9',
+        contractId: 'contract-1',
+        amount: 5000000,
+        description: 'Rent 2028-05',
+        dueDate: '2028-05-01T00:00:00.000Z',
+        paidAt: null,
+        status: 'unpaid',
+        type: 'rent',
+        txHash: null,
+        txRef: null,
+        ledgerStatus: 'pending',
+      },
+    ])
+
+    const { container } = render(
+      <PaymentSchedulePanel contractId="contract-1" />
+    )
+
+    expect(await screen.findByText('Tiền thuê tháng 05/2028')).toBeTruthy()
+    expect(container.textContent).not.toMatch(/Rent/)
   })
 })

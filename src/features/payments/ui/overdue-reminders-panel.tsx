@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { formatPaymentDescription } from '../lib/payment-labels'
 import { BellRing, RefreshCw } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import {
@@ -82,7 +83,8 @@ export function OverdueRemindersPanel(): React.ReactElement {
               key={item._id}
               className="rounded-xl border border-border p-3 text-sm text-fg"
             >
-              {item.description} · {item.amount.toLocaleString('vi-VN')} đ
+              {formatPaymentDescription(item.description)} ·{' '}
+              {item.amount.toLocaleString('vi-VN')} đ
             </li>
           ))}
         </ul>
