@@ -61,7 +61,6 @@ export function useProfile(): UseProfileReturn {
     | 'listings'
     | 'saved-searches'
     | 'safety-reports'
-    | 'support-tickets'
     | 'rental-applications'
   >('progress')
 

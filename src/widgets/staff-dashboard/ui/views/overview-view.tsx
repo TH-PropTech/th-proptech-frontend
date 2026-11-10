@@ -9,7 +9,6 @@ import {
   BarChart2,
   ChevronDown,
   TrendingUp,
-  HelpCircle,
   RefreshCw,
   Activity,
   Cpu,
@@ -43,7 +42,6 @@ interface OperationsStats {
     available: number
     rejected: number
   }
-  tickets: { total: number; open: number; inProgress: number; resolved: number }
 }
 
 interface ChartPoint {
@@ -535,12 +533,12 @@ export function OverviewView(): React.ReactElement {
           </div>
         </div>
 
-        {/* Stats — row 2: KYC, Apartments, Tickets */}
+        {/* Stats — row 2: KYC, Apartments */}
         <div>
           <p className="text-[10px] font-bold text-muted uppercase tracking-widest mb-2 flex items-center gap-1.5">
             <Building2 className="h-3 w-3" /> Nghiệp vụ khác
           </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <StatCard
               title="KYC chờ duyệt"
               value={
@@ -592,32 +590,6 @@ export function OverviewView(): React.ReactElement {
                   : undefined
               }
               color="primary"
-            />
-            <StatCard
-              title="Ticket hỗ trợ mở"
-              value={
-                loadingStats ? (
-                  <Skeleton />
-                ) : statsError ? (
-                  '—'
-                ) : (
-                  (stats?.tickets.open ?? '—')
-                )
-              }
-              subtext={
-                statsError
-                  ? 'Không thể tải dữ liệu'
-                  : `${stats?.tickets.inProgress ?? 0} đang xử lý`
-              }
-              icon={<HelpCircle className="h-4 w-4" />}
-              trend={
-                stats
-                  ? stats.tickets.open > 3
-                    ? { value: 'Cần xử lý', type: 'down' }
-                    : { value: 'Ổn định', type: 'up' }
-                  : undefined
-              }
-              color={stats && stats.tickets.open > 3 ? 'danger' : 'success'}
             />
           </div>
         </div>

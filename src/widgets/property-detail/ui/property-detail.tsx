@@ -37,7 +37,6 @@ import {
 } from 'lucide-react'
 import { FreshnessBadge } from '@/features/listing-freshness'
 import { PriceBenchmarkCard } from '@/features/price-benchmark'
-import { ViewingNoteEditor } from '@/features/viewing-notes'
 import {
   getListingQualityScore,
   ImprovementChecklist,
@@ -448,9 +447,6 @@ export function PropertyDetail(): React.ReactElement {
                 </div>
               </div>
             </div>
-
-            {/* Personal Viewing Notes: wide left column so rating selects fit */}
-            <ViewingNoteEditor apartmentId={apartmentResourceId} />
           </div>
 
           <div className="space-y-4">

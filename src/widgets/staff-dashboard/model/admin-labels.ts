@@ -22,42 +22,6 @@ export function getPriorityLabel(priority: string | null | undefined): string {
   return PRIORITY_LABELS[priority.toLowerCase()] ?? humanizeCode(priority)
 }
 
-const TICKET_STATUS_LABELS: Record<string, string> = {
-  open: 'Mới tiếp nhận',
-  in_progress: 'Đang xử lý',
-  waiting_customer: 'Chờ khách phản hồi',
-  waiting_staff: 'Chờ nhân viên',
-  escalated: 'Đã chuyển tuyến trên',
-  resolved: 'Đã giải quyết',
-  closed: 'Đã đóng',
-}
-
-export function getTicketStatusLabel(
-  status: string | null | undefined
-): string {
-  if (!status) return 'Chưa cập nhật'
-  return TICKET_STATUS_LABELS[status.toLowerCase()] ?? humanizeCode(status)
-}
-
-const TICKET_CATEGORY_LABELS: Record<string, string> = {
-  account: 'Tài khoản',
-  listing: 'Tin đăng',
-  booking: 'Đặt cọc & thuê',
-  payment: 'Thanh toán',
-  kyc: 'Định danh (KYC)',
-  technical: 'Kỹ thuật hệ thống',
-  feedback: 'Đóng góp ý kiến',
-}
-
-export function getTicketCategoryLabel(
-  category: string | null | undefined
-): string {
-  if (!category) return 'Chung'
-  return (
-    TICKET_CATEGORY_LABELS[category.toLowerCase()] ?? humanizeCode(category)
-  )
-}
-
 const RISK_LEVEL_LABELS: Record<string, string> = {
   low: 'Rủi ro thấp',
   medium: 'Rủi ro trung bình',

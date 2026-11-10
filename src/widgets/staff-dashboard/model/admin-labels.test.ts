@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   humanizeCode,
   getPriorityLabel,
-  getTicketStatusLabel,
-  getTicketCategoryLabel,
   getRiskLevelLabel,
   getReportStatusLabel,
   getReportCategoryLabel,
@@ -19,20 +17,6 @@ describe('admin-labels', () => {
     expect(getPriorityLabel('normal')).toBe('Bình thường')
     expect(getPriorityLabel('high')).toBe('Cao')
     expect(getPriorityLabel('urgent')).toBe('Khẩn cấp')
-  })
-
-  it('maps ticket status codes correctly', () => {
-    expect(getTicketStatusLabel('open')).toBe('Mới tiếp nhận')
-    expect(getTicketStatusLabel('in_progress')).toBe('Đang xử lý')
-    expect(getTicketStatusLabel('waiting_customer')).toBe('Chờ khách phản hồi')
-    expect(getTicketStatusLabel('resolved')).toBe('Đã giải quyết')
-    expect(getTicketStatusLabel('closed')).toBe('Đã đóng')
-  })
-
-  it('maps ticket categories correctly', () => {
-    expect(getTicketCategoryLabel('kyc')).toBe('Định danh (KYC)')
-    expect(getTicketCategoryLabel('payment')).toBe('Thanh toán')
-    expect(getTicketCategoryLabel('technical')).toBe('Kỹ thuật hệ thống')
   })
 
   it('maps risk levels correctly', () => {
@@ -71,7 +55,6 @@ describe('admin-labels', () => {
   it('never outputs raw UPPER_SNAKE or snake_case enums', () => {
     const outputs = [
       getPriorityLabel('urgent'),
-      getTicketStatusLabel('in_progress'),
       getRiskLevelLabel('critical'),
       getReportStatusLabel('investigating'),
       getReportCategoryLabel('fake_listing'),

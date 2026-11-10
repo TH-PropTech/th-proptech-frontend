@@ -34,7 +34,6 @@ describe('HomeView', () => {
     vi.mocked(apiClient.get).mockResolvedValue({
       apartments: { pending: 0, total: 10, available: 10, rejected: 0 },
       kyc: { pending: 0, total: 5, verified: 5, rejected: 0 },
-      tickets: { open: 0, total: 0, inProgress: 0, resolved: 0 },
       bookings: { total: 0, pending: 0, confirmed: 0, completed: 0 },
     })
   })
@@ -64,7 +63,6 @@ describe('HomeView', () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({
       apartments: { pending: 5, total: 10, available: 5, rejected: 0 },
       kyc: { pending: 1, total: 5, verified: 4, rejected: 0 },
-      tickets: { open: 2, total: 2, inProgress: 0, resolved: 0 },
       bookings: { total: 0, pending: 0, confirmed: 0, completed: 0 },
     })
 
@@ -84,7 +82,6 @@ describe('HomeView', () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({
       apartments: { pending: 0, total: 10, available: 10, rejected: 0 },
       kyc: { pending: 0, total: 5, verified: 5, rejected: 0 },
-      tickets: { open: 0, total: 0, inProgress: 0, resolved: 0 },
       bookings: { total: 0, pending: 0, confirmed: 0, completed: 0 },
     })
 
@@ -103,7 +100,6 @@ describe('HomeView', () => {
     vi.mocked(apiClient.get).mockResolvedValueOnce({
       apartments: { pending: 0 },
       kyc: { pending: 0 },
-      tickets: { open: 0 },
       bookings: { total: 0 },
     })
 

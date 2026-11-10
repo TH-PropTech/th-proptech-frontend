@@ -10,7 +10,6 @@ import {
   Settings,
   Building,
   Bookmark,
-  Headphones,
   ShieldCheck,
   Users,
 } from 'lucide-react'
@@ -25,7 +24,6 @@ export type TabKey =
   | 'listings'
   | 'saved-searches'
   | 'safety-reports'
-  | 'support-tickets'
   | 'rental-applications'
 
 interface NavItem {
@@ -118,11 +116,6 @@ export function ProfileSidebarNav({
             id: 'safety-reports',
             label: 'Báo cáo an toàn',
             icon: ShieldCheck,
-          },
-          {
-            id: 'support-tickets',
-            label: 'Hỗ trợ kỹ thuật',
-            icon: Headphones,
           },
           {
             id: 'security',

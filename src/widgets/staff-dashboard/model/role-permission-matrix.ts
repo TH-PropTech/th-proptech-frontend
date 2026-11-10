@@ -75,13 +75,11 @@ export const SUBJECT_META: Record<string, { label: string; code: string }> = {
   Wallet: { label: 'Ví nhận tiền', code: 'WALLET' },
   Payout: { label: 'Chi trả cho chủ nhà', code: 'PAYOUT' },
   CommunityPost: { label: 'Cộng đồng', code: 'COMMUNITY' },
-  SupportTicket: { label: 'Hỗ trợ & SLA', code: 'SUPPORT' },
   SafetyReport: { label: 'Báo cáo an toàn', code: 'SAFETY_REPORT' },
   DesignRequest: { label: 'Thiết kế 3D', code: 'DESIGN_REQUEST' },
   AuditLog: { label: 'Kiểm toán Fabric', code: 'AUDIT_LOG' },
   Report: { label: 'Thống kê tổng quan', code: 'REPORT' },
   SavedSearch: { label: 'Tìm kiếm đã lưu', code: 'SAVED_SEARCH' },
-  ViewingNote: { label: 'Ghi chú xem nhà', code: 'VIEWING_NOTE' },
 }
 
 export const subjectMeta = (subject: string): { label: string; code: string } =>

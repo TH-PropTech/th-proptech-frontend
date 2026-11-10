@@ -67,7 +67,6 @@ describe('OverviewView data loading', () => {
           },
           kyc: { total: 0, pending: 0, verified: 0, rejected: 0 },
           apartments: { total: 0, pending: 0, available: 0, rejected: 0 },
-          tickets: { total: 0, open: 0, inProgress: 0, resolved: 0 },
         })
       }
       return Promise.resolve({ trend: [], statusBreakdown: [] })
@@ -97,7 +96,6 @@ describe('OverviewView data loading', () => {
           },
           kyc: { total: 0, pending: 0, verified: 0, rejected: 0 },
           apartments: { total: 0, pending: 0, available: 0, rejected: 0 },
-          tickets: { total: 0, open: 0, inProgress: 0, resolved: 0 },
         })
       }
       return Promise.resolve({ trend: [], statusBreakdown: [] })

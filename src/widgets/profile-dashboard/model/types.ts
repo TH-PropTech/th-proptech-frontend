@@ -42,7 +42,6 @@ export interface UseProfileReturn {
     | 'listings'
     | 'saved-searches'
     | 'safety-reports'
-    | 'support-tickets'
     | 'rental-applications'
   setActiveTab: React.Dispatch<
     React.SetStateAction<
@@ -55,7 +54,6 @@ export interface UseProfileReturn {
       | 'listings'
       | 'saved-searches'
       | 'safety-reports'
-      | 'support-tickets'
       | 'rental-applications'
     >
   >

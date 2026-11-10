@@ -98,7 +98,6 @@ vi.mock('./views/community-view', () => ({ CommunityView: () => null }))
 vi.mock('./views/safety-reports-view', () => ({
   SafetyReportsView: () => null,
 }))
-vi.mock('./views/support-queue-view', () => ({ SupportQueueView: () => null }))
 vi.mock('./views/apartment-management-view', () => ({
   ApartmentManagementView: () => null,
 }))

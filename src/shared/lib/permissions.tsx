@@ -17,7 +17,6 @@ export type PermissionSubject =
   | 'Apartment'
   | 'Booking'
   | 'CommunityPost'
-  | 'SupportTicket'
   | 'SafetyReport'
   | 'DesignRequest'
   | 'Payment'
@@ -28,7 +27,6 @@ export type PermissionSubject =
   | 'AuditLog'
   | 'Report'
   | 'SavedSearch'
-  | 'ViewingNote'
 
 export interface MyPermissions {
   isAdmin: boolean

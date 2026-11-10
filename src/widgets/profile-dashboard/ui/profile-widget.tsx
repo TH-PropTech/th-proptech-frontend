@@ -88,10 +88,6 @@ export function ProfileWidget(): React.ReactElement {
               <TabMaintenance profile={profile} />
             </TabsContent>
 
-            <TabsContent value="support-tickets" className="outline-none mt-0">
-              <ProfileFeatureHub feature="support-tickets" />
-            </TabsContent>
-
             <TabsContent value="blockchain" className="outline-none mt-0">
               <TabBlockchain profile={profile} />
             </TabsContent>
