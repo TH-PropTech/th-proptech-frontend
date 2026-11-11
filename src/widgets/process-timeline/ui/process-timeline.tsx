@@ -1,6 +1,8 @@
 'use client'
 
 import * as React from 'react'
+import Link from 'next/link'
+import type { Route } from 'next'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { HomeHeader } from '@/widgets/home-dashboard/ui/home-header'
 import { Footer } from '@/shared/ui/footer'
@@ -270,6 +272,27 @@ export function ProcessTimeline(): React.ReactElement {
                   </button>
                 ))}
               </div>
+
+              <Link
+                href={'/process/smartca' as Route}
+                className="mt-4 md:mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border-2 border-primary bg-primary/5 p-5 md:p-6 transition-colors hover:bg-primary/10 group"
+              >
+                <div className="space-y-1">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-primary">
+                    Hướng dẫn riêng
+                  </span>
+                  <h3 className="font-marketing text-base md:text-lg font-bold text-fg">
+                    Cài đặt và sử dụng VNPT SmartCA
+                  </h3>
+                  <p className="font-body text-xs md:text-sm text-muted leading-relaxed">
+                    Cài app, kích hoạt chứng thư số và ký hợp đồng thuê nhà. Có
+                    video và tài liệu PDF chính thức của VNPT.
+                  </p>
+                </div>
+                <span className="shrink-0 rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white group-hover:opacity-90">
+                  Xem hướng dẫn
+                </span>
+              </Link>
             </section>
           </div>
         )}

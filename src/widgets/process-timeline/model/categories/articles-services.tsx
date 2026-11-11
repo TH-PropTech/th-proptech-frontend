@@ -35,7 +35,7 @@ export const servicesArticles: Article[] = [
             <strong>Ký số:</strong> chủ nhà và khách thuê đều ký bằng chứng thư
             số VNPT SmartCA. Mỗi bên cần đã xác minh KYC. Xem mục{' '}
             <Link
-              href={{ pathname: '/smartca', hash: 'ky-hop-dong' }}
+              href={{ pathname: '/process/smartca', hash: 'ky-hop-dong' }}
               className="text-primary hover:underline font-semibold"
             >
               Hướng dẫn VNPT SmartCA
