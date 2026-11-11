@@ -82,7 +82,6 @@ export function HomeHeader(): React.ReactElement {
     { name: 'Căn hộ', href: '/properties' },
     { name: 'Cộng đồng', href: '/community' },
     { name: 'Cẩm nang', href: '/process' },
-    { name: 'VNPT SmartCA', href: '/smartca' },
   ]
 
   const isLightHeader = pathname !== '/' || isScrolled
@@ -117,7 +116,10 @@ export function HomeHeader(): React.ReactElement {
           aria-label="Điều hướng chính"
         >
           {navItems.map(item => {
-            const isActive = pathname === item.href
+            const isActive =
+              item.href === '/'
+                ? pathname === '/'
+                : pathname === item.href || pathname.startsWith(`${item.href}/`)
             return (
               <Link
                 key={item.href}
@@ -290,7 +292,11 @@ export function HomeHeader(): React.ReactElement {
         <div className="fixed inset-0 top-[64px] z-50 flex flex-col justify-between bg-white dark:bg-zinc-950 p-6 shadow-2xl lg:hidden overflow-y-auto animate-in fade-in slide-in-from-top-4 duration-200">
           <nav className="flex flex-col gap-2" aria-label="Điều hướng di động">
             {navItems.map(item => {
-              const isActive = pathname === item.href
+              const isActive =
+                item.href === '/'
+                  ? pathname === '/'
+                  : pathname === item.href ||
+                    pathname.startsWith(`${item.href}/`)
               return (
                 <Link
                   key={item.href}

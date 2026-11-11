@@ -174,7 +174,7 @@ const NAV_PRODUCT = [
   { label: 'Tìm căn hộ', href: '/properties' },
   { label: 'Cộng đồng cư dân', href: '/community' },
   { label: 'Quy trình thuê', href: '/process' },
-  { label: 'Hướng dẫn VNPT SmartCA', href: '/smartca' },
+  { label: 'Hướng dẫn VNPT SmartCA', href: '/process/smartca' },
 ] as const
 
 const NAV_ABOUT = [

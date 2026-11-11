@@ -151,6 +151,16 @@ export function SmartCaGuide(): React.ReactElement {
 
       <section className="border-b border-border bg-surface pb-10 pt-28 md:pt-32">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 text-center">
+          <nav
+            aria-label="Đường dẫn"
+            className="mb-4 flex items-center justify-center gap-2 text-xs font-semibold text-muted"
+          >
+            <Link href={'/process' as Route} className="hover:text-primary">
+              Cẩm nang
+            </Link>
+            <span aria-hidden="true">›</span>
+            <span className="text-fg">VNPT SmartCA</span>
+          </nav>
           <span className="inline-block rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-primary">
             Hướng dẫn chữ ký số
           </span>
