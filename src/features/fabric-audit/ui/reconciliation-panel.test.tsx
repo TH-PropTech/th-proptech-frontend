@@ -177,6 +177,47 @@ describe('ReconciliationPanel start run (admin)', () => {
     ).toBeInTheDocument()
   })
 
+  it('offers the end-of-lease event types with plain Vietnamese labels and no raw codes', async () => {
+    renderPanel(ADMIN)
+    await screen.findByRole('table', { name: 'Các lần đối soát' })
+    const fieldset = screen.getByRole('group', {
+      name: /Loại sự kiện/,
+    })
+    for (const label of ['Bảng khấu trừ cọc', 'Hoàn cọc', 'Biên bản trả nhà']) {
+      expect(
+        within(fieldset).getByRole('checkbox', { name: label })
+      ).toBeInTheDocument()
+    }
+    const text = fieldset.textContent ?? ''
+    expect(text).not.toMatch(/[A-Z]{3,}(_[A-Z0-9]+){1,}/)
+    expect(text).not.toMatch(/\b[a-z]+(-[a-z]+)*\.[a-z-]+\b/)
+  })
+
+  it('sends the new end-of-lease event types in the run scope', async () => {
+    const user = userEvent.setup()
+    api.startReconciliationRun.mockResolvedValue(buildRun({ status: 'queued' }))
+    renderPanel(ADMIN)
+    await screen.findByRole('table', { name: 'Các lần đối soát' })
+    await pickDate(user, screen.getByLabelText('Từ ngày'), '2026-09-01')
+    await pickDate(user, screen.getByLabelText('Đến ngày'), '2026-09-30')
+    for (const label of ['Bảng khấu trừ cọc', 'Hoàn cọc', 'Biên bản trả nhà']) {
+      await user.click(screen.getByRole('checkbox', { name: label }))
+    }
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu đối soát' }))
+
+    await waitFor(() =>
+      expect(api.startReconciliationRun).toHaveBeenCalledWith({
+        from: '2026-09-01T00:00:00.000Z',
+        to: '2026-09-30T23:59:59.999Z',
+        eventTypes: [
+          'deposit-statement.submitted',
+          'deposit-refund.recorded',
+          'move-out-handover.completed',
+        ],
+      })
+    )
+  })
+
   it('starts a contract-scoped run from pasted identifiers', async () => {
     const user = userEvent.setup()
     api.startReconciliationRun.mockResolvedValue(buildRun({ status: 'queued' }))

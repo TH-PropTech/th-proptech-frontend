@@ -27,7 +27,16 @@ const EVENT_LABELS: Record<string, string> = {
   handover_completed: 'Bàn giao nhận nhà',
   handover_recorded: 'Bàn giao nhận nhà',
   recordhandover: 'Bàn giao nhận nhà',
+  deposit_statement_submitted: 'Bảng khấu trừ cọc',
+  recorddepositstatement: 'Bảng khấu trừ cọc',
+  deposit_refund_recorded: 'Hoàn cọc',
+  recorddepositrefund: 'Hoàn cọc',
+  move_out_handover_completed: 'Biên bản trả nhà',
+  recordmoveouthandover: 'Biên bản trả nhà',
 }
+
+/** Hoàn cọc đi kèm mã hoàn cọc (`deposit-refund.<refundId>`): không bao giờ hiện mã đó ra giao diện. */
+const DEPOSIT_REFUND_EVENT_PREFIX = 'deposit_refund_'
 
 const AGGREGATE_LABELS: Record<string, string> = {
   contract: 'Hợp đồng',
@@ -38,6 +47,9 @@ const AGGREGATE_LABELS: Record<string, string> = {
   governance_snapshot: 'Bản chốt quản trị',
   move_in_settlement: 'Quyết toán nhận nhà',
   move_in_handover: 'Bàn giao nhận nhà',
+  deposit_statement: 'Bảng khấu trừ cọc',
+  deposit_refund: 'Hoàn cọc',
+  move_out_handover: 'Biên bản trả nhà',
 }
 
 function normalizeKey(value: string): string {
@@ -57,10 +69,10 @@ function genericLabel(value: string): string {
 
 export function ledgerEventLabel(eventType: string | null | undefined): string {
   if (!eventType) return EVENT_FALLBACK
-  return (
-    EVENT_LABELS[normalizeKey(eventType)] ??
-    (genericLabel(eventType) || EVENT_FALLBACK)
-  )
+  const key = normalizeKey(eventType)
+  if (key.startsWith(DEPOSIT_REFUND_EVENT_PREFIX))
+    return EVENT_LABELS.deposit_refund_recorded!
+  return EVENT_LABELS[key] ?? (genericLabel(eventType) || EVENT_FALLBACK)
 }
 
 export function ledgerAggregateLabel(
