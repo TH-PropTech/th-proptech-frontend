@@ -54,11 +54,24 @@ export function ContractChangeRequestsPanel({
   const [decision, setDecision] = React.useState<PendingDecision | null>(null)
   const [decisionReason, setDecisionReason] = React.useState('')
 
+  // Lời gọi API có thể trả về sau khi component đã gỡ (hoặc test đã dọn môi trường):
+  // setState lúc đó làm React ném lỗi, nên mọi cập nhật sau await phải kiểm tra cờ này.
+  const isMounted = React.useRef(true)
+  React.useEffect(() => {
+    isMounted.current = true
+    return () => {
+      isMounted.current = false
+    }
+  }, [])
+
   const load = React.useCallback(async (): Promise<void> => {
     try {
-      setList(await getContractChangeRequests(contractId))
+      const result = await getContractChangeRequests(contractId)
+      if (isMounted.current) setList(result)
     } catch (cause: unknown) {
-      setError(messageOf(cause, 'Không tải được yêu cầu chỉnh sửa.'))
+      if (isMounted.current) {
+        setError(messageOf(cause, 'Không tải được yêu cầu chỉnh sửa.'))
+      }
     }
   }, [contractId])
 
@@ -84,10 +97,12 @@ export function ContractChangeRequestsPanel({
       if (refreshContract) onApplied?.()
       return true
     } catch (cause: unknown) {
-      setError(messageOf(cause, 'Không thực hiện được thao tác.'))
+      if (isMounted.current) {
+        setError(messageOf(cause, 'Không thực hiện được thao tác.'))
+      }
       return false
     } finally {
-      setBusy(false)
+      if (isMounted.current) setBusy(false)
     }
   }
 
