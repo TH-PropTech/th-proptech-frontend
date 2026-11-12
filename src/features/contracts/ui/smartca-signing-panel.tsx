@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import {
   AlertCircle,
@@ -286,6 +287,19 @@ export function SmartCaSigningPanel({
       {error ? (
         <div className="mt-3 text-[var(--danger)]" role="alert">
           <p>{error}</p>
+          {certificates !== null && certificates.length === 0 ? (
+            <p className="mt-2 text-[var(--fg)]">
+              Tài khoản của bạn chưa có chứng thư số VNPT SmartCA.{' '}
+              <Link
+                href="/process/smartca"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[var(--primary)] underline underline-offset-2"
+              >
+                Xem hướng dẫn cài đặt và kích hoạt
+              </Link>
+            </p>
+          ) : null}
           {certificates === null || certificates.length === 0 ? (
             <button
               type="button"
