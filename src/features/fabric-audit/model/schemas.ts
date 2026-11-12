@@ -15,6 +15,9 @@ export const AUDIT_EVENT_TYPES = [
   'governance.published',
   'move-in.settled',
   'handover.completed',
+  'deposit-statement.submitted',
+  'deposit-refund.recorded',
+  'move-out-handover.completed',
 ] as const
 
 export const RECONCILIATION_EVENT_TYPES = [
@@ -24,6 +27,9 @@ export const RECONCILIATION_EVENT_TYPES = [
   'governance.published',
   'move-in.settled',
   'handover.completed',
+  'deposit-statement.submitted',
+  'deposit-refund.recorded',
+  'move-out-handover.completed',
 ] as const
 
 export const AUDIT_DELIVERY_STATES = [
