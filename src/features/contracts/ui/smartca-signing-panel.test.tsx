@@ -168,6 +168,34 @@ describe('SmartCaSigningPanel', () => {
     )
   })
 
+  it('links a tenant without a certificate to the SmartCA setup guide', async () => {
+    getSmartCaCertificates.mockResolvedValueOnce({ certificates: [] })
+    render(<SmartCaSigningPanel contractId="contract-1" disabled={false} />)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Chuẩn bị ký VNPT SmartCA' })
+    )
+
+    const guide = await screen.findByRole('link', {
+      name: 'Xem hướng dẫn cài đặt và kích hoạt',
+    })
+    expect(guide).toHaveAttribute('href', '/process/smartca')
+    expect(guide).toHaveAttribute('target', '_blank')
+    expect(guide).toHaveAttribute('rel', expect.stringContaining('noopener'))
+  })
+
+  it('does not show the guide link for a provider failure', async () => {
+    getSmartCaCertificates.mockRejectedValueOnce(
+      new Error('SMARTCA_PROVIDER_UNAVAILABLE')
+    )
+    render(<SmartCaSigningPanel contractId="contract-1" disabled={false} />)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Chuẩn bị ký VNPT SmartCA' })
+    )
+
+    await screen.findByRole('alert')
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
   it('shows the rejection error without leaking anything to local storage or the DOM', async () => {
     createSmartCaSigningSession.mockRejectedValueOnce(
       new Error('SMARTCA_CREDENTIAL_OR_REQUEST_REJECTED')
