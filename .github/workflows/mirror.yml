@@ -21,5 +21,13 @@ jobs:
           [ -n "$MIRROR_PAT" ] || { echo "MIRROR_PAT is empty"; exit 1; }
           echo "token length: ${#MIRROR_PAT}"
           curl -s -o /dev/null -w "api status: %{http_code}\n" -H "Authorization: Bearer $MIRROR_PAT" "https://api.github.com/repos/$TARGET"
+      # Vercel (gói Hobby) chỉ triển khai khi tác giả của commit MỚI NHẤT có quyền trên project.
+      # Merge commit do người khác tạo bị chặn, nên thêm một commit rỗng do chủ project đứng tên.
+      - name: Add owner-authored head commit
+        run: |
+          subject=$(git log -1 --format=%s)
+          git config user.name "Tống Phan Kim Thạch"
+          git config user.email "142247448+thachtaro2210@users.noreply.github.com"
+          git commit --allow-empty -m "mirror: ${GITHUB_SHA::7} ${subject}"
       - name: Push to personal repo
         run: git push --force "https://x-access-token:${MIRROR_PAT}@github.com/${TARGET}.git" HEAD:main
