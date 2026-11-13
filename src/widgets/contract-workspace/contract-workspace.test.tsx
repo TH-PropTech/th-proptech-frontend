@@ -706,7 +706,42 @@ describe('ContractWorkspace', () => {
       expect(window.location.search).toBe('')
     })
 
-    it('confirms payment only from the server-reported paid deposit', async () => {
+    it('confirms payment only from the server-reported paid deposit with purpose=deposit', async () => {
+      window.history.replaceState(
+        null,
+        '',
+        '/contracts/c-100?payment=succeeded&purpose=deposit'
+      )
+
+      render(<ContractWorkspace contractId="c-100" />)
+
+      expect(
+        await screen.findByText('Thanh toán đã được hệ thống xác nhận.')
+      ).toBeInTheDocument()
+      expect(window.location.search).toBe('')
+    })
+
+    it('shows failed notice for failed rent even when deposit is paid', async () => {
+      window.history.replaceState(
+        null,
+        '',
+        '/contracts/c-100?payment=failed&purpose=rent'
+      )
+
+      render(<ContractWorkspace contractId="c-100" />)
+
+      expect(
+        await screen.findByText(
+          'Thanh toán chưa hoàn tất hoặc đã bị hủy. Bạn có thể thử lại.'
+        )
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByText('Thanh toán đã được hệ thống xác nhận.')
+      ).toBeNull()
+      expect(window.location.search).toBe('')
+    })
+
+    it('never shows confirmed payment when purpose is missing even if deposit is paid', async () => {
       window.history.replaceState(
         null,
         '',
@@ -716,8 +751,12 @@ describe('ContractWorkspace', () => {
       render(<ContractWorkspace contractId="c-100" />)
 
       expect(
-        await screen.findByText('Thanh toán đã được hệ thống xác nhận.')
+        await screen.findByText(/đang chờ cổng xác nhận giao dịch/)
       ).toBeInTheDocument()
+      expect(
+        screen.queryByText('Thanh toán đã được hệ thống xác nhận.')
+      ).toBeNull()
+      expect(window.location.search).toBe('')
     })
   })
 })

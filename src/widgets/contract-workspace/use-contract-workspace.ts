@@ -20,16 +20,19 @@ import {
 } from '@/features/contracts'
 import {
   readPaymentReturnParam,
+  readPaymentReturnPurpose,
   stripPaymentReturnParam,
   type PaymentReturnStatus,
+  type PaymentReturnPurpose,
 } from '@/features/payments'
 
 /** Notice shown after a gateway return; paid state comes only from the server view. */
 export function paymentReturnNotice(
   hint: PaymentReturnStatus,
-  depositStatus: string | null | undefined
+  depositStatus: string | null | undefined,
+  purpose?: PaymentReturnPurpose | null
 ): string {
-  if (isDepositPaid(depositStatus)) {
+  if (purpose === 'deposit' && isDepositPaid(depositStatus)) {
     return 'Thanh toán đã được hệ thống xác nhận.'
   }
   return hint === 'succeeded'
@@ -102,11 +105,14 @@ export function useContractWorkspace({
   // The notice itself is derived from the server view below.
   const [paymentReturn, setPaymentReturn] =
     useState<PaymentReturnStatus | null>(readPaymentReturnParam)
+  const [paymentPurpose, setPaymentPurpose] =
+    useState<PaymentReturnPurpose | null>(readPaymentReturnPurpose)
   useEffect(() => {
-    if (paymentReturn) stripPaymentReturnParam()
-  }, [paymentReturn])
+    if (paymentReturn || paymentPurpose) stripPaymentReturnParam()
+  }, [paymentReturn, paymentPurpose])
   const setNoticeMessage = useCallback((message: string | null): void => {
     setPaymentReturn(null)
+    setPaymentPurpose(null)
     setExplicitNotice(message)
   }, [])
 
@@ -177,7 +183,7 @@ export function useContractWorkspace({
   const noticeMessage =
     explicitNotice ??
     (paymentReturn && data
-      ? paymentReturnNotice(paymentReturn, data.deposit?.status)
+      ? paymentReturnNotice(paymentReturn, data.deposit?.status, paymentPurpose)
       : null)
 
   /** Làm mới nền: không bật spinner toàn trang, không remount panel. */

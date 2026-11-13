@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '@/shared/api'
 import {
   readPaymentReturnParam,
+  readPaymentReturnPurpose,
   stripPaymentReturnParam,
   getPaymentProviders,
   getGatewayPaymentResult,
@@ -169,12 +170,32 @@ describe('payments API', () => {
     window.history.replaceState(
       null,
       '',
-      '/contracts/c-1?payment=succeeded&provider=momo&tab=1'
+      '/contracts/c-1?payment=succeeded&provider=momo&purpose=rent&txRef=TX-123&tab=1'
     )
 
     expect(readPaymentReturnParam()).toBe('succeeded')
+    expect(readPaymentReturnPurpose()).toBe('rent')
     stripPaymentReturnParam()
     expect(window.location.search).toBe('?tab=1')
     expect(readPaymentReturnParam()).toBeNull()
+    expect(readPaymentReturnPurpose()).toBeNull()
+  })
+
+  it('reads all valid payment return purposes and rejects invalid ones', () => {
+    for (const purpose of [
+      'deposit',
+      'rent',
+      'settlement',
+      'invoice',
+    ] as const) {
+      window.history.replaceState(null, '', `/contracts/c-1?purpose=${purpose}`)
+      expect(readPaymentReturnPurpose()).toBe(purpose)
+    }
+
+    window.history.replaceState(null, '', '/contracts/c-1?purpose=unknown')
+    expect(readPaymentReturnPurpose()).toBeNull()
+
+    window.history.replaceState(null, '', '/contracts/c-1')
+    expect(readPaymentReturnPurpose()).toBeNull()
   })
 })

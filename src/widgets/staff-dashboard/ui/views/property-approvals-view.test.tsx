@@ -7,12 +7,16 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PropertyApprovalsView } from './property-approvals-view'
-import { apiClient } from '@/shared/api/api-client'
+import { apiClient, ApiClientError } from '@/shared/api'
 import { toast } from 'sonner'
 
-vi.mock('@/shared/api/api-client', () => ({
-  apiClient: { get: vi.fn(), patch: vi.fn() },
-}))
+vi.mock('@/shared/api', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/shared/api')>()
+  return {
+    ...actual,
+    apiClient: { get: vi.fn(), patch: vi.fn() },
+  }
+})
 
 vi.mock('@/features/listing-freshness', () => ({
   ListingReviewQueue: () => null,
@@ -180,14 +184,13 @@ describe('PropertyApprovalsView', () => {
     expect(toastInfo).toHaveBeenCalledWith('Đã từ chối tin đăng căn hộ.')
   })
 
-  it('handles 400 invalid status error by reloading list and notifying user', async () => {
+  it('handles 409 status conflict error on approve by reloading list and notifying user', async () => {
     mockLists({
       pending: [apartment('p1', 'Căn hộ đã đổi trạng thái', 'pending')],
     })
-    apiPatch.mockRejectedValueOnce({
-      statusCode: 400,
-      message: 'Chỉ có thể duyệt bài đăng đang chờ duyệt',
-    })
+    apiPatch.mockRejectedValueOnce(
+      new ApiClientError('Chỉ có thể duyệt bài đăng đang chờ duyệt', 409, null)
+    )
 
     render(<PropertyApprovalsView />)
     await screen.findByText('Căn hộ đã đổi trạng thái')
@@ -203,6 +206,94 @@ describe('PropertyApprovalsView', () => {
     expect(
       screen.queryByRole('heading', { level: 4, name: /Thông tin căn hộ/i })
     ).toBeNull()
+  })
+
+  it('handles 409 status conflict error on reject by reloading list and closing dialog', async () => {
+    mockLists({
+      pending: [apartment('p1', 'Căn hộ đã đổi trạng thái', 'pending')],
+    })
+    apiPatch.mockRejectedValueOnce(
+      new ApiClientError(
+        'Chỉ có thể từ chối bài đăng đang chờ duyệt',
+        409,
+        null
+      )
+    )
+
+    render(<PropertyApprovalsView />)
+    await screen.findByText('Căn hộ đã đổi trạng thái')
+    fireEvent.click(screen.getByRole('button', { name: /Thẩm định & Duyệt/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Từ chối/ }))
+
+    const reason = screen.getByPlaceholderText(/Ví dụ/)
+    fireEvent.change(reason, {
+      target: { value: 'Lý do từ chối trên mười ký tự' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận từ chối' }))
+
+    await waitFor(() => {
+      expect(toastError).toHaveBeenCalledWith(
+        'Tin này đã được xử lý hoặc không còn ở trạng thái chờ duyệt.'
+      )
+    })
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Thông tin căn hộ/i })
+    ).toBeNull()
+    expect(screen.queryByText('Xác nhận từ chối')).toBeNull()
+  })
+
+  it('handles 400 package error on approve without reloading list or closing modal', async () => {
+    mockLists({
+      pending: [apartment('p1', 'Căn hộ có gói thuê 400 lỗi', 'pending')],
+    })
+    apiPatch.mockRejectedValueOnce(
+      new ApiClientError('Gói thuê 400 không hợp lệ', 400, null)
+    )
+
+    render(<PropertyApprovalsView />)
+    await screen.findByText('Căn hộ có gói thuê 400 lỗi')
+    const initialGetCalls = apiGet.mock.calls.length
+    fireEvent.click(screen.getByRole('button', { name: /Thẩm định & Duyệt/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Phê duyệt/ }))
+
+    await waitFor(() => {
+      expect(toastError).toHaveBeenCalledWith('Gói thuê 400 không hợp lệ')
+    })
+    // Modal remains open and properties do NOT reload
+    expect(
+      screen.getByRole('heading', { level: 4, name: /Thông tin căn hộ/i })
+    ).toBeTruthy()
+    expect(apiGet.mock.calls.length).toBe(initialGetCalls)
+  })
+
+  it('handles 400 error on reject without reloading list or closing dialog', async () => {
+    mockLists({
+      pending: [apartment('p1', 'Căn hộ chờ duyệt', 'pending')],
+    })
+    apiPatch.mockRejectedValueOnce(
+      new ApiClientError('Lỗi yêu cầu 400 từ chối', 400, null)
+    )
+
+    render(<PropertyApprovalsView />)
+    await screen.findByText('Căn hộ chờ duyệt')
+    const initialGetCalls = apiGet.mock.calls.length
+    fireEvent.click(screen.getByRole('button', { name: /Thẩm định & Duyệt/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /^Từ chối/ }))
+
+    const reason = screen.getByPlaceholderText(/Ví dụ/)
+    fireEvent.change(reason, {
+      target: { value: 'Lý do từ chối trên mười ký tự' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Xác nhận từ chối' }))
+
+    await waitFor(() => {
+      expect(toastError).toHaveBeenCalledWith('Lỗi yêu cầu 400 từ chối')
+    })
+    // Dialog remains open and properties do NOT reload
+    expect(
+      screen.getByRole('button', { name: 'Xác nhận từ chối' })
+    ).toBeTruthy()
+    expect(apiGet.mock.calls.length).toBe(initialGetCalls)
   })
 
   it('keeps modal open on network error during approval', async () => {
