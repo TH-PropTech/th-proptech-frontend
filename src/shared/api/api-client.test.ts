@@ -80,7 +80,7 @@ describe('ApiClient.post', () => {
     const client = new ApiClient({ baseUrl: 'http://localhost:3001/api/v1' })
 
     await client.post(
-      '/ownership-transfers/transfer-1/apply',
+      '/payments/payment-1/confirm',
       {
         previewHash: 'sha256:hash',
       },

@@ -92,7 +92,6 @@ export function RegisterForm(): React.ReactElement {
         phone,
         password,
         fullName,
-        userType: 'tenant',
         otp,
       })
 

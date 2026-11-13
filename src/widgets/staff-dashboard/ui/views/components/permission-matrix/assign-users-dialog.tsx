@@ -36,7 +36,7 @@ export function AssignUsersDialog({
   const save = useSetRoleUsers()
 
   const candidates = React.useMemo(
-    () => (users.data ?? []).filter(user => user.userType === tab.baseRole),
+    () => (users.data ?? []).filter(user => user.roles.includes(tab.baseRole)),
     [users.data, tab.baseRole]
   )
   const members = React.useMemo(

@@ -48,9 +48,6 @@ vi.mock('@/shared/api', () => ({
 vi.mock('@/features/fabric-audit', () => ({
   FabricAuditCenter: () => <div data-testid="fabric-audit-center" />,
 }))
-vi.mock('@/features/property-ownership-transfer', () => ({
-  OwnershipTransferPanel: () => null,
-}))
 vi.mock('@/features/contract-layouts', () => ({
   LayoutProfileEditor: () => null,
 }))

@@ -311,7 +311,7 @@ export interface AssignableUser {
   _id: string
   fullName: string
   email: string
-  userType: string
+  roles: string[]
   /** `_id` của vai trò tùy chỉnh đang gán (`RoleTab.roleId`), null nếu không có. */
   roleId?: string | null
 }
@@ -328,7 +328,7 @@ export function useAssignableUsers() {
         _id: u._id,
         fullName: u.fullName,
         email: u.email,
-        userType: u.userType,
+        roles: u.roles,
         roleId: u.roleId ?? null,
       }))
     },
