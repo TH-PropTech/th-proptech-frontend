@@ -1,7 +1,6 @@
 import * as React from 'react'
 import type { PermissionSubject } from '@/shared/lib/permissions'
 import {
-  ArrowRightLeft,
   BookOpen,
   Blocks,
   Box,
@@ -46,7 +45,6 @@ export const NAV_TAB_IDS = [
   'permissions',
   'policies',
   'rental-flow',
-  'ownership-transfer',
   'ai-engine',
   'contract-layouts',
   'fees',
@@ -192,13 +190,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     id: 'rental-flow',
     label: 'Quy trình thuê',
     icon: icon(SlidersVertical),
-    group: 'system',
-    audience: 'admin',
-  },
-  {
-    id: 'ownership-transfer',
-    label: 'Chuyển quyền chủ nhà',
-    icon: icon(ArrowRightLeft),
     group: 'system',
     audience: 'admin',
   },

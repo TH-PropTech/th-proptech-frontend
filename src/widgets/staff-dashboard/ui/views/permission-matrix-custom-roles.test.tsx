@@ -46,20 +46,20 @@ const USERS = [
     _id: 'u-staff-1',
     fullName: 'Lê Văn A',
     email: 'a@x.vn',
-    userType: 'staff',
+    roles: ['staff'],
   },
   {
     _id: 'u-staff-2',
     fullName: 'Trần Thị B',
     email: 'b@x.vn',
-    userType: 'staff',
+    roles: ['staff'],
     roleId: 'id-kyc',
   },
   {
     _id: 'u-tenant-1',
     fullName: 'Khách C',
     email: 'c@x.vn',
-    userType: 'tenant',
+    roles: ['tenant', 'landlord'],
   },
 ]
 

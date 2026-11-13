@@ -6,7 +6,6 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { Logo } from '@/shared/ui/logo'
 import { AdminCard } from '@/shared/ui/admin-card'
-import { OwnershipTransferPanel } from '@/features/property-ownership-transfer'
 import { FeeRevenueReport, FeeScheduleEditor } from '@/features/platform-fees'
 import { AdminWalletsView } from '@/features/admin-wallets'
 import { StaffDesignRequestsView } from '@/features/design-requests'
@@ -84,8 +83,6 @@ function renderView(
       return <PoliciesView />
     case 'rental-flow':
       return <RentalFlowControlView />
-    case 'ownership-transfer':
-      return <OwnershipTransferPanel />
     case 'ai-engine':
       return <AiConfigView />
     case 'contract-layouts':
