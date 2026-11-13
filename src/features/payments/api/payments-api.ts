@@ -252,6 +252,7 @@ export function isExternalGateway(
 }
 
 export type PaymentReturnStatus = 'succeeded' | 'failed'
+export type PaymentReturnPurpose = 'deposit' | 'rent' | 'settlement' | 'invoice'
 
 /**
  * Reads the `?payment=` hint the backend appends after a gateway return. The
@@ -263,12 +264,28 @@ export function readPaymentReturnParam(): PaymentReturnStatus | null {
   return status === 'succeeded' || status === 'failed' ? status : null
 }
 
-/** Removes the gateway return hint so a reload does not repeat the notice. */
+/**
+ * Reads the `?purpose=` target type the backend appends after a gateway return.
+ */
+export function readPaymentReturnPurpose(): PaymentReturnPurpose | null {
+  if (typeof window === 'undefined') return null
+  const purpose = new URL(window.location.href).searchParams.get('purpose')
+  return purpose === 'deposit' ||
+    purpose === 'rent' ||
+    purpose === 'settlement' ||
+    purpose === 'invoice'
+    ? purpose
+    : null
+}
+
+/** Removes the gateway return hints so a reload does not repeat the notice. */
 export function stripPaymentReturnParam(): void {
   if (typeof window === 'undefined') return
   const url = new URL(window.location.href)
   url.searchParams.delete('payment')
   url.searchParams.delete('provider')
+  url.searchParams.delete('purpose')
+  url.searchParams.delete('txRef')
   window.history.replaceState(window.history.state, '', url.toString())
 }
 

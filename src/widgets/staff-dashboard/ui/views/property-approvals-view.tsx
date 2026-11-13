@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { apiClient } from '@/shared/api/api-client'
+import { apiClient, ApiClientError } from '@/shared/api'
 import { VrPreviewPanel } from './components/vr-preview-panel'
 import { toast } from 'sonner'
 import { ListingReviewQueue } from '@/features/listing-freshness'
@@ -26,6 +26,10 @@ import {
 
 // Khớp RejectApartmentDto.rejectedReason (@MinLength(10)) ở backend.
 const REJECT_REASON_MIN_LENGTH = 10
+
+function isStatusConflict(err: unknown): boolean {
+  return err instanceof ApiClientError && err.status === 409
+}
 
 interface Property {
   id: string
@@ -131,20 +135,14 @@ export function PropertyApprovalsView(): React.ReactElement {
       setSelectedProp(null)
       toast.success('Đã phê duyệt tin đăng căn hộ thành công!')
     } catch (err) {
-      const errMessage = err instanceof Error ? err.message : String(err)
-      const isStatusError =
-        errMessage.includes('đang chờ duyệt') ||
-        errMessage.includes('400') ||
-        (err as { statusCode?: number })?.statusCode === 400 ||
-        (err as { code?: string })?.code === 'HTTP_400'
-
-      if (isStatusError) {
+      if (isStatusConflict(err)) {
         toast.error(
           'Tin này đã được xử lý hoặc không còn ở trạng thái chờ duyệt.'
         )
         await loadProperties()
         setSelectedProp(null)
       } else {
+        const errMessage = err instanceof Error ? err.message : String(err)
         toast.error(
           errMessage || 'Không thể phê duyệt căn hộ. Vui lòng thử lại.'
         )
@@ -166,14 +164,7 @@ export function PropertyApprovalsView(): React.ReactElement {
       setRejectReason('')
       toast.info('Đã từ chối tin đăng căn hộ.')
     } catch (err) {
-      const errMessage = err instanceof Error ? err.message : String(err)
-      const isStatusError =
-        errMessage.includes('đang chờ duyệt') ||
-        errMessage.includes('400') ||
-        (err as { statusCode?: number })?.statusCode === 400 ||
-        (err as { code?: string })?.code === 'HTTP_400'
-
-      if (isStatusError) {
+      if (isStatusConflict(err)) {
         toast.error(
           'Tin này đã được xử lý hoặc không còn ở trạng thái chờ duyệt.'
         )
@@ -182,6 +173,7 @@ export function PropertyApprovalsView(): React.ReactElement {
         setSelectedProp(null)
         setRejectReason('')
       } else {
+        const errMessage = err instanceof Error ? err.message : String(err)
         toast.error(errMessage || 'Không thể từ chối căn hộ. Vui lòng thử lại.')
       }
     }

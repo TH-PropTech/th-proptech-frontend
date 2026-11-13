@@ -32,7 +32,7 @@ export interface DepositStatementSectionProps {
   depositAmount: number
 }
 
-const DISPUTABLE = new Set(['awaiting-tenant', 'accepted', 'refund-recorded'])
+const DISPUTABLE = new Set(['awaiting-tenant', 'accepted'])
 
 export function DepositStatementSection({
   contractId,

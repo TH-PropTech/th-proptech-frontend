@@ -528,4 +528,25 @@ describe('DepositStatementSection', () => {
       /Chưa thể khai báo hoàn cọc/
     )
   })
+
+  it('hides the dispute button when statement is in refund-recorded status', async () => {
+    vi.mocked(api.getDepositStatement).mockResolvedValue(
+      makeStatement({ status: 'refund-recorded', dispute: null })
+    )
+    renderSection('tenant')
+    await screen.findAllByTestId('deduction-line')
+    expect(
+      screen.queryByRole('button', { name: 'Yêu cầu tranh chấp' })
+    ).toBeNull()
+  })
+
+  it('shows the dispute button when statement is accepted and has no dispute', async () => {
+    vi.mocked(api.getDepositStatement).mockResolvedValue(
+      makeStatement({ status: 'accepted', dispute: null })
+    )
+    renderSection('tenant')
+    expect(
+      await screen.findByRole('button', { name: 'Yêu cầu tranh chấp' })
+    ).toBeDefined()
+  })
 })
