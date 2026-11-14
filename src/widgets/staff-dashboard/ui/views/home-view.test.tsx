@@ -9,9 +9,16 @@ vi.mock('@/shared/api/api-client', () => ({
 }))
 
 const mockUseAuditOverview = vi.fn()
-vi.mock('@/features/fabric-audit', () => ({
-  useAuditOverview: () => mockUseAuditOverview(),
-}))
+vi.mock('@/features/fabric-audit', async () => {
+  const capabilities = await vi.importActual<
+    typeof import('@/features/fabric-audit/model/capabilities')
+  >('@/features/fabric-audit/model/capabilities')
+  return {
+    readStoredRoles: capabilities.readStoredRoles,
+    resolveFabricAuditCapability: capabilities.resolveFabricAuditCapability,
+    useAuditOverview: (options?: unknown) => mockUseAuditOverview(options),
+  }
+})
 
 function renderWithClient(ui: React.ReactNode) {
   const queryClient = new QueryClient({
@@ -92,6 +99,7 @@ describe('HomeView', () => {
   })
 
   it('displays non-hardcoded Fabric status and does not show static 100% sync or Server status Online', async () => {
+    localStorage.setItem('user', JSON.stringify({ roles: ['admin'] }))
     mockUseAuditOverview.mockReturnValue({
       isError: true,
       data: null,
@@ -110,6 +118,15 @@ describe('HomeView', () => {
     ).toBeTruthy()
     expect(screen.queryByText('Server status: Online')).toBeNull()
     expect(screen.queryByText('Blockchain Sync: 100%')).toBeNull()
+  })
+
+  it('hides Fabric status and skips the audit request for staff', async () => {
+    localStorage.setItem('user', JSON.stringify({ roles: ['staff'] }))
+    renderWithClient(<HomeView onNavigateTab={vi.fn()} />)
+
+    await screen.findByText('Không có tin chờ duyệt')
+    expect(screen.queryByText(/Lưu vết chống sửa đổi:/)).toBeNull()
+    expect(mockUseAuditOverview).toHaveBeenCalledWith({ enabled: false })
   })
 
   it('triggers onNavigateTab when shortcut buttons are clicked', () => {

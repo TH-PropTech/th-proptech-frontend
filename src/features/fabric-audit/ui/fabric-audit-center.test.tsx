@@ -61,7 +61,7 @@ beforeEach(() => {
 })
 
 describe('FabricAuditCenter authorization', () => {
-  it.each([['tenant'], ['landlord']])(
+  it.each([['staff'], ['tenant'], ['landlord']])(
     'renders no audit data and makes no request for a %s',
     async role => {
       signIn([role])
@@ -81,8 +81,8 @@ describe('FabricAuditCenter authorization', () => {
     expectNoAuditRequests()
   })
 
-  it('lets staff read the overview', async () => {
-    signIn(['staff'])
+  it('lets admin read the overview', async () => {
+    signIn(['admin'])
     renderWithQuery(<FabricAuditCenter />)
     expect(
       await screen.findByText('Đang ghi lên sổ cái thật')
@@ -127,7 +127,7 @@ describe('FabricAuditCenter URL synchronization', () => {
 
   it('writes applied filters to the URL and resets the page', async () => {
     const user = userEvent.setup()
-    signIn(['staff'])
+    signIn(['admin'])
     navigation.search = 'tab=events&page=3'
     renderWithQuery(<FabricAuditCenter />)
     await chooseOption(
@@ -144,7 +144,7 @@ describe('FabricAuditCenter URL synchronization', () => {
 
   it('writes pagination and the selected event to the URL', async () => {
     const user = userEvent.setup()
-    signIn(['staff'])
+    signIn(['admin'])
     navigation.search = 'tab=events'
     api.listAuditEvents.mockResolvedValue(
       buildEventsPage([buildEventsPage().items[0]], {
@@ -168,7 +168,7 @@ describe('FabricAuditCenter URL synchronization', () => {
   })
 
   it('opens the event detail carried by the URL', async () => {
-    signIn(['staff'])
+    signIn(['admin'])
     navigation.search = 'tab=events&event=66f0000000000000000000a1'
     renderWithQuery(<FabricAuditCenter />)
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
@@ -179,7 +179,7 @@ describe('FabricAuditCenter URL synchronization', () => {
 
   it('drops the event parameter when the detail closes', async () => {
     const user = userEvent.setup()
-    signIn(['staff'])
+    signIn(['admin'])
     navigation.search = 'tab=events&event=66f0000000000000000000a1'
     renderWithQuery(<FabricAuditCenter />)
     await screen.findByRole('dialog')
@@ -192,7 +192,7 @@ describe('FabricAuditCenter URL synchronization', () => {
 
   it('jumps from an overview terminal-failure shortcut to filtered events', async () => {
     const user = userEvent.setup()
-    signIn(['staff'])
+    signIn(['admin'])
     renderWithQuery(<FabricAuditCenter />)
     await user.click(
       await screen.findByRole('button', { name: 'Xem sự kiện thất bại' })
@@ -205,7 +205,7 @@ describe('FabricAuditCenter URL synchronization', () => {
 
   it('jumps from the overview to the reconciliation view', async () => {
     const user = userEvent.setup()
-    signIn(['staff'])
+    signIn(['admin'])
     renderWithQuery(<FabricAuditCenter />)
     await user.click(await screen.findByRole('button', { name: 'Mở đối soát' }))
     expect(navigation.replace).toHaveBeenLastCalledWith(
