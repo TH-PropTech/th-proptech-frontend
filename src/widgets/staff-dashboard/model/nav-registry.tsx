@@ -41,6 +41,7 @@ export const NAV_TAB_IDS = [
   'safety-reports',
   'community',
   'design-requests',
+  'listing-edit-requests',
   'fabric-audit',
   'permissions',
   'policies',
@@ -156,6 +157,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     group: 'operations',
     audience: 'staff',
     readSubject: 'DesignRequest',
+  },
+  {
+    id: 'listing-edit-requests',
+    label: 'Yêu cầu chỉnh sửa tin',
+    icon: icon(ClipboardList),
+    group: 'operations',
+    audience: 'staff',
   },
   {
     id: 'apartment-designs',
