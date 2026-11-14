@@ -143,7 +143,7 @@ describe('nav registry', () => {
 
   it('staff sees only operations items that are not hidden', () => {
     const ids = visibleNavItems(false, ['community', 'kyc']).map(i => i.id)
-    expect(ids).toContain('fabric-audit')
+    expect(ids).not.toContain('fabric-audit')
     expect(ids).toContain('design-requests')
     expect(ids).not.toContain('community')
     expect(ids).not.toContain('kyc')
@@ -152,8 +152,11 @@ describe('nav registry', () => {
 
   it('resolves the section, falling back to overview then the first item', () => {
     const staffItems = visibleNavItems(false, [])
+    expect(resolveConsoleTab('/admin/design-requests', staffItems)).toBe(
+      'design-requests'
+    )
     expect(resolveConsoleTab('/admin/fabric-audit', staffItems)).toBe(
-      'fabric-audit'
+      'overview'
     )
     expect(resolveConsoleTab('/admin/fees', staffItems)).toBe('overview')
     expect(resolveConsoleTab('/admin/unknown', staffItems)).toBe('overview')
@@ -191,7 +194,7 @@ describe('staff view', () => {
     renderConsole(STAFF)
     const menu = within(nav())
     expect(
-      await menu.findByRole('button', { name: 'Kiểm toán lưu vết' })
+      await menu.findByRole('button', { name: 'Yêu cầu thiết kế 3D' })
     ).toBeVisible()
     expect(
       menu.getByRole('button', { name: 'Yêu cầu thiết kế 3D' })
@@ -216,7 +219,7 @@ describe('staff view', () => {
     mockApi({ hidden: ['community'] })
     renderConsole(STAFF)
     const menu = within(nav())
-    await menu.findByRole('button', { name: 'Kiểm toán lưu vết' })
+    await menu.findByRole('button', { name: 'Yêu cầu thiết kế 3D' })
     expect(
       menu.queryByRole('button', { name: 'Duyệt bài cộng đồng' })
     ).toBeNull()
@@ -227,7 +230,7 @@ describe('staff view', () => {
     renderConsole(STAFF)
     expect(screen.getByText('Đang tải menu...')).toBeVisible()
     expect(
-      within(nav()).queryByRole('button', { name: 'Kiểm toán lưu vết' })
+      within(nav()).queryByRole('button', { name: 'Yêu cầu thiết kế 3D' })
     ).toBeNull()
   })
 
@@ -295,7 +298,7 @@ describe('staff routes', () => {
   it('leaves non-section admin routes such as contracts alone', async () => {
     navigation.pathname = '/admin/contracts'
     renderConsole(STAFF)
-    await within(nav()).findByRole('button', { name: 'Kiểm toán lưu vết' })
+    await within(nav()).findByRole('button', { name: 'Yêu cầu thiết kế 3D' })
     expect(navigation.replace).not.toHaveBeenCalled()
   })
 
@@ -303,16 +306,16 @@ describe('staff routes', () => {
     navigation.pathname = '/staff/overview'
     const session = renderConsole(STAFF)
     await session.click(
-      await within(nav()).findByRole('button', { name: 'Kiểm toán lưu vết' })
+      await within(nav()).findByRole('button', { name: 'Yêu cầu thiết kế 3D' })
     )
-    expect(navigation.push).toHaveBeenCalledWith('/staff/fabric-audit')
+    expect(navigation.push).toHaveBeenCalledWith('/staff/design-requests')
     expect(navigation.replace).not.toHaveBeenCalled()
   })
 
   it('does not redirect admin away from /admin', async () => {
     navigation.pathname = '/admin/overview'
     renderConsole(ADMIN)
-    await within(nav()).findByRole('button', { name: 'Kiểm toán lưu vết' })
+    await within(nav()).findByRole('button', { name: 'Yêu cầu thiết kế 3D' })
     expect(navigation.replace).not.toHaveBeenCalled()
   })
 })

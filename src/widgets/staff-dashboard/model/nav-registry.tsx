@@ -164,8 +164,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     id: 'fabric-audit',
     label: 'Kiểm toán lưu vết',
     icon: icon(Blocks),
-    group: 'operations',
-    audience: 'staff',
+    group: 'system',
+    audience: 'admin',
   },
   {
     id: 'policies',

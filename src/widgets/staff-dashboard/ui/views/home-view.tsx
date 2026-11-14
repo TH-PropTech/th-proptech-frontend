@@ -4,7 +4,11 @@ import * as React from 'react'
 import { IsometricBuilding } from './components/isometric-building'
 import { AdminCard } from '@/shared/ui/admin-card'
 import { useStaffWorkSummary } from './lib/use-staff-work-summary'
-import { useAuditOverview } from '@/features/fabric-audit'
+import {
+  readStoredRoles,
+  resolveFabricAuditCapability,
+  useAuditOverview,
+} from '@/features/fabric-audit'
 
 interface HomeViewProps {
   onNavigateTab: (tab: 'properties' | 'kyc' | 'schedules' | 'community') => void
@@ -13,7 +17,8 @@ interface HomeViewProps {
 export function HomeView({ onNavigateTab }: HomeViewProps): React.ReactElement {
   const [userName, setUserName] = React.useState('bạn')
   const { kycPendingCount, apartmentsPendingCount } = useStaffWorkSummary()
-  const audit = useAuditOverview()
+  const [canViewFabric, setCanViewFabric] = React.useState(false)
+  const audit = useAuditOverview({ enabled: canViewFabric })
 
   let fabricStatusText = 'Lưu vết chống sửa đổi: đang kiểm tra...'
   if (audit.isError) {
@@ -29,10 +34,13 @@ export function HomeView({ onNavigateTab }: HomeViewProps): React.ReactElement {
     if (typeof window !== 'undefined') {
       try {
         const stored = localStorage.getItem('user')
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setCanViewFabric(
+          resolveFabricAuditCapability(readStoredRoles(stored)).canRead
+        )
         if (stored) {
           const parsed = JSON.parse(stored)
           if (parsed && parsed.name) {
-            // eslint-disable-next-line react-hooks/set-state-in-effect
             setUserName(parsed.name)
           }
         }
@@ -113,7 +121,7 @@ export function HomeView({ onNavigateTab }: HomeViewProps): React.ReactElement {
             />
           </div>
           <div className="border-t border-line pt-3 flex justify-between items-center text-[10px] text-muted font-mono relative z-10">
-            <span>{fabricStatusText}</span>
+            {canViewFabric ? <span>{fabricStatusText}</span> : null}
           </div>
         </AdminCard>
 

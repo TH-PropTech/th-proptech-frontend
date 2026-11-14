@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readStoredRoles, resolveFabricAuditCapability } from './capabilities'
 
-describe('resolveFabricAuditCapability (D13)', () => {
+describe('resolveFabricAuditCapability', () => {
   it('maps admin to operator with read access', () => {
     expect(resolveFabricAuditCapability(['admin'])).toEqual({
       canRead: true,
@@ -9,28 +9,26 @@ describe('resolveFabricAuditCapability (D13)', () => {
     })
   })
 
-  it('maps staff to read-only', () => {
-    expect(resolveFabricAuditCapability(['staff'])).toEqual({
+  it('lets admin win when a user holds both roles', () => {
+    expect(resolveFabricAuditCapability(['staff', 'admin'])).toEqual({
       canRead: true,
-      canOperate: false,
+      canOperate: true,
     })
   })
 
-  it('lets admin win when a user holds both roles', () => {
-    expect(resolveFabricAuditCapability(['staff', 'admin']).canOperate).toBe(
-      true
-    )
+  it.each([
+    [['staff']],
+    [['tenant']],
+    [['landlord']],
+    [[]],
+    [null],
+    [undefined],
+  ])('grants nothing to %j', roles => {
+    expect(resolveFabricAuditCapability(roles)).toEqual({
+      canRead: false,
+      canOperate: false,
+    })
   })
-
-  it.each([[['tenant']], [['landlord']], [[]], [null], [undefined]])(
-    'grants nothing to %j',
-    roles => {
-      expect(resolveFabricAuditCapability(roles)).toEqual({
-        canRead: false,
-        canOperate: false,
-      })
-    }
-  )
 })
 
 describe('readStoredRoles', () => {

@@ -1,5 +1,5 @@
 export interface FabricAuditCapability {
-  /** Audit Center read views, governance list/detail/verify, reconciliation list/detail/findings. */
+  /** Audit Center read views, governance list/detail/verify, reconciliation list/detail/findings. Admin only. */
   canRead: boolean
   /** Governance publication and reconciliation start/resume/cancel/repair (design D13). */
   canOperate: boolean
@@ -8,15 +8,14 @@ export interface FabricAuditCapability {
 const NONE: FabricAuditCapability = { canRead: false, canOperate: false }
 
 /**
- * The single place that maps JWT roles to Audit Center capabilities (D13): `admin` is the operator,
- * `staff` is read-only. This only shapes the UI; the API still enforces the same rule with `@Roles`.
+ * The single place that maps JWT roles to Audit Center capabilities: only `admin` may read or operate
+ * the Audit Center. This only shapes the UI; the API still enforces the same rule with `@Roles('admin')`.
  */
 export function resolveFabricAuditCapability(
   roles: readonly string[] | null | undefined
 ): FabricAuditCapability {
   if (!roles) return NONE
   if (roles.includes('admin')) return { canRead: true, canOperate: true }
-  if (roles.includes('staff')) return { canRead: true, canOperate: false }
   return NONE
 }
 
