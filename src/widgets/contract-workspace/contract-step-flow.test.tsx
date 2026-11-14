@@ -144,7 +144,6 @@ const contractView: ContractViewDto = {
     canReadWorkspace: true,
     canSign: true,
     isOriginalParticipant: true,
-    isSuccessorOwner: false,
   },
   ledger: {
     networkMode: 'fabric',

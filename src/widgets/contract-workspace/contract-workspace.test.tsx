@@ -344,27 +344,6 @@ describe('ContractWorkspace', () => {
     }
   })
 
-  it('labels successor access while preserving the original legal landlord', async () => {
-    vi.mocked(contractsApi.getContractView).mockResolvedValueOnce({
-      ...mockView,
-      access: {
-        canReadWorkspace: true,
-        canSign: false,
-        isOriginalParticipant: false,
-        isSuccessorOwner: true,
-      },
-    })
-
-    render(<ContractWorkspace contractId="c-100" currentUserId="successor-1" />)
-
-    await waitFor(() => {
-      expect(screen.getByTestId('successor-access-banner')).toBeInTheDocument()
-      expect(
-        screen.getByText(/Chủ nhà pháp lý gốc vẫn là Lê Thị Chủ/)
-      ).toBeInTheDocument()
-    })
-  })
-
   it('displays signing CTA when user is eligible and opens modal on click', async () => {
     render(<ContractWorkspace contractId="c-100" currentUserId="user-tenant" />)
 

@@ -334,7 +334,6 @@ export interface ContractAccessView {
   canReadWorkspace: boolean
   canSign: boolean
   isOriginalParticipant: boolean
-  isSuccessorOwner: boolean
 }
 
 export type ContractFlowStageKey =
