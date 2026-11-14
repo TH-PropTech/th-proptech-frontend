@@ -27,6 +27,7 @@ import { AiConfigView } from './views/ai-config-view'
 import { ApartmentDesignsView } from './views/apartment-designs-view'
 import { LegalKnowledgeView } from './views/legal-knowledge-view'
 import { PaymentOperationsView } from './views/payment-operations-view'
+import { UsersView } from './views/users-view'
 import {
   NAV_GROUP_LABELS,
   NAV_TAB_IDS,
@@ -101,6 +102,8 @@ function renderView(
       return <ApartmentDesignsView />
     case 'legal-knowledge':
       return <LegalKnowledgeView />
+    case 'users':
+      return <UsersView />
   }
 }
 
@@ -114,6 +117,7 @@ const VIEWS_WITH_OWN_TITLE = new Set([
   'community',
   'support',
   'safety',
+  'users',
 ])
 
 /**

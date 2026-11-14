@@ -18,6 +18,7 @@ import {
   MessageSquare,
   ShieldAlert,
   SlidersVertical,
+  Users,
   Wallet,
 } from 'lucide-react'
 
@@ -50,6 +51,7 @@ export const NAV_TAB_IDS = [
   'payment-history',
   'apartment-designs',
   'legal-knowledge',
+  'users',
 ] as const
 
 export type NavTabId = (typeof NAV_TAB_IDS)[number]
@@ -218,6 +220,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
     id: 'legal-knowledge',
     label: 'Kho tri thức luật',
     icon: icon(BookOpen),
+    group: 'system',
+    audience: 'admin',
+  },
+  {
+    id: 'users',
+    label: 'Quản lý người dùng',
+    icon: icon(Users),
     group: 'system',
     audience: 'admin',
   },
