@@ -20,7 +20,6 @@ import {
   DialogFooter,
 } from '@/shared/ui/dialog'
 import { Textarea } from '@/shared/ui/textarea'
-import { useCan } from '@/shared/lib/permissions'
 import {
   getRiskLevelLabel,
   getReportStatusLabel,
@@ -35,8 +34,6 @@ const DEFAULT_NOTES: Record<TargetStatus, string> = {
 }
 
 export function SafetyReportsView(): React.ReactElement {
-  const can = useCan()
-  const canUpdate = can('update', 'SafetyReport')
   const [reports, setReports] = React.useState<SafetyReportItem[]>([])
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -158,7 +155,7 @@ export function SafetyReportsView(): React.ReactElement {
                 {getReportStatusLabel(report.status)}
               </span>
             </div>
-            {canUpdate ? (
+            {
               <div className="mt-4 flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -184,7 +181,7 @@ export function SafetyReportsView(): React.ReactElement {
                   Bỏ qua
                 </Button>
               </div>
-            ) : null}
+            }
           </article>
         ))
       )}

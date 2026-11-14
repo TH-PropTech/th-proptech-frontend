@@ -15,7 +15,7 @@ import {
 } from '@/shared/ui/dialog'
 import { STAFF_TOGGLEABLE_ITEMS } from '../model/nav-registry'
 import { useNavConfig, useUpdateNavConfig } from '../model/use-nav-config'
-import { ToggleSwitch } from './views/components/permission-matrix/toggle-switch'
+import { ToggleSwitch } from './views/components/toggle-switch'
 
 const sameSet = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every(item => b.includes(item))

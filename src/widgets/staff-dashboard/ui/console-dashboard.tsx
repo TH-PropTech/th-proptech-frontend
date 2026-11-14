@@ -20,7 +20,6 @@ import { CommunityView } from './views/community-view'
 import { SafetyReportsView } from './views/safety-reports-view'
 import { ApartmentManagementView } from './views/apartment-management-view'
 import { FabricAuditView } from './views/fabric-audit-view'
-import { PermissionMatrixView } from './views/permission-matrix-view'
 import { ContractTemplatesView } from './views/contract-templates-view'
 import { PoliciesView } from './views/policies-view'
 import { RentalFlowControlView } from './views/rental-flow-control-view'
@@ -38,7 +37,6 @@ import {
   type NavTabId,
 } from '../model/nav-registry'
 import { useNavConfig } from '../model/use-nav-config'
-import { PermissionsProvider, useMyPermissions } from '@/shared/lib/permissions'
 import { NavCustomizeDialog } from './nav-customize-dialog'
 
 interface ConsoleDashboardProps {
@@ -80,8 +78,6 @@ function renderView(
       return <StaffListingEditRequestsView />
     case 'fabric-audit':
       return <FabricAuditView />
-    case 'permissions':
-      return <PermissionMatrixView />
     case 'policies':
       return <PoliciesView />
     case 'rental-flow':
@@ -132,25 +128,18 @@ export function ConsoleDashboard({
   const isAdmin = initialUser.roles.includes('admin')
   const basePath = pathname.startsWith('/staff') ? '/staff' : '/admin'
   const navConfig = useNavConfig()
-  const myPermissions = useMyPermissions()
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(false)
   const [isProfileMenuOpen, setIsProfileMenuOpen] = React.useState(false)
 
-  // Nhân viên chờ cấu hình và quyền để khỏi thấy nháy các mục đã bị ẩn. Lỗi tải thì hiện đủ mục vận
-  // hành (backend vẫn chặn thật).
-  const waitingForConfig =
-    !isAdmin && (navConfig.isPending || myPermissions.isPending)
-  const permissionMap = myPermissions.data?.permissions ?? null
+  // Nhân viên chờ cấu hình để khỏi thấy nháy các mục đã bị ẩn. Lỗi tải thì hiện đủ mục vận hành
+  // (backend vẫn chặn thật).
+  const waitingForConfig = !isAdmin && navConfig.isPending
   const items = React.useMemo<NavItem[]>(
     () =>
       waitingForConfig
         ? []
-        : visibleNavItems(
-            isAdmin,
-            navConfig.data?.hiddenForStaff ?? [],
-            subject => permissionMap?.[`read:${subject}`] ?? true
-          ),
-    [isAdmin, waitingForConfig, navConfig.data, permissionMap]
+        : visibleNavItems(isAdmin, navConfig.data?.hiddenForStaff ?? []),
+    [isAdmin, waitingForConfig, navConfig.data]
   )
   const activeTab = resolveConsoleTab(pathname, items)
 
@@ -428,9 +417,7 @@ export function ConsoleDashboard({
         <main className="flex-grow p-4 sm:p-6 lg:p-8 pb-24 sm:pb-24">
           <div className="max-w-6xl mx-auto">
             {activeTab ? (
-              <PermissionsProvider permissions={isAdmin ? null : permissionMap}>
-                {renderView(activeTab, navigate)}
-              </PermissionsProvider>
+              renderView(activeTab, navigate)
             ) : waitingForConfig ? null : (
               <AdminCard className="p-6 text-center">
                 <h2 className="text-sm font-bold text-fg">
