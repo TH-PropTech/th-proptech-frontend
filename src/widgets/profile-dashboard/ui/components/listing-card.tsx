@@ -12,6 +12,7 @@ import {
 import { format } from 'date-fns'
 import { formatRentPrice } from '@/entities/properties/model/format-rent-price'
 import { vi } from 'date-fns/locale'
+import { ListingEditRequestDialog } from '@/features/listing-edit-requests'
 import {
   Calendar,
   MapPin,
@@ -224,16 +225,10 @@ export function ListingCard({
           )}
 
           {item.status === 'available' && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => onEdit(item)}
-              className="w-full gap-1 border-border"
-            >
-              <Edit3 className="h-3.5 w-3.5" />
-              Chỉnh sửa
-            </Button>
+            <ListingEditRequestDialog
+              apartmentId={item.id}
+              apartmentTitle={item.title}
+            />
           )}
 
           {item.status === 'pending' && (

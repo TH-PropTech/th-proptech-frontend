@@ -9,6 +9,7 @@ import { AdminCard } from '@/shared/ui/admin-card'
 import { FeeRevenueReport, FeeScheduleEditor } from '@/features/platform-fees'
 import { AdminWalletsView } from '@/features/admin-wallets'
 import { StaffDesignRequestsView } from '@/features/design-requests'
+import { StaffListingEditRequestsView } from '@/features/listing-edit-requests'
 import { AdminContractRecords } from '@/features/contracts'
 import { HomeView } from './views/home-view'
 import { OverviewView } from './views/overview-view'
@@ -75,6 +76,8 @@ function renderView(
       return <CommunityView />
     case 'design-requests':
       return <StaffDesignRequestsView />
+    case 'listing-edit-requests':
+      return <StaffListingEditRequestsView />
     case 'fabric-audit':
       return <FabricAuditView />
     case 'permissions':
