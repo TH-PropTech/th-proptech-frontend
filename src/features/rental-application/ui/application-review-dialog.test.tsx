@@ -95,7 +95,7 @@ describe('ApplicationReviewDialog', () => {
     })
   })
 
-  it('requires landlord fee acknowledgement before approving an application', () => {
+  it('enables the approve button immediately even when landlord fee is present', () => {
     render(
       <ApplicationReviewDialog
         application={{
@@ -120,13 +120,8 @@ describe('ApplicationReviewDialog', () => {
         onRespond={vi.fn()}
       />
     )
+    expect(screen.queryByTestId('landlord-fee-acknowledgement')).toBeNull()
     const submit = screen.getByTestId('submit-decision-btn')
-    expect(submit).toBeDisabled()
-    fireEvent.click(
-      screen
-        .getByTestId('landlord-fee-acknowledgement')
-        .querySelector('button')!
-    )
     expect(submit).not.toBeDisabled()
   })
 

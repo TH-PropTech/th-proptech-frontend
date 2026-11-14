@@ -229,7 +229,6 @@ export async function respondToRentalApplication(
     expectedRevision?: number | undefined
     idempotencyKey?: string | undefined
     note?: string | undefined
-    landlordFeeAck?: string | undefined
   }
 ): Promise<RentalApplicationItem> {
   return apiClient.patch<RentalApplicationItem>(

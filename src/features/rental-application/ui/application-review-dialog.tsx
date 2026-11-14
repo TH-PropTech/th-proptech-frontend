@@ -12,7 +12,6 @@ import {
   DialogFooter,
 } from '@/shared/ui/dialog'
 import { Button } from '@/shared/ui/button'
-import { Checkbox } from '@/shared/ui/checkbox'
 import { Label } from '@/shared/ui/label'
 import { Textarea } from '@/shared/ui/textarea'
 import {
@@ -117,13 +116,6 @@ function ApplicationReviewForm({
   const [reasonCode, setReasonCode] = React.useState<string>(
     'PROPERTY_UNAVAILABLE'
   )
-  const [feeAcknowledgement, setFeeAcknowledgement] = React.useState<{
-    applicationId: string
-    acknowledged: boolean
-  } | null>(null)
-  const landlordFeeAcknowledged =
-    feeAcknowledgement?.applicationId === application._id &&
-    feeAcknowledgement.acknowledged
 
   const snapshot = application.packageSnapshot
   const duration = snapshot?.durationMonths ?? 12
@@ -142,15 +134,7 @@ function ApplicationReviewForm({
   const isAccepted = application.status === 'accepted'
   const isProvisioningFailed =
     isAccepted && application.provisioningStatus === 'failed'
-  const landlordFeeSnapshot = application.feeSnapshot
-  const hasLandlordFee = Boolean(
-    landlordFeeSnapshot?.quote.some(
-      line => line.payerRole === 'landlord' && line.amount > 0
-    )
-  )
   const canSubmit = isPending || isProvisioningFailed
-  const approvalBlocked =
-    decisionMode === 'approve' && hasLandlordFee && !landlordFeeAcknowledged
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -164,9 +148,6 @@ function ApplicationReviewForm({
           reasonCode: 'APPROVED',
           note: note.trim() || undefined,
           expectedRevision: application.applicationRevision ?? 1,
-          ...(hasLandlordFee && landlordFeeSnapshot && landlordFeeAcknowledged
-            ? { landlordFeeAck: landlordFeeSnapshot.contentHash }
-            : {}),
         })
       } else {
         await onRespond({
@@ -596,34 +577,6 @@ function ApplicationReviewForm({
             </div>
 
             <div className="p-5 space-y-4">
-              {canSubmit &&
-              hasLandlordFee &&
-              decisionMode === 'approve' &&
-              landlordFeeSnapshot ? (
-                <div
-                  className="flex items-start gap-3 rounded-xl border border-primary/30 bg-primary-soft/15 p-4"
-                  data-testid="landlord-fee-acknowledgement"
-                >
-                  <Checkbox
-                    checked={landlordFeeAcknowledged}
-                    onCheckedChange={checked =>
-                      setFeeAcknowledgement({
-                        applicationId: application._id,
-                        acknowledged: checked === true,
-                      })
-                    }
-                  />
-                  <span className="text-xs leading-relaxed text-fg">
-                    Tôi xác nhận đã xem và đồng ý hoa hồng nền tảng{' '}
-                    {formatVnd(
-                      landlordFeeSnapshot.quote.find(
-                        line => line.payerRole === 'landlord'
-                      )?.amount ?? 0
-                    )}{' '}
-                    ₫ theo biểu phí {landlordFeeSnapshot.version}.
-                  </span>
-                </div>
-              ) : null}
               {canSubmit ? (
                 <div className="space-y-4">
                   {/* Switcher Phê duyệt / Từ chối */}
@@ -830,7 +783,7 @@ function ApplicationReviewForm({
             <Button
               type="submit"
               size="sm"
-              disabled={isResponding || approvalBlocked}
+              disabled={isResponding}
               className={`text-xs cursor-pointer font-semibold px-4 shadow-sm ${
                 decisionMode === 'approve'
                   ? 'bg-control text-on-control hover:opacity-90'
