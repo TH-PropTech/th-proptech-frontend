@@ -140,7 +140,6 @@ const activeContractView: contractsApi.ContractViewDto = {
     canSign: true,
     canReadWorkspace: true,
     isOriginalParticipant: true,
-    isSuccessorOwner: false,
   },
 }
 

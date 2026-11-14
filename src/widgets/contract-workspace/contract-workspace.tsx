@@ -10,7 +10,6 @@ import {
   History,
   Info,
   Landmark,
-  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react'
@@ -148,19 +147,9 @@ export function ContractWorkspace({
     )
   }
 
-  const {
-    contract,
-    document,
-    parties,
-    deposit,
-    actions,
-    ledger,
-    access,
-    flow,
-  } = data
+  const { contract, document, parties, deposit, actions, ledger, flow } = data
   const { signingEligibility } = actions
   const isSimulation = ledger?.networkMode === 'simulation'
-  const isSuccessorOwner = access?.isSuccessorOwner === true
   const nextEnabledAction = flow?.nextActions.find(item => item.enabled)?.action
   const isSigningNextAction =
     signingEligibility.eligible &&
@@ -265,24 +254,6 @@ export function ContractWorkspace({
       {isSigningNextAction ? null : (
         <NextActionBanner contractId={contractId} flow={flow} />
       )}
-
-      {isSuccessorOwner ? (
-        <div
-          data-testid="successor-access-banner"
-          className="flex items-start gap-3 rounded-xl border border-[var(--info)] bg-[var(--surface-muted)] p-4 text-xs text-[var(--fg)]"
-        >
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[var(--info)]" />
-          <div>
-            <p className="font-semibold">Quyền truy cập chủ nhà kế nhiệm</p>
-            <p className="mt-1 leading-relaxed text-[var(--muted)]">
-              Bạn được phép xem workspace theo transfer đã hoàn tất. Chủ nhà
-              pháp lý gốc vẫn là {parties.landlord.name}; quyền kế nhiệm không
-              thay thế chữ ký, bản chốt quy định pháp lý hoặc bằng chứng lưu
-              vết.
-            </p>
-          </div>
-        </div>
-      ) : null}
 
       {/* Notice Message Banner if present */}
       {noticeMessage && (
