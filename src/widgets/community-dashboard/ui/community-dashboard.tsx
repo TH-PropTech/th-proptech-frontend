@@ -3,7 +3,6 @@
 import * as React from 'react'
 import { HomeHeader } from '@/widgets/home-dashboard/ui/home-header'
 import { Footer } from '@/shared/ui/footer'
-import { useCan } from '@/shared/lib/permissions'
 import { useWebCommunity } from '../lib/use-web-community'
 import { AuthRequiredModal } from './components/auth-required-modal'
 import { CommunityFeed } from './components/community-feed'
@@ -21,14 +20,12 @@ const PAGE_BACKDROP_PATHS = [
 ] as const
 
 export function CommunityDashboard(): React.ReactElement {
-  const can = useCan()
   const community = useWebCommunity()
   const { filters, isAuthenticated, isModerator, posts } = community
   const [showCreateModal, setShowCreateModal] = React.useState(false)
   const [showAuthModal, setShowAuthModal] = React.useState(false)
 
   const openAuthModal = React.useCallback(() => setShowAuthModal(true), [])
-  const showCreateButton = !isAuthenticated || can('create', 'CommunityPost')
   const hasActiveFilters = Boolean(filters.project || filters.search)
 
   const handleDeletePost = (postId: string): void => {
@@ -62,7 +59,7 @@ export function CommunityDashboard(): React.ReactElement {
             onSearchChange={community.setSearchInput}
             onProjectClear={() => community.setProject(null)}
             onReset={community.resetFilters}
-            showCreateButton={showCreateButton}
+            showCreateButton
             onCreateClick={() =>
               isAuthenticated ? setShowCreateModal(true) : openAuthModal()
             }

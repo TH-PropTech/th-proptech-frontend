@@ -1,5 +1,4 @@
 import * as React from 'react'
-import type { PermissionSubject } from '@/shared/lib/permissions'
 import {
   BookOpen,
   Blocks,
@@ -18,7 +17,6 @@ import {
   MapPin,
   MessageSquare,
   ShieldAlert,
-  ShieldCheck,
   SlidersVertical,
   Wallet,
 } from 'lucide-react'
@@ -43,7 +41,6 @@ export const NAV_TAB_IDS = [
   'design-requests',
   'listing-edit-requests',
   'fabric-audit',
-  'permissions',
   'policies',
   'rental-flow',
   'ai-engine',
@@ -65,8 +62,6 @@ export interface NavItem {
   icon: React.ReactNode
   group: NavGroup
   audience: NavAudience
-  /** Nhân viên cần quyền xem đối tượng này mới thấy mục (admin luôn thấy). */
-  readSubject?: PermissionSubject
 }
 
 export const NAV_GROUP_LABELS: Record<NavGroup, string> = {
@@ -92,7 +87,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(LayoutDashboard),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'Report',
   },
   {
     id: 'apartments',
@@ -100,7 +94,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(Building2),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'Apartment',
   },
   {
     id: 'properties',
@@ -108,7 +101,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(MapPin),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'Apartment',
   },
   {
     id: 'kyc',
@@ -116,7 +108,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(FileText),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'Kyc',
   },
   {
     id: 'schedules',
@@ -124,7 +115,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(CalendarDays),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'Booking',
   },
   {
     id: 'contract-records',
@@ -132,7 +122,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(FolderOpen),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'Contract',
   },
   {
     id: 'safety-reports',
@@ -140,7 +129,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(ShieldAlert),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'SafetyReport',
   },
   {
     id: 'community',
@@ -148,7 +136,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(MessageSquare),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'CommunityPost',
   },
   {
     id: 'design-requests',
@@ -156,7 +143,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(ClipboardList),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'DesignRequest',
   },
   {
     id: 'listing-edit-requests',
@@ -178,14 +164,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     icon: icon(Blocks),
     group: 'operations',
     audience: 'staff',
-    readSubject: 'AuditLog',
-  },
-  {
-    id: 'permissions',
-    label: 'Ma trận Phân quyền',
-    icon: icon(ShieldCheck),
-    group: 'system',
-    audience: 'admin',
   },
   {
     id: 'policies',
@@ -250,22 +228,15 @@ export const STAFF_TOGGLEABLE_ITEMS: readonly NavItem[] = NAV_ITEMS.filter(
   item => item.audience === 'staff'
 )
 
-/**
- * Mục menu một người dùng được thấy: admin thấy tất cả; nhân viên thấy mục vận hành chưa bị ẩn và
- * được cấp quyền xem đối tượng tương ứng.
- */
+/** Mục menu một người dùng được thấy: admin thấy tất cả; nhân viên thấy mục vận hành chưa bị admin ẩn. */
 export function visibleNavItems(
   isAdmin: boolean,
-  hiddenForStaff: readonly string[],
-  canRead: (subject: PermissionSubject) => boolean = () => true
+  hiddenForStaff: readonly string[]
 ): NavItem[] {
   if (isAdmin) return [...NAV_ITEMS]
   const hidden = new Set(hiddenForStaff)
   return NAV_ITEMS.filter(
-    item =>
-      item.audience === 'staff' &&
-      !hidden.has(item.id) &&
-      (!item.readSubject || canRead(item.readSubject))
+    item => item.audience === 'staff' && !hidden.has(item.id)
   )
 }
 

@@ -17,7 +17,6 @@ import {
 } from '@/shared/ui/dialog'
 import { Textarea } from '@/shared/ui/textarea'
 import { Button } from '@/shared/ui/button'
-import { useCan } from '@/shared/lib/permissions'
 import {
   mapApartmentStatus,
   APARTMENT_STATUS_LABELS,
@@ -62,8 +61,6 @@ interface BackendApartmentResponse {
 }
 
 export function PropertyApprovalsView(): React.ReactElement {
-  const can = useCan()
-  const canApprove = can('approve', 'Apartment')
   const [properties, setProperties] = React.useState<Property[]>([])
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -411,7 +408,7 @@ export function PropertyApprovalsView(): React.ReactElement {
               </div>
 
               {/* Action footer */}
-              {selectedProp.status === 'pending' && canApprove && (
+              {selectedProp.status === 'pending' && (
                 <div className="p-4 border-t border-line bg-surface-muted/20 space-y-2">
                   <div className="flex gap-2">
                     <button

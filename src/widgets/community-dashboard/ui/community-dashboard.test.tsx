@@ -4,13 +4,9 @@ import type { WebCommunityPost } from '../lib/community-types'
 import { CommunityDashboard } from './community-dashboard'
 
 const state = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
-const permission = vi.hoisted(() => ({ canCreate: true }))
 
 vi.mock('../lib/use-web-community', () => ({
   useWebCommunity: () => state.current,
-}))
-vi.mock('@/shared/lib/permissions', () => ({
-  useCan: () => () => permission.canCreate,
 }))
 vi.mock('@/widgets/home-dashboard/ui/home-header', () => ({
   HomeHeader: () => <header data-testid="header" />,
@@ -102,7 +98,6 @@ function makeState(overrides: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
-  permission.canCreate = true
   state.current = makeState()
 })
 
@@ -140,7 +135,7 @@ describe('CommunityDashboard create flow', () => {
     expect(screen.queryByTestId('create-modal')).not.toBeInTheDocument()
   })
 
-  it('opens the composer for signed-in users who may post', () => {
+  it('opens the composer for signed-in users', () => {
     state.current = makeState({ isAuthenticated: true })
     render(<CommunityDashboard />)
 
@@ -148,24 +143,6 @@ describe('CommunityDashboard create flow', () => {
 
     expect(screen.getByTestId('create-modal')).toBeInTheDocument()
     expect(screen.queryByTestId('auth-modal')).not.toBeInTheDocument()
-  })
-
-  it('hides the post button from signed-in users without permission', () => {
-    permission.canCreate = false
-    state.current = makeState({ isAuthenticated: true })
-    render(<CommunityDashboard />)
-
-    expect(
-      screen.queryByRole('button', { name: 'Đăng bài mới' })
-    ).not.toBeInTheDocument()
-  })
-
-  it('still lets guests see the post button even though permissions say no', () => {
-    permission.canCreate = false
-    render(<CommunityDashboard />)
-    expect(
-      screen.getByRole('button', { name: 'Đăng bài mới' })
-    ).toBeInTheDocument()
   })
 
   it('opens the sign-in prompt from the feed', () => {

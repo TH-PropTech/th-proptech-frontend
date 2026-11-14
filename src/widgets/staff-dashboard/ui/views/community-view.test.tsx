@@ -11,10 +11,6 @@ vi.mock('@/shared/api/api-client', () => ({
   },
 }))
 
-vi.mock('@/shared/lib/permissions', () => ({
-  useCan: () => () => true,
-}))
-
 vi.mock('@/shared/ui/app-toast', () => ({
   appToast: {
     success: vi.fn(),

@@ -16,7 +16,6 @@ import {
 } from '@/shared/ui/dialog'
 import { Textarea } from '@/shared/ui/textarea'
 import { Button } from '@/shared/ui/button'
-import { useCan } from '@/shared/lib/permissions'
 import { formatRecordCode } from '../../model/admin-labels'
 
 export interface KycRecord {
@@ -74,8 +73,6 @@ interface BackendKycListResult {
 }
 
 export function KycApprovalsView(): React.ReactElement {
-  const can = useCan()
-  const canApprove = can('approve', 'Kyc')
   const [records, setRecords] = React.useState<KycRecord[]>([])
   const [loading, setLoading] = React.useState(true)
   const [isSearching, setIsSearching] = React.useState(false)
@@ -330,7 +327,7 @@ export function KycApprovalsView(): React.ReactElement {
                   onClick={() => setSelectedRecord(record)}
                   className="w-full min-h-11 py-2 bg-fg/5 hover:bg-fg/10 text-fg rounded-lg text-xs font-semibold transition-colors flex items-center justify-center cursor-pointer"
                 >
-                  {canApprove ? 'Đối chiếu & Duyệt' : 'Xem hồ sơ'}
+                  Đối chiếu & Duyệt
                 </button>
               </AdminCard>
             ))}
@@ -404,7 +401,7 @@ export function KycApprovalsView(): React.ReactElement {
                           onClick={() => setSelectedRecord(record)}
                           className="px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary font-bold rounded-lg transition-colors cursor-pointer"
                         >
-                          {canApprove ? 'Đối chiếu & Duyệt' : 'Xem hồ sơ'}
+                          Đối chiếu & Duyệt
                         </button>
                       </td>
                     </tr>
@@ -432,7 +429,7 @@ export function KycApprovalsView(): React.ReactElement {
           onClose={() => setSelectedRecord(null)}
           onVerify={handleVerify}
           onShowReject={() => setShowRejectDialog(true)}
-          canReview={canApprove}
+          canReview
         />
       )}
 

@@ -71,9 +71,6 @@ vi.mock('@/features/contracts', () => ({
 vi.mock('./views/overview-view', () => ({
   OverviewView: () => <div data-testid="overview-view" />,
 }))
-vi.mock('./views/permission-matrix-view', () => ({
-  PermissionMatrixView: () => null,
-}))
 vi.mock('./views/policies-view', () => ({ PoliciesView: () => null }))
 vi.mock('./views/rental-flow-control-view', () => ({
   RentalFlowControlView: () => null,
@@ -122,18 +119,10 @@ function renderConsole(user: typeof ADMIN) {
 const nav = (): HTMLElement =>
   screen.getByRole('navigation', { name: 'Menu chính' })
 
-function mockApi(
-  opts: { hidden?: string[]; denied?: string[]; permissionsFail?: boolean } = {}
-): void {
+function mockApi(opts: { hidden?: string[] } = {}): void {
   vi.mocked(apiClient.get).mockImplementation(((path: string) => {
     if (path === '/admin/nav-config') {
       return Promise.resolve(config(opts.hidden ?? []))
-    }
-    if (path === '/rbac/me/permissions') {
-      if (opts.permissionsFail) return Promise.reject(new Error('down'))
-      const permissions: Record<string, boolean> = {}
-      for (const key of opts.denied ?? []) permissions[key] = false
-      return Promise.resolve({ isAdmin: false, permissions })
     }
     return Promise.reject(new Error('unexpected ' + path))
   }) as never)
@@ -149,7 +138,6 @@ describe('nav registry', () => {
   it('admin sees every item, in both groups', () => {
     const ids = visibleNavItems(true, ['community']).map(i => i.id)
     expect(ids).toHaveLength(NAV_ITEMS.length)
-    expect(ids).toContain('permissions')
     expect(ids).toContain('community')
   })
 
@@ -159,7 +147,6 @@ describe('nav registry', () => {
     expect(ids).toContain('design-requests')
     expect(ids).not.toContain('community')
     expect(ids).not.toContain('kyc')
-    expect(ids).not.toContain('permissions')
     expect(ids).not.toContain('fees')
   })
 
@@ -189,7 +176,7 @@ describe('nav registry', () => {
     ).toBe('contract-records')
   })
 
-  it('design requests is a staff section but permissions is admin only', () => {
+  it('design requests is a staff section and unknown sections fall back to overview', () => {
     expect(
       resolveConsoleTab('/admin/design-requests', visibleNavItems(false, []))
     ).toBe('design-requests')
@@ -209,9 +196,6 @@ describe('staff view', () => {
     expect(
       menu.getByRole('button', { name: 'Yêu cầu thiết kế 3D' })
     ).toBeVisible()
-    expect(
-      menu.queryByRole('button', { name: 'Ma trận Phân quyền' })
-    ).toBeNull()
     expect(
       menu.queryByRole('button', { name: 'Biểu phí & doanh thu' })
     ).toBeNull()
@@ -275,59 +259,10 @@ describe('staff view', () => {
     ).toBeVisible()
   })
 
-  it('hides menu items the admin took the read permission away from', async () => {
-    mockApi({ denied: ['read:Kyc', 'read:CommunityPost'] })
-    renderConsole(STAFF)
-    const menu = within(nav())
-    await menu.findByRole('button', { name: 'Kiểm toán lưu vết' })
-    expect(
-      menu.queryByRole('button', { name: 'Xác minh định danh (KYC)' })
-    ).toBeNull()
-    expect(
-      menu.queryByRole('button', { name: 'Duyệt bài cộng đồng' })
-    ).toBeNull()
-    expect(menu.getByRole('button', { name: 'Lịch hẹn xem nhà' })).toBeVisible()
-  })
-
-  it('still lists everything when the permissions cannot be loaded (backend still blocks)', async () => {
-    mockApi({ permissionsFail: true })
-    renderConsole(STAFF)
-    expect(
-      await within(nav()).findByRole('button', {
-        name: 'Xác minh định danh (KYC)',
-      })
-    ).toBeVisible()
-  })
-
-  it('does not wait for or hide anything by permission for admin', async () => {
-    mockApi({ denied: ['read:Kyc'] })
-    renderConsole(ADMIN)
-    expect(
-      within(nav()).getByRole('button', { name: 'Xác minh định danh (KYC)' })
-    ).toBeVisible()
-  })
-
   it('lists the contract records item for staff', async () => {
     renderConsole(STAFF)
     expect(
       await within(nav()).findByRole('button', { name: 'Hồ sơ hợp đồng' })
-    ).toBeVisible()
-  })
-
-  it('hides contract records from staff who lost read:Contract', async () => {
-    mockApi({ denied: ['read:Contract'] })
-    renderConsole(STAFF)
-    await within(nav()).findByRole('button', { name: 'Kiểm toán lưu vết' })
-    expect(
-      within(nav()).queryByRole('button', { name: 'Hồ sơ hợp đồng' })
-    ).toBeNull()
-  })
-
-  it('keeps contract records visible to admin whatever the permission matrix says', async () => {
-    mockApi({ denied: ['read:Contract'] })
-    renderConsole(ADMIN)
-    expect(
-      within(nav()).getByRole('button', { name: 'Hồ sơ hợp đồng' })
     ).toBeVisible()
   })
 
@@ -391,9 +326,6 @@ describe('admin view', () => {
     expect(screen.getByText('Quản trị hệ thống')).toBeVisible()
     expect(
       menu.getByRole('button', { name: 'Duyệt bài cộng đồng' })
-    ).toBeVisible()
-    expect(
-      menu.getByRole('button', { name: 'Ma trận Phân quyền' })
     ).toBeVisible()
     expect(
       screen.getByText(

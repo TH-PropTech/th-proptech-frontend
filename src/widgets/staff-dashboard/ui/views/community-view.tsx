@@ -8,7 +8,6 @@ import { AdminCard } from '@/shared/ui/admin-card'
 import { AdminErrorState } from '@/shared/ui/admin-error-state'
 import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { appToast } from '@/shared/ui/app-toast'
-import { useCan } from '@/shared/lib/permissions'
 import {
   getTopicLabel,
   getPostStatusLabel,
@@ -69,9 +68,6 @@ function formatTimeAgo(dateStr?: string): string {
 }
 
 export function CommunityView(): React.ReactElement {
-  const can = useCan()
-  const canApprove = can('approve', 'CommunityPost')
-  const canDelete = can('delete', 'CommunityPost')
   const [posts, setPosts] = React.useState<CommunityPost[]>([])
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -370,7 +366,7 @@ export function CommunityView(): React.ReactElement {
                 </div>
               </div>
 
-              {post.status === 'pending' && canApprove && (
+              {post.status === 'pending' && (
                 <div className="mt-4 pt-3 border-t border-line/30 flex gap-2">
                   <button
                     type="button"
@@ -392,7 +388,7 @@ export function CommunityView(): React.ReactElement {
                 </div>
               )}
 
-              {post.status === 'approved' && canDelete && (
+              {post.status === 'approved' && (
                 <div className="mt-4 pt-3 border-t border-line/30 flex gap-2">
                   <button
                     type="button"

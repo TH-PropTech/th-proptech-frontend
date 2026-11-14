@@ -13,7 +13,6 @@ import {
   DialogDescription,
 } from '@/shared/ui/dialog'
 import { ApartmentPostingForm } from '@/features/apartment-posting'
-import { useCan } from '@/shared/lib/permissions'
 
 interface UserStored {
   name: string
@@ -55,9 +54,6 @@ export function LandlordActionBar(): React.ReactElement | null {
   const pendingCount = React.useMemo(() => {
     return myListings.filter(item => item.status === 'pending').length
   }, [myListings])
-
-  const can = useCan()
-  const canPost = can('create', 'Apartment')
 
   if (!isLandlord) return null
 
@@ -113,7 +109,7 @@ export function LandlordActionBar(): React.ReactElement | null {
             </button>
           </Link>
 
-          {canPost ? (
+          {
             <button
               type="button"
               onClick={() => setShowPostingModal(true)}
@@ -134,7 +130,7 @@ export function LandlordActionBar(): React.ReactElement | null {
               </svg>
               Đăng tin cho thuê
             </button>
-          ) : null}
+          }
         </div>
       </div>
 
