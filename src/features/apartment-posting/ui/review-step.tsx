@@ -16,10 +16,13 @@ import {
   Bath,
   ShieldAlert,
   Loader2,
+  ChevronLeft,
 } from 'lucide-react'
 interface ReviewStepProps {
   form: UseFormReturn<ApartmentFormValues, unknown, ApartmentFormValues>
   onSubmit: () => void
+  /** Quay về bước trước để sửa thông tin; vắng mặt thì không hiện nút. */
+  onBack?: () => void
   isSubmitting: boolean
   submitButtonText?: string
 }
@@ -27,6 +30,7 @@ interface ReviewStepProps {
 export function ReviewStep({
   form,
   onSubmit,
+  onBack,
   isSubmitting,
   submitButtonText = 'Đăng tin thuê ngay',
 }: ReviewStepProps): React.ReactElement {
@@ -289,6 +293,18 @@ export function ReviewStep({
                 submitButtonText
               )}
             </Button>
+            {onBack ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full gap-1 border-border bg-surface hover:bg-surface-muted"
+                disabled={isSubmitting}
+                onClick={onBack}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Quay lại chỉnh sửa
+              </Button>
+            ) : null}
           </div>
         </div>
       </div>

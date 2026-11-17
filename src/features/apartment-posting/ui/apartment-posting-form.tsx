@@ -315,6 +315,7 @@ export function ApartmentPostingForm({
             <ReviewStep
               form={form}
               onSubmit={onSubmitForm}
+              onBack={handlePrev}
               isSubmitting={isSubmitting}
               submitButtonText={
                 mode === 'edit'
