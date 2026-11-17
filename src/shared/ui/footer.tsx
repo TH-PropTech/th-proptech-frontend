@@ -325,6 +325,10 @@ export function Footer(): React.ReactElement {
             <span className="font-body text-[11px] text-muted">
               Khóa luận tốt nghiệp ngành KTPM
             </span>
+            <span className="font-body text-[11px] text-muted">
+              Miễn phí giao dịch trong thời gian triển khai chương trình quảng
+              bá.
+            </span>
           </div>
 
           {/* Social links */}
