@@ -14,6 +14,7 @@ export interface RentalExecutionPolicyRef {
 export type RentalApplicationContextReason =
   | 'RENTAL_FLOW_DISABLED'
   | 'LISTING_UNAVAILABLE'
+  | 'LISTING_EXPIRED'
   | 'LEGACY_PRICING'
   | 'NO_ACTIVE_PACKAGE'
   | 'OWNER_NOT_ELIGIBLE'

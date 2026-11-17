@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
+import { LISTING_EXPIRED_MESSAGE } from '@/features/rental-application/lib/application-labels'
 import {
   Dialog,
   DialogContent,
@@ -167,8 +168,9 @@ export function RentalApplicationApply({
             Chưa đủ điều kiện đăng ký thuê
           </h1>
           <p className="mt-2 text-sm text-muted">
-            Căn hộ hiện không sẵn sàng nhận hồ sơ ứng tuyển hoặc bạn đang đăng
-            nhập bằng tài khoản chủ sở hữu căn hộ này.
+            {state.context.reasonCode === 'LISTING_EXPIRED'
+              ? LISTING_EXPIRED_MESSAGE
+              : 'Căn hộ hiện không sẵn sàng nhận hồ sơ ứng tuyển hoặc bạn đang đăng nhập bằng tài khoản chủ sở hữu căn hộ này.'}
           </p>
           <div className="mt-6">
             <Button asChild variant="outline" className="border-border">

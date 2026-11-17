@@ -1,9 +1,30 @@
 import { describe, it, expect } from 'vitest'
 import {
   getApplicationReasonLabel,
+  getRentalSubmitErrorMessage,
   getRespondErrorMessage,
+  LISTING_EXPIRED_MESSAGE,
   RESERVATION_CONFLICT_MESSAGE,
 } from './application-labels'
+
+describe('getRentalSubmitErrorMessage', () => {
+  it('tells the tenant when the listing expired and was not reposted', () => {
+    expect(getRentalSubmitErrorMessage(new Error('LISTING_EXPIRED'))).toBe(
+      LISTING_EXPIRED_MESSAGE
+    )
+  })
+
+  it('keeps other server messages and falls back for non-errors', () => {
+    expect(
+      getRentalSubmitErrorMessage(
+        new Error('A pending application already exists')
+      )
+    ).toBe('A pending application already exists')
+    expect(getRentalSubmitErrorMessage(undefined)).toBe(
+      'Không thể gửi hồ sơ thuê căn hộ'
+    )
+  })
+})
 
 describe('getApplicationReasonLabel', () => {
   it.each([

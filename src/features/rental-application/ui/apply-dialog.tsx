@@ -18,6 +18,10 @@ import {
   type RentalApplicationContext,
 } from '../api/rental-application-api'
 import type { RentalPackageItem } from '@/entities/properties'
+import {
+  getRentalSubmitErrorMessage,
+  LISTING_EXPIRED_MESSAGE,
+} from '../lib/application-labels'
 
 type Step = 1 | 2 | 3 | 4
 
@@ -190,11 +194,7 @@ export function ApplyDialog({
           setContext(refreshed)
         })
       } else {
-        setError(
-          submitError instanceof Error
-            ? submitError.message
-            : 'Không thể gửi hồ sơ thuê căn hộ'
-        )
+        setError(getRentalSubmitErrorMessage(submitError))
       }
     } finally {
       setSubmitting(false)
@@ -233,7 +233,13 @@ export function ApplyDialog({
           <Message text="Luồng đăng ký thuê đang tạm tắt để bảo trì." />
         ) : null}
         {!loading && context && context.enabled && !context.eligible ? (
-          <Message text="Căn hộ hiện chưa đủ điều kiện nhận yêu cầu thuê." />
+          <Message
+            text={
+              context.reasonCode === 'LISTING_EXPIRED'
+                ? LISTING_EXPIRED_MESSAGE
+                : 'Căn hộ hiện chưa đủ điều kiện nhận yêu cầu thuê.'
+            }
+          />
         ) : null}
         {!loading && context?.eligible && activePackages.length === 0 ? (
           <Message text="Chủ nhà chưa công bố gói thuê đang hiệu lực." />
