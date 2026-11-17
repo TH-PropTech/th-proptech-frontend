@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import * as React from 'react'
+import { useForm } from 'react-hook-form'
+import type { ApartmentFormValues } from '../model/types'
 import { ApartmentPostingForm } from './apartment-posting-form'
 
 const pushMock = vi.fn()
@@ -40,6 +42,28 @@ describe('ApartmentPostingForm', () => {
     expect(screen.getByText('Đăng tin cho thuê căn hộ')).toBeDefined()
     expect(screen.getByText('Vị trí & Dự án')).toBeDefined()
     expect(screen.getByText('Tiếp tục')).toBeDefined()
+  })
+
+  it('lets the user go back from the review step to edit earlier information', async () => {
+    const { ReviewStep } = await import('./review-step')
+    const onBack = vi.fn()
+    function Harness(): React.ReactElement {
+      const form = useForm<ApartmentFormValues>({
+        defaultValues: { title: 'Bình Trị 123 Home', priceMonthly: 0.1 },
+      })
+      return (
+        <ReviewStep
+          form={form}
+          onSubmit={vi.fn()}
+          onBack={onBack}
+          isSubmitting={false}
+        />
+      )
+    }
+    render(<Harness />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Quay lại chỉnh sửa/ }))
+    expect(onBack).toHaveBeenCalledTimes(1)
   })
 
   it('renders edit mode heading when mode is edit', () => {
