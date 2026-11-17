@@ -7,6 +7,17 @@ const REASON_LABELS: Record<string, string> = {
   OTHER: 'Lý do khác',
 }
 
+/** Tin quá hạn đăng (30 ngày kể từ khi duyệt) và chủ nhà chưa đăng lại. */
+export const LISTING_EXPIRED_MESSAGE =
+  'Tin đăng đã hết hạn, chủ nhà chưa đăng lại. Vui lòng quay lại sau.'
+
+/** Lỗi khi gửi hồ sơ thuê: dịch mã tin hết hạn, các lỗi khác giữ câu máy chủ trả về. */
+export function getRentalSubmitErrorMessage(err: unknown): string {
+  const message = err instanceof Error ? err.message : ''
+  if (message.includes('LISTING_EXPIRED')) return LISTING_EXPIRED_MESSAGE
+  return message || 'Không thể gửi hồ sơ thuê căn hộ'
+}
+
 export const RESERVATION_CONFLICT_MESSAGE =
   'Căn hộ đã có hồ sơ khác được chấp thuận. Hồ sơ này đã được tự động từ chối.'
 const ALREADY_RESOLVED_MESSAGE =
