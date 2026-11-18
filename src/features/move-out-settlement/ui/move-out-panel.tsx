@@ -27,6 +27,8 @@ export interface MoveOutPanelProps {
   phase?: ContractMoveOutPhase | undefined
   /** Đơn giá điện nước trong hợp đồng; hợp đồng cũ không có. */
   utilityRates?: UtilityRatesView | undefined
+  /** Thời điểm nhận nhà, làm mốc sớm nhất cho ngày trả nhà. */
+  moveInHandedOverAt?: string | undefined
   /** Trạng thái biên bản trả nhà do server tính; `null` là chưa có biên bản. */
   handoverStatus?: ContractMoveOutHandoverStatus | undefined
 }
@@ -55,6 +57,7 @@ export function MoveOutPanel({
   phase,
   utilityRates,
   handoverStatus,
+  moveInHandedOverAt,
 }: MoveOutPanelProps): ReactElement {
   const [handoverCompleted, setHandoverCompleted] = useState(false)
   const skipped = skipsMoveOutHandover(phase, handoverStatus)
@@ -81,6 +84,7 @@ export function MoveOutPanel({
           gates={gates}
           onChanged={onChanged}
           utilityRates={utilityRates}
+          moveInHandedOverAt={moveInHandedOverAt}
           onCompletedChange={setHandoverCompleted}
         />
       )}

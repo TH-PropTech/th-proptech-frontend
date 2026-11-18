@@ -338,6 +338,7 @@ export function ContractStepContent({
           onChanged={refresh}
           phase={data.flow?.moveOut?.phase}
           handoverStatus={data.flow?.moveOut?.handoverStatus}
+          moveInHandedOverAt={data.settlement?.handover?.handedOverAt}
           utilityRates={data.contract.commercial.utilityRates}
         />
       </div>
