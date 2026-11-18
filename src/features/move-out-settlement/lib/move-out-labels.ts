@@ -17,7 +17,7 @@ const STATEMENT_STATUS_LABELS: Record<DepositStatementStatus, string> = {
   'awaiting-tenant': 'Chờ khách phản hồi',
   accepted: 'Đã thống nhất',
   disputed: 'Đang có tranh chấp',
-  'refund-recorded': 'Chủ nhà đã khai báo hoàn cọc',
+  'refund-recorded': 'Chủ nhà đã hoàn cọc',
   closed: 'Đã đóng',
 }
 
@@ -61,7 +61,7 @@ const ERROR_LABELS: Record<string, string> = {
     'Bạn đã phản đối bản này. Chờ chủ nhà sửa biên bản rồi xác nhận lại.',
   MOVE_OUT_HANDOVER_NOT_COMPLETED: 'Biên bản trả nhà chưa hoàn tất.',
   TENANT_WALLET_NOT_LINKED:
-    'Khách thuê chưa liên kết Ví Mộc. Hãy hoàn bằng cách khác rồi khai báo bên dưới.',
+    'Khách thuê chưa liên kết Ví Mộc. Hãy nhắc khách liên kết Ví Mộc rồi hoàn cọc lại.',
   STATEMENT_REFUND_COMPLETE: 'Cọc đã được hoàn đủ.',
   DEPOSIT_REFUND_UNAVAILABLE:
     'Chưa hoàn cọc qua Ví Mộc được lúc này. Hãy thử lại sau.',
@@ -133,4 +133,4 @@ export const formatDate = (value: string): string =>
   new Date(value).toLocaleDateString('vi-VN')
 
 export const REFUND_DECLARATION_NOTICE =
-  'Khoản hoàn cọc do chủ nhà khai báo và khách thuê xác nhận. Nền tảng không giữ, không chuyển và không kiểm chứng tiền.'
+  'Khoản hoàn cọc chuyển qua Ví Mộc và được khách thuê xác nhận. Nền tảng không giữ, không chuyển và không kiểm chứng tiền.'
