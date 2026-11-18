@@ -27,6 +27,7 @@ import {
   ContractPdfPreview,
   ContractFlowGuide,
   PartyInfoCards,
+  ContractGuideDialog,
   ContractStatusTimeline,
   HelpTip,
   SigningCeremonyModal,
@@ -225,6 +226,7 @@ export function ContractWorkspace({
             ) : null}
           </div>
         </div>
+        <ContractGuideDialog />
       </div>
 
       <ContractTechnicalDetails
