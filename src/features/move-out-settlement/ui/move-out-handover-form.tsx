@@ -27,6 +27,8 @@ export interface MoveOutHandoverFormProps {
   initial?: MoveOutHandover | null
   /** Đơn giá điện nước trong hợp đồng, hiển thị cạnh ghi chú tính khi trả nhà. */
   utilityRates?: UtilityRatesView | undefined
+  /** Thời điểm nhận nhà; ngày trả nhà không được trước ngày này. */
+  moveInHandedOverAt?: string | undefined
   onSubmit: (input: MoveOutHandoverInput) => void
 }
 
@@ -52,10 +54,17 @@ const toLocalInput = (iso: string): string => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+/** Ngày trả nhà từ ngày nhận nhà tới hết hôm nay; backend kiểm lại theo ngày. */
+const dayStart = (iso: string): string =>
+  `${toLocalInput(iso).slice(0, 10)}T00:00`
+const todayEnd = (): string =>
+  `${toLocalInput(new Date().toISOString()).slice(0, 10)}T23:59`
+
 export function MoveOutHandoverForm({
   busy,
   initial,
   utilityRates,
+  moveInHandedOverAt,
   onSubmit,
 }: MoveOutHandoverFormProps): ReactElement {
   const [handedBackAt, setHandedBackAt] = useState(
@@ -119,6 +128,8 @@ export function MoveOutHandoverForm({
         <input
           required
           type="datetime-local"
+          min={moveInHandedOverAt ? dayStart(moveInHandedOverAt) : undefined}
+          max={todayEnd()}
           value={handedBackAt}
           onChange={event => setHandedBackAt(event.target.value)}
           className={FIELD_CLASS}

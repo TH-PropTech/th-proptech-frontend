@@ -60,6 +60,9 @@ const ERROR_LABELS: Record<string, string> = {
   MOVE_OUT_DISCREPANCY_OPEN:
     'Bạn đã phản đối bản này. Chờ chủ nhà sửa biên bản rồi xác nhận lại.',
   MOVE_OUT_HANDOVER_NOT_COMPLETED: 'Biên bản trả nhà chưa hoàn tất.',
+  MOVE_OUT_DATE_BEFORE_MOVE_IN:
+    'Thời gian trả nhà không được trước thời gian nhận nhà.',
+  MOVE_OUT_DATE_IN_FUTURE: 'Thời gian trả nhà không được sau hôm nay.',
   MOVE_IN_HANDOVER_NOT_COMPLETED:
     'Cần có biên bản nhận nhà đã hoàn tất trước khi lập biên bản trả nhà.',
   STATEMENT_RESPONSE_EXPIRED:

@@ -32,6 +32,8 @@ export interface MoveOutHandoverSectionProps {
   onChanged?: (() => unknown) | undefined
   /** Đơn giá điện nước trong hợp đồng; hợp đồng cũ không có. */
   utilityRates?: UtilityRatesView | undefined
+  /** Thời điểm nhận nhà, làm mốc sớm nhất cho ngày trả nhà. */
+  moveInHandedOverAt?: string | undefined
   /** Báo lên cha khi biên bản đã hoàn tất để mở bảng khấu trừ. */
   onCompletedChange: (completed: boolean) => void
 }
@@ -42,6 +44,7 @@ export function MoveOutHandoverSection({
   gates,
   onChanged,
   utilityRates,
+  moveInHandedOverAt,
   onCompletedChange,
 }: MoveOutHandoverSectionProps): ReactElement {
   const { handover, isLoading, isError, refetch, busy, error, run } =
@@ -188,6 +191,7 @@ export function MoveOutHandoverSection({
             <MoveOutHandoverForm
               busy={recordBusy}
               utilityRates={utilityRates}
+              moveInHandedOverAt={moveInHandedOverAt}
               onSubmit={handleRecord}
             />
             {regressionPrompt}
@@ -243,6 +247,7 @@ export function MoveOutHandoverSection({
                     busy={recordBusy}
                     initial={handover}
                     utilityRates={utilityRates}
+                    moveInHandedOverAt={moveInHandedOverAt}
                     onSubmit={handleRecord}
                   />
                 ) : null}
