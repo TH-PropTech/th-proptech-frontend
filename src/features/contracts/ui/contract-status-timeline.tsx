@@ -182,13 +182,8 @@ export function ContractStatusTimeline({
         </div>
       </div>
 
-      <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4 md:gap-2">
-        {/* Horizontal connector line on desktop */}
-        <div
-          aria-hidden="true"
-          className="hidden md:block absolute top-5 left-8 right-8 h-0.5 bg-[var(--border)] -z-0"
-        />
-
+      {/* Luôn xếp dọc: khối này nằm trong cột phải hẹp, breakpoint theo viewport không phản ánh độ rộng thật. */}
+      <div className="relative flex flex-col items-start gap-4">
         {steps.map(step => {
           const Icon = step.icon
           const isCompleted = step.state === 'completed'
@@ -200,7 +195,7 @@ export function ContractStatusTimeline({
               key={step.id}
               data-testid={step.id}
               data-state={step.state}
-              className="relative z-10 flex md:flex-col items-center md:text-center gap-3 md:gap-2 w-full md:w-1/4"
+              className="relative z-10 flex w-full items-center gap-3"
             >
               {/* Step indicator circle */}
               <div
@@ -222,7 +217,7 @@ export function ContractStatusTimeline({
               </div>
 
               {/* Step text info */}
-              <div className="flex flex-col">
+              <div className="flex min-w-0 flex-col">
                 <span
                   className={`text-xs font-bold leading-tight ${
                     isCurrent
@@ -236,7 +231,7 @@ export function ContractStatusTimeline({
                 >
                   {step.title}
                 </span>
-                <span className="text-[11px] text-[var(--muted)] leading-tight mt-0.5 max-w-[160px]">
+                <span className="text-[11px] text-[var(--muted)] leading-tight mt-0.5">
                   {step.description}
                 </span>
               </div>

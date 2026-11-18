@@ -19,6 +19,7 @@ import {
   formatChangeValue,
 } from '../lib/change-request-labels'
 import { getAmendmentFieldLabel } from '../lib/contract-labels'
+import { HelpTip } from './help-tip'
 import {
   ChangeRequestDialog,
   type ChangeRequestDraft,
@@ -194,8 +195,12 @@ export function ContractChangeRequestsPanel({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h3 id="change-requests-title" className="text-sm font-bold">
+          <h3
+            id="change-requests-title"
+            className="flex items-center gap-1 text-sm font-bold"
+          >
             Yêu cầu chỉnh sửa hợp đồng nháp
+            <HelpTip term="changeRequest" />
           </h3>
           <p className="text-[11px] text-muted">
             Hai bên cùng đồng ý thì nội dung mới được cập nhật.
