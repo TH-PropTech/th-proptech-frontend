@@ -20,6 +20,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/shared/ui/accordion'
+import { FEE_PROMO_NOTE } from '@/shared/lib/fee-promo-note'
 import type { PublicLegalTermsResponse } from '@/features/legal-terms'
 import type {
   FeeSnapshot,
@@ -198,6 +199,12 @@ export function ApplyStepConsent({
               trong báo giá biểu phí này.
             </span>
           </div>
+          <p
+            data-testid="fee-promo-note"
+            className="mt-2 pl-7 text-[11px] leading-relaxed text-muted"
+          >
+            {FEE_PROMO_NOTE}
+          </p>
         </section>
       ) : null}
 

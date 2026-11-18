@@ -10,6 +10,7 @@ import {
   type ContractFinancialSummaryView,
 } from '../api/contracts-api'
 import type { ContractActiveStep } from '../lib/resolve-contract-active-step'
+import { FEE_PROMO_NOTE } from '@/shared/lib/fee-promo-note'
 import { describePrepaidRent } from '@/shared/lib/prepaid-rent'
 
 export interface ContractSummaryCardProps {
@@ -154,6 +155,13 @@ export function ContractSummaryCard({
       : []),
   ]
 
+  const showsFeeNote = financialRows.some(
+    row =>
+      (row.label === 'Phí dịch vụ khách thuê' ||
+        row.label === 'Hoa hồng chủ nhà') &&
+      row.value > 0
+  )
+
   return (
     <section
       data-testid="contract-summary-card"
@@ -241,6 +249,14 @@ export function ContractSummaryCard({
           </div>
         ))}
       </dl>
+      {showsFeeNote ? (
+        <p
+          data-testid="fee-promo-note"
+          className="mt-3 rounded-md bg-[var(--surface-muted)] px-3 py-2 text-[11px] leading-relaxed text-[var(--muted)]"
+        >
+          {FEE_PROMO_NOTE}
+        </p>
+      ) : null}
     </section>
   )
 }
