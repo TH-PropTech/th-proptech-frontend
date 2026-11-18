@@ -1,9 +1,11 @@
 'use client'
 
-import type { ReactElement, ReactNode } from 'react'
+import { Fragment, useState, type ReactElement, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { Route } from 'next'
-import { ArrowLeft, ArrowRight, LockKeyhole } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { ArrowLeft, ArrowRight, LockKeyhole, RefreshCw } from 'lucide-react'
+import { Button } from '@/shared/ui/button'
 import type {
   ContractActiveStep,
   ContractFlowStepDefinition,
@@ -35,6 +37,8 @@ export interface ContractStepShellProps {
   nextStepHref?: string | null
   nextDisabled?: boolean
   nextLabel?: string
+  /** Tải lại dữ liệu hợp đồng; nút "Làm mới" còn tải lại mọi phần trong bước. */
+  onRefresh?: () => unknown
 }
 
 function stateLabel(state: ContractStepState): string {
@@ -58,9 +62,23 @@ export function ContractStepShell({
   nextDisabled = false,
   nextLabel = 'Tiếp tục',
   stepNotes = {},
+  onRefresh,
 }: ContractStepShellProps): ReactElement {
   const currentStep = steps.find(item => item.key === step)
   const isGuarded = Boolean(guardMessage)
+  const queryClient = useQueryClient()
+  const [refreshing, setRefreshing] = useState(false)
+  // Đổi key để các phần tự tải dữ liệu riêng trong bước mount lại và tải từ đầu.
+  const [refreshKey, setRefreshKey] = useState(0)
+  const refresh = async (): Promise<void> => {
+    setRefreshing(true)
+    try {
+      await Promise.allSettled([onRefresh?.(), queryClient.invalidateQueries()])
+      setRefreshKey(key => key + 1)
+    } finally {
+      setRefreshing(false)
+    }
+  }
 
   return (
     <main
@@ -84,6 +102,17 @@ export function ContractStepShell({
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            loading={refreshing}
+            onClick={() => void refresh()}
+            aria-label="Làm mới hợp đồng"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            Làm mới
+          </Button>
           <ContractGuideDialog />
           <span className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
             Bước {steps.findIndex(item => item.key === step) + 1}/{steps.length}
@@ -186,7 +215,9 @@ export function ContractStepShell({
               </Link>
             </section>
           ) : (
-            <section className="flex flex-1 flex-col gap-6">{children}</section>
+            <section className="flex flex-1 flex-col gap-6">
+              <Fragment key={refreshKey}>{children}</Fragment>
+            </section>
           )}
         </div>
       </div>

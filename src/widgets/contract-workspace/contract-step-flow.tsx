@@ -203,6 +203,7 @@ function ContractStepFlowView({
       activeStep={activeStep}
       steps={steps}
       activeStepHref={activeStepHref}
+      onRefresh={workspace.refresh}
       activeStepLabel={steps.find(item => item.key === activeStep)?.label}
       guardMessage={
         isGuarded
