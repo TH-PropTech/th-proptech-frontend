@@ -231,7 +231,7 @@ describe('SigningCeremonyModal', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'Gửi yêu cầu ký VNPT SmartCA' })
     )
-    await screen.findByText(/SMARTCA_PROVIDER_UNAVAILABLE/)
+    await screen.findByText(/Không kết nối được tới VNPT SmartCA/)
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Gửi yêu cầu ký VNPT SmartCA' })

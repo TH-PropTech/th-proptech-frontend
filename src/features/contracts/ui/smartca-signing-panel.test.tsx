@@ -207,7 +207,7 @@ describe('SmartCaSigningPanel', () => {
     )
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'SMARTCA_CREDENTIAL_OR_REQUEST_REJECTED'
+      'VNPT SmartCA từ chối yêu cầu'
     )
   })
 

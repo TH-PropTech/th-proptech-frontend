@@ -16,6 +16,7 @@ import {
   certificateChoiceProblem,
   defaultCertificateSerial,
 } from '../lib/smartca-certificate-label'
+import { describeSmartCaV2Error } from '../lib/smartca-v2-error'
 
 const RECONCILIATION_COOLDOWN_MS = 5_000
 const RETRYABLE_TERMINAL_STATUSES: ReadonlySet<
@@ -237,7 +238,7 @@ export function useSmartCaSigning(
     } catch (caught: unknown) {
       setError(
         caught instanceof Error
-          ? caught.message
+          ? describeSmartCaV2Error(caught.message)
           : 'Không thể gửi giao dịch đến VNPT SmartCA.'
       )
     } finally {
