@@ -111,3 +111,14 @@ export async function publishContractTemplateRelease(
     payload
   )
 }
+
+/** PDF mẫu dựng từ bản đã phát hành (hoặc `version` chỉ định) với dữ liệu giả. */
+export async function getContractTemplateSamplePdf(
+  key: string,
+  version?: number
+): Promise<Blob> {
+  const query = version === undefined ? '' : `?version=${version}`
+  return apiClient.getBlob(
+    `/contract-templates/${encodeURIComponent(key)}/sample-pdf${query}`
+  )
+}
