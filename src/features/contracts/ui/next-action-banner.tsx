@@ -68,8 +68,12 @@ export function NextActionBanner({
 }: NextActionBannerProps): ReactElement | null {
   if (!flow) return null
 
-  const enabledAction = flow.nextActions.find(item => item.enabled)
-  const blockedAction = flow.nextActions.find(item => !item.enabled)
+  // Đối soát lưu vết luôn bấm được, chỉ là công cụ kiểm tra, không phải việc cần làm.
+  const todoActions = flow.nextActions.filter(
+    item => item.action !== 'VERIFY_LEDGER'
+  )
+  const enabledAction = todoActions.find(item => item.enabled)
+  const blockedAction = todoActions.find(item => !item.enabled)
   const isCompleted = flow.activeStage === 'completed'
 
   const title = enabledAction

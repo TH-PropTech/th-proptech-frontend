@@ -58,6 +58,22 @@ describe('NextActionBanner', () => {
     )
   })
 
+  it('hợp đồng đã hoàn tất không coi đối soát lưu vết là việc cần làm', () => {
+    render(
+      <NextActionBanner
+        contractId="c-1"
+        flow={flow(
+          [action({ action: 'VERIFY_LEDGER', stage: 'ledger' })],
+          'completed'
+        )}
+      />
+    )
+
+    const banner = screen.getByTestId('next-action-banner')
+    expect(banner).toHaveTextContent('Hợp đồng đã hoàn tất các bước')
+    expect(banner).not.toHaveTextContent('Đối soát bằng chứng lưu vết')
+  })
+
   it('landlord không có hành động thì thấy trạng thái chờ, không có nút', () => {
     render(<NextActionBanner contractId="c-1" flow={flow([])} />)
 
