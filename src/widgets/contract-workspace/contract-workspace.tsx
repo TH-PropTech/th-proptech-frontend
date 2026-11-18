@@ -528,6 +528,10 @@ export function ContractWorkspace({
               )}
               canSign={Boolean(data.access?.canSign)}
               canRequest={Boolean(data.access?.canSign)}
+              contentLocked={document.mode === 'locked'}
+              closed={['terminated', 'cancelled', 'completed'].includes(
+                contract.status
+              )}
             />
 
             <ContractChangeRequestsPanel

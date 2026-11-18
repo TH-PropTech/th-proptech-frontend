@@ -33,6 +33,10 @@ export interface ContractAmendmentTimelineProps {
   /** Chủ nhà hoặc khách được tự khởi tạo phụ lục; bên còn lại vẫn phải ký. */
   canRequest?: boolean
   canSign: boolean
+  /** Đã khóa nội dung: chủ nhà và khách chỉ lập được phụ lục từ lúc này; trước đó dùng yêu cầu chỉnh sửa. */
+  contentLocked?: boolean
+  /** Hợp đồng đã chấm dứt, hủy hoặc hoàn tất: không lập phụ lục mới. */
+  closed?: boolean
 }
 
 function statusLabel(status: string): string {
@@ -69,7 +73,9 @@ export function ContractAmendmentTimeline({
   canManage,
   canRequest = false,
   canSign,
-}: ContractAmendmentTimelineProps): React.ReactElement {
+  contentLocked = false,
+  closed = false,
+}: ContractAmendmentTimelineProps): React.ReactElement | null {
   const [items, setItems] = React.useState<ContractAmendment[]>([])
   const [monthlyRent, setMonthlyRent] = React.useState('')
   const [customClauses, setCustomClauses] = React.useState('')
@@ -196,6 +202,11 @@ export function ContractAmendmentTimeline({
     }
   }
 
+  // Nhân viên lập được bất cứ lúc nào; chủ nhà và khách chỉ sau khi khóa nội dung (backend trả
+  // CONTRACT_AMENDMENT_USE_CHANGE_REQUEST nếu lập sớm). Không có gì để làm và chưa có phụ lục thì ẩn.
+  const canCreate = !closed && (canManage || (canRequest && contentLocked))
+  if (!loading && !canCreate && items.length === 0) return null
+
   return (
     <section
       className="space-y-3 rounded-xl border border-border bg-surface p-4 shadow-sm"
@@ -207,7 +218,7 @@ export function ContractAmendmentTimeline({
             Phụ lục và phiên bản thương mại
             <HelpTip term="amendment" />
           </h2>
-          {canManage || canRequest || items.length > 0 ? (
+          {canCreate || items.length > 0 ? (
             <p className="mt-1 text-xs leading-relaxed text-muted">
               Hợp đồng gốc không bị sửa; thay đổi chỉ có hiệu lực sau khi đủ chữ
               ký và tới ngày áp dụng.
@@ -226,7 +237,7 @@ export function ContractAmendmentTimeline({
         </Alert>
       ) : null}
 
-      {canManage || canRequest ? (
+      {canCreate ? (
         <div className="grid gap-3 rounded-xl border border-border bg-surface-muted p-4">
           <Input
             label="Giá thuê mới (VND)"

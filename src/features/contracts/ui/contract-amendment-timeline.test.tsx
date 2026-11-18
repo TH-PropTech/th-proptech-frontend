@@ -31,6 +31,7 @@ function renderParticipantForm(): void {
       contractId="contract-1"
       canManage={false}
       canRequest
+      contentLocked
       canSign
     />
   )
@@ -48,12 +49,14 @@ describe('ContractAmendmentTimeline', () => {
     getAmendments.mockResolvedValue([])
   })
 
-  it('shows an empty state for a contract with no amendments', async () => {
+  it('shows an empty state for a locked contract with no amendments', async () => {
     render(
       <ContractAmendmentTimeline
         contractId="contract-1"
         canManage={false}
-        canSign={false}
+        canRequest
+        contentLocked
+        canSign
       />
     )
 
@@ -66,12 +69,74 @@ describe('ContractAmendmentTimeline', () => {
     expect(screen.getByText(/phụ lục nào/)).toBeInTheDocument()
   })
 
+  it('hides the whole panel when there is nothing to create and no amendment yet', async () => {
+    render(
+      <ContractAmendmentTimeline
+        contractId="contract-1"
+        canManage={false}
+        canSign={false}
+      />
+    )
+
+    await waitFor(() => expect(getAmendments).toHaveBeenCalled())
+    expect(
+      screen.queryByTestId('contract-amendment-timeline')
+    ).not.toBeInTheDocument()
+  })
+
+  it('hides the form from a participant until the content is locked', async () => {
+    render(
+      <ContractAmendmentTimeline
+        contractId="contract-1"
+        canManage={false}
+        canRequest
+        canSign
+      />
+    )
+
+    await waitFor(() => expect(getAmendments).toHaveBeenCalled())
+    expect(
+      screen.queryByTestId('contract-amendment-timeline')
+    ).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Giá thuê mới/)).not.toBeInTheDocument()
+  })
+
+  it('still lets staff create an amendment before the lock', async () => {
+    render(
+      <ContractAmendmentTimeline
+        contractId="contract-1"
+        canManage
+        canSign={false}
+      />
+    )
+
+    await waitFor(() => expect(getAmendments).toHaveBeenCalled())
+    expect(screen.getByLabelText(/Giá thuê mới/)).toBeInTheDocument()
+  })
+
+  it('offers no new amendment on a closed contract', async () => {
+    render(
+      <ContractAmendmentTimeline
+        contractId="contract-1"
+        canManage={false}
+        canRequest
+        contentLocked
+        closed
+        canSign
+      />
+    )
+
+    await waitFor(() => expect(getAmendments).toHaveBeenCalled())
+    expect(screen.queryByLabelText(/Giá thuê mới/)).not.toBeInTheDocument()
+  })
+
   it('lets a participant start an amendment without staff rights', async () => {
     render(
       <ContractAmendmentTimeline
         contractId="contract-1"
         canManage={false}
         canRequest
+        contentLocked
         canSign
       />
     )
