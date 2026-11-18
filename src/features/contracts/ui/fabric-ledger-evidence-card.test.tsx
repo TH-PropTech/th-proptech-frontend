@@ -278,10 +278,10 @@ describe('FabricLedgerEvidenceCard tri-state verification', () => {
     expect(screen.queryByText('#123')).toBeNull()
   })
 
-  it('offers the evidence package download for the current contract', () => {
+  it('does not offer the evidence package download on the contract page', () => {
     render(<FabricLedgerEvidenceCard contractId="ctr-1" />)
     expect(
-      screen.getByRole('button', { name: /Tải gói bằng chứng/ })
-    ).toBeInTheDocument()
+      screen.queryByRole('button', { name: /Tải gói bằng chứng/ })
+    ).toBeNull()
   })
 })

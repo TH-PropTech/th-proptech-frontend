@@ -20,7 +20,6 @@ import {
   resolveIntegrityState,
   type VerificationLayerState,
 } from '../lib/ledger-evidence-view'
-import { EvidencePackageDownload } from './evidence-package-download'
 import { HelpTip } from './help-tip'
 import { LedgerEvidenceDrawer } from './ledger-evidence-drawer'
 
@@ -434,7 +433,6 @@ export function FabricLedgerEvidenceCard({
       >
         Xem chi tiết lưu vết
       </button>
-      <EvidencePackageDownload contractId={contractId} />
       <LedgerEvidenceDrawer
         contractId={contractId}
         open={isEvidenceOpen}
