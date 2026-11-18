@@ -150,4 +150,26 @@ describe('ActiveTemplateTab', () => {
       7
     )
   })
+
+  it('hides the edit button when every clause is a protected legal clause', async () => {
+    vi.mocked(contracts.getPublishedContractTemplate).mockResolvedValue({
+      ...template,
+      clauses: [
+        {
+          number: 1,
+          heading: 'Các bên',
+          content: 'Bên thuê',
+          contentHash: 'c1',
+          citationIds: [],
+          protected: true,
+        },
+      ],
+    })
+    vi.mocked(contracts.getContractTemplateAudits).mockResolvedValue([])
+
+    render(<ActiveTemplateTab />)
+
+    expect(await screen.findByTestId('clauses-locked-note')).toBeTruthy()
+    expect(screen.queryByText('Chỉnh sửa')).toBeNull()
+  })
 })

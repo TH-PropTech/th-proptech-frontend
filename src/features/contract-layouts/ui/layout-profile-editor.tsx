@@ -1,12 +1,13 @@
 'use client'
 
 import * as React from 'react'
-import { ArrowDown, ArrowUp, Eye, Save } from 'lucide-react'
+import { ArrowDown, ArrowUp, Eye, Save, Upload } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { ApiClientError } from '@/shared/api'
 import { Switch } from '@/shared/ui/switch'
 import {
   previewContractLayout,
+  publishContractLayout,
   saveContractLayoutDraft,
   type ContractLayoutBlock,
   type ContractLayoutProfile,
@@ -70,6 +71,11 @@ export function LayoutProfileEditor({
   const [loading, setLoading] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
+  // Chỉ phát hành được bản nháp đã nằm trên máy chủ và không còn chỉnh sửa chưa lưu.
+  const [persisted, setPersisted] = React.useState(
+    initialProfile?.status === 'draft'
+  )
+  const [dirty, setDirty] = React.useState(false)
 
   const move = (index: number, direction: -1 | 1): void => {
     setProfile(current => {
@@ -91,6 +97,7 @@ export function LayoutProfileEditor({
 
   const updateBlock = (blockId: string, visible: boolean): void => {
     if (REQUIRED_BLOCKS.has(blockId) && !visible) return
+    setDirty(true)
     setProfile(current =>
       current
         ? {
@@ -109,6 +116,8 @@ export function LayoutProfileEditor({
     setNotice(null)
     try {
       setProfile(await previewContractLayout(profileKey))
+      setPersisted(true)
+      setDirty(false)
     } catch (cause: unknown) {
       if (
         cause instanceof ApiClientError &&
@@ -116,6 +125,8 @@ export function LayoutProfileEditor({
         cause.message.includes('CONTRACT_LAYOUT_DRAFT_NOT_FOUND')
       ) {
         setProfile(buildDefaultDraft(profileKey))
+        setPersisted(false)
+        setDirty(false)
         setNotice(
           'Chưa có bản nháp cho profile này. Đã tạo bố cục mặc định — chỉnh sửa rồi bấm "Lưu nháp" để tạo bản nháp.'
         )
@@ -143,6 +154,11 @@ export function LayoutProfileEditor({
           expectedRevision: profile.draftRevision ?? 1,
         })
       )
+      setPersisted(true)
+      setDirty(false)
+      setNotice(
+        'Đã lưu nháp. Bấm Phát hành để áp dụng cho hợp đồng tạo sau này.'
+      )
     } catch (cause: unknown) {
       setError(
         cause instanceof Error ? cause.message : 'Không lưu được layout.'
@@ -151,6 +167,27 @@ export function LayoutProfileEditor({
       setLoading(false)
     }
   }
+
+  const handlePublish = async (): Promise<void> => {
+    setLoading(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const published = await publishContractLayout(profileKey)
+      setPersisted(false)
+      setNotice(
+        `Đã phát hành bố cục v${published.version}. Chỉ hợp đồng tạo sau thời điểm này dùng bản mới.`
+      )
+    } catch (cause: unknown) {
+      setError(
+        cause instanceof Error ? cause.message : 'Không phát hành được layout.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const canPublish = Boolean(profile) && persisted && !dirty
 
   return (
     <section
@@ -182,6 +219,16 @@ export function LayoutProfileEditor({
             onClick={() => void handleSave()}
           >
             <Save className="h-4 w-4" /> Lưu nháp
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            loading={loading}
+            disabled={!canPublish}
+            onClick={() => void handlePublish()}
+          >
+            <Upload className="h-4 w-4" /> Phát hành
           </Button>
         </div>
       </header>
