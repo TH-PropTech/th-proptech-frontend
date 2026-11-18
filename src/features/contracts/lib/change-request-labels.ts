@@ -29,6 +29,19 @@ export type ChangeRequestFieldKind =
 
 const MONEY_FIELDS = new Set(['monthlyRent', 'deposit'])
 
+export const isMoneyField = (field: string): boolean => MONEY_FIELDS.has(field)
+
+/** Chỉ giữ chữ số: giá trị tiền được lưu dạng chuỗi số, hiển thị thì ngăn cách hàng nghìn. */
+export const toMoneyDigits = (raw: string): string => raw.replace(/\D/g, '')
+
+/** `5000000` -> `5.000.000`; chuỗi rỗng giữ rỗng để ô nhập xóa được hết. */
+export function formatMoneyDigits(raw: string): string {
+  const digits = toMoneyDigits(raw)
+  return digits === ''
+    ? ''
+    : new Intl.NumberFormat('vi-VN').format(Number(digits))
+}
+
 /** Giá trị hiển thị cho người dùng; tiền theo VND, rỗng thành "Chưa có". */
 export function formatChangeValue(field: string, value: unknown): string {
   if (value === null || value === undefined || value === '') return 'Chưa có'

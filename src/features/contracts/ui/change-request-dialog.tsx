@@ -15,7 +15,10 @@ import { Textarea } from '@/shared/ui/textarea'
 import {
   CHANGE_REQUEST_CUSTOM_CLAUSES_MAX,
   CHANGE_REQUEST_FIELD_OPTIONS,
+  formatMoneyDigits,
+  isMoneyField,
   parseChangeInput,
+  toMoneyDigits,
 } from '../lib/change-request-labels'
 import { getAmendmentFieldLabel } from '../lib/contract-labels'
 
@@ -95,6 +98,16 @@ export function ChangeRequestDialog({
                 maxLength={CHANGE_REQUEST_CUSTOM_CLAUSES_MAX}
                 value={value}
                 onChange={event => setValue(event.target.value)}
+              />
+            ) : isMoneyField(field) ? (
+              <Input
+                data-testid="change-request-value"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="Ví dụ: 5.000.000"
+                value={formatMoneyDigits(value)}
+                onChange={event => setValue(toMoneyDigits(event.target.value))}
               />
             ) : (
               <Input
