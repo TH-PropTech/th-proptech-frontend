@@ -14,7 +14,11 @@ vi.mock('@/features/contracts', async importOriginal => ({
   getPublishedContractTemplate: vi.fn(),
   getContractTemplateAudits: vi.fn(),
   publishContractTemplateRelease: vi.fn(),
+  getContractTemplateSamplePdf: vi.fn().mockResolvedValue(new Blob(['%PDF-'])),
 }))
+
+URL.createObjectURL = vi.fn(() => 'blob:sample')
+URL.revokeObjectURL = vi.fn()
 
 const template = {
   templateKey: 'VN_INDIVIDUAL_RESIDENTIAL_LEASE',
@@ -129,5 +133,21 @@ describe('ActiveTemplateTab', () => {
       expect(contracts.publishContractTemplateRelease).toHaveBeenCalledTimes(1)
     )
     expect(await screen.findByText(/Đã phát hành v8/)).toBeTruthy()
+  })
+
+  it('embeds the sample PDF of the active version', async () => {
+    vi.mocked(contracts.getPublishedContractTemplate).mockResolvedValue(
+      template
+    )
+    vi.mocked(contracts.getContractTemplateAudits).mockResolvedValue([])
+
+    render(<ActiveTemplateTab />)
+
+    const frame = await screen.findByTitle('PDF mẫu hợp đồng v7')
+    expect(frame.getAttribute('src')).toContain('blob:sample')
+    expect(contracts.getContractTemplateSamplePdf).toHaveBeenCalledWith(
+      template.templateKey,
+      7
+    )
   })
 })

@@ -10,6 +10,7 @@ import {
 } from '@/features/contracts'
 import { AdminCard } from '@/shared/ui/admin-card'
 import { TemplateClausesEditor } from './template-clauses-editor'
+import { TemplateSamplePdf } from './template-sample-pdf'
 
 const LEASE_TEMPLATE_KEY = 'VN_INDIVIDUAL_RESIDENTIAL_LEASE'
 
@@ -126,6 +127,11 @@ export function ActiveTemplateTab(): React.ReactElement {
           tạo giữ nguyên phiên bản đã khóa lúc tạo.
         </p>
       </AdminCard>
+
+      <TemplateSamplePdf
+        templateKey={template.templateKey}
+        version={template.version}
+      />
 
       <TemplateClausesEditor template={template} onPublished={reloadAudits} />
 
