@@ -9,6 +9,7 @@ import {
   FabricLedgerEvidenceCard,
   getLedgerStatusLabel,
   isDepositPaid,
+  KycRequiredDialog,
   lockContractContent,
   renderAndLockContractArtifact,
   SigningCeremonyModal,
@@ -299,6 +300,7 @@ export function ContractStepContent({
             ]}
           />
         ) : null}
+        <KycRequiredDialog reasonCode={signingEligibility.reasonCode} />
         <BilateralSigningTimeline
           tenant={data.parties.tenant}
           landlord={data.parties.landlord}
