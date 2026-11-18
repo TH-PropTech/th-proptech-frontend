@@ -65,8 +65,8 @@ export function DepositRefundSection({
       <h3 className="text-sm font-bold text-[var(--fg)]">Hoàn cọc</h3>
       <p className="text-[var(--muted)]">{REFUND_DECLARATION_NOTICE}</p>
       <p className="font-semibold text-[var(--fg)]">
-        Cọc phải hoàn {formatMoney(payable)} · Đã khai báo{' '}
-        {formatMoney(refunded)} · Còn lại {formatMoney(remaining)}
+        Cọc phải hoàn {formatMoney(payable)} · Đã hoàn {formatMoney(refunded)} ·
+        Còn lại {formatMoney(remaining)}
       </p>
       {statement.refundDueAt && remaining > 0 ? (
         <p className="text-[var(--muted)]">
@@ -94,9 +94,7 @@ export function DepositRefundSection({
         </p>
       ) : null}
       {statement.refunds.length === 0 ? (
-        <p className="text-[var(--muted)]">
-          Chưa có khoản hoàn nào được khai báo.
-        </p>
+        <p className="text-[var(--muted)]">Chưa có khoản hoàn nào.</p>
       ) : (
         <ul className="space-y-2">
           {statement.refunds.map(refund => (
