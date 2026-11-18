@@ -1,11 +1,19 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as contracts from '@/features/contracts'
 import { ActiveTemplateTab } from './active-template-tab'
 
-vi.mock('@/features/contracts', () => ({
+vi.mock('@/features/contracts', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/contracts')>()),
   getPublishedContractTemplate: vi.fn(),
   getContractTemplateAudits: vi.fn(),
+  publishContractTemplateRelease: vi.fn(),
 }))
 
 const template = {
@@ -66,5 +74,60 @@ describe('ActiveTemplateTab', () => {
     render(<ActiveTemplateTab />)
 
     expect((await screen.findByRole('alert')).textContent).toBe('boom')
+  })
+
+  it('lists clauses, locks protected ones and publishes an edited clause', async () => {
+    const withClauses = {
+      ...template,
+      allowedVariables: ['tenant'],
+      clauses: [
+        {
+          number: 1,
+          heading: 'Các bên',
+          content: 'Bên thuê: {{tenant}}',
+          contentHash: 'c1',
+          citationIds: [],
+          protected: true,
+        },
+        {
+          number: 2,
+          heading: 'Giá thuê',
+          content: 'Giá thuê theo thỏa thuận.',
+          contentHash: 'c2',
+          citationIds: [],
+          protected: false,
+        },
+      ],
+    }
+    vi.mocked(contracts.getPublishedContractTemplate).mockResolvedValue(
+      withClauses
+    )
+    vi.mocked(contracts.getContractTemplateAudits).mockResolvedValue([])
+    vi.mocked(contracts.publishContractTemplateRelease).mockResolvedValue({
+      ...withClauses,
+      version: 8,
+    })
+
+    render(<ActiveTemplateTab />)
+    await screen.findByTestId('clause-list')
+    fireEvent.click(screen.getByText('Chỉnh sửa'))
+
+    expect(screen.queryByLabelText(/Nội dung điều 1/)).toBeNull()
+    fireEvent.change(screen.getByLabelText(/Nội dung điều 2/), {
+      target: { value: 'Giá thuê 10 triệu.' },
+    })
+    const publish = screen.getByRole('button', {
+      name: /Phát hành phiên bản mới/,
+    })
+    expect((publish as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.change(screen.getByLabelText(/Tham chiếu rà soát/), {
+      target: { value: 'Luật sư A' },
+    })
+    fireEvent.click(publish)
+
+    await waitFor(() =>
+      expect(contracts.publishContractTemplateRelease).toHaveBeenCalledTimes(1)
+    )
+    expect(await screen.findByText(/Đã phát hành v8/)).toBeTruthy()
   })
 })

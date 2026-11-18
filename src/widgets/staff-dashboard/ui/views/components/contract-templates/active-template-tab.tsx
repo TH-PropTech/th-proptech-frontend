@@ -9,6 +9,7 @@ import {
   type ContractTemplateDto,
 } from '@/features/contracts'
 import { AdminCard } from '@/shared/ui/admin-card'
+import { TemplateClausesEditor } from './template-clauses-editor'
 
 const LEASE_TEMPLATE_KEY = 'VN_INDIVIDUAL_RESIDENTIAL_LEASE'
 
@@ -35,6 +36,11 @@ export function ActiveTemplateTab(): React.ReactElement {
   const [audits, setAudits] = React.useState<ContractTemplateAuditDto[]>([])
   const [loading, setLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
+
+  const reloadAudits = React.useCallback(async (next: ContractTemplateDto) => {
+    setTemplate(next)
+    setAudits(await getContractTemplateAudits(LEASE_TEMPLATE_KEY))
+  }, [])
 
   React.useEffect(() => {
     let active = true
@@ -120,6 +126,8 @@ export function ActiveTemplateTab(): React.ReactElement {
           tạo giữ nguyên phiên bản đã khóa lúc tạo.
         </p>
       </AdminCard>
+
+      <TemplateClausesEditor template={template} onPublished={reloadAudits} />
 
       <AdminCard className="space-y-2 p-4">
         <h3 className="text-sm font-bold text-fg">Phụ lục kèm hợp đồng</h3>

@@ -140,7 +140,7 @@ export function LayoutProfileEditor({
           templateKey: profile.templateKey ?? null,
           blocks: profile.blocks,
           supplementaryClauses: profile.supplementaryClauses,
-          expectedRevision: profile.version,
+          expectedRevision: profile.draftRevision ?? 1,
         })
       )
     } catch (cause: unknown) {
