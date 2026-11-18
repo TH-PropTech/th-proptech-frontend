@@ -10,6 +10,7 @@ export type ContractLayoutBlock = {
 export type ContractLayoutProfile = {
   profileKey: string
   version: number
+  draftRevision?: number
   status: 'draft' | 'published' | 'archived'
   legalProfile:
     | 'PRIVATE_CIVIL_APARTMENT_LEASE'
