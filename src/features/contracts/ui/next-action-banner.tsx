@@ -25,7 +25,7 @@ const ACTION_LABELS: Record<ContractFlowActionKey, string> = {
   COMPLETE_KYC: 'Hoàn tất định danh eKYC',
   SIGN_SMARTCA: 'Ký số VNPT SmartCA',
   SIGN_ECONSENT: 'Ký xác nhận điện tử',
-  PAY_SETTLEMENT: 'Thanh toán quyết toán nhận nhà',
+  PAY_SETTLEMENT: 'Thanh toán khi nhận nhà',
   PAY_FEE: 'Thanh toán phí dịch vụ',
   RECORD_HANDOVER: 'Ghi biên bản bàn giao',
   CONFIRM_HANDOVER: 'Xác nhận biên bản bàn giao',

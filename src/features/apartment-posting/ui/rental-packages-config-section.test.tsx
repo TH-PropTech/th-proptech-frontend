@@ -115,20 +115,14 @@ describe('RentalPackagesConfigSection', () => {
     expect(screen.getByText(/15\.000\.000 ₫ \(1 tháng\)/)).toBeDefined()
   })
 
-  it('configures move-in settlement with a monthly first cycle and no payment-cycle choices', () => {
+  it('offers no move-in payment option: the handover is only a record and the rent follows the schedule', () => {
     render(<TestHarness initialValues={{ priceMonthly: 15 }} />)
     fireEvent.click(screen.getByTestId('toggle-duration-12'))
-    const section = screen.getByTestId('settlement-policy-12')
-    fireEvent.click(section.querySelector('button')!)
 
-    expect(screen.getByText(/Kỳ đầu: 15.000.000 ₫/)).toBeInTheDocument()
-    // Payment cycles and the first-payment offset are not written into the contract text, so they are not offered.
-    expect(
-      screen.queryByRole('combobox', { name: /Chu kỳ mặc định/ })
-    ).toBeNull()
-    expect(within(section).queryByText(/Hạn thanh toán trước/)).toBeNull()
-    expect(within(section).queryByText('6 tháng')).toBeNull()
-    expect(within(section).getByText(/Cọc giữ chỗ/)).toBeInTheDocument()
+    expect(screen.queryByTestId('settlement-policy-12')).toBeNull()
+    expect(screen.queryByText(/Quyết toán nhận nhà/)).toBeNull()
+    expect(screen.queryByText(/Cọc giữ chỗ/)).toBeNull()
+    expect(screen.getByTestId('move-out-policy-12')).toBeInTheDocument()
   })
 
   it('offers no prepaid-rent option because the contract text does not state it', () => {

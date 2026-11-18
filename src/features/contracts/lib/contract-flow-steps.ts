@@ -38,11 +38,11 @@ export const CONTRACT_FLOW_STEPS = [
   },
 ] as const satisfies readonly ContractFlowStepDefinition[]
 
-/** Chỉ xuất hiện khi server trả stage `move-in` (hợp đồng có quyết toán). */
+/** Chỉ xuất hiện khi server trả stage `move-in` (hợp đồng có khoản thanh toán khi nhận nhà). */
 export const MOVE_IN_FLOW_STEP = {
   key: 'move-in',
   label: 'Nhận nhà',
-  shortLabel: 'Quyết toán & bàn giao',
+  shortLabel: 'Nhận nhà & bàn giao',
   pathSegment: 'move-in',
 } as const satisfies ContractFlowStepDefinition
 

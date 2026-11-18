@@ -159,50 +159,6 @@ export function RentalPackagesConfigSection({
     )
   }
 
-  const handleToggleSettlementPolicy = (
-    duration: number,
-    enabled: boolean
-  ): void => {
-    setValue(
-      'rentalPackages',
-      currentPackages.map(pkg =>
-        pkg.durationMonths !== duration
-          ? pkg
-          : {
-              ...pkg,
-              settlementPolicy: enabled
-                ? {
-                    holdingDeposit: {
-                      type: 'PERCENT_OF_SECURITY',
-                      percent: 30,
-                    },
-                    allowedPaymentCycles: [1],
-                    defaultPaymentCycle: 1,
-                    firstPaymentDueOffsetDays: 3,
-                  }
-                : undefined,
-            }
-      ),
-      { shouldValidate: true }
-    )
-  }
-
-  const updateSettlementPolicy = (
-    duration: number,
-    update: (
-      policy: NonNullable<RentalPackagePostingSchemaType['settlementPolicy']>
-    ) => NonNullable<RentalPackagePostingSchemaType['settlementPolicy']>
-  ): void => {
-    setValue(
-      'rentalPackages',
-      currentPackages.map(pkg => {
-        if (pkg.durationMonths !== duration || !pkg.settlementPolicy) return pkg
-        return { ...pkg, settlementPolicy: update(pkg.settlementPolicy) }
-      }),
-      { shouldValidate: true }
-    )
-  }
-
   const handleMoveOutDaysChange = (duration: number, raw: string): void => {
     const responseDays = Math.min(
       MOVE_OUT_MAX_DAYS,
@@ -476,56 +432,6 @@ export function RentalPackagesConfigSection({
                   ) : depositNote ? (
                     <p className="text-[11px] text-amber-700">{depositNote}</p>
                   ) : null}
-
-                  <section
-                    className="space-y-2 rounded-lg border border-border/70 bg-surface-muted/30 p-3"
-                    data-testid={`settlement-policy-${duration}`}
-                  >
-                    <label className="flex items-center gap-2 text-[11px] font-semibold text-fg">
-                      <Checkbox
-                        checked={Boolean(pkg.settlementPolicy)}
-                        onCheckedChange={checked =>
-                          handleToggleSettlementPolicy(
-                            duration,
-                            checked === true
-                          )
-                        }
-                      />
-                      Quyết toán nhận nhà
-                    </label>
-                    {pkg.settlementPolicy ? (
-                      <div className="space-y-2 pl-6">
-                        <label className="block space-y-1 text-[11px] text-muted">
-                          Cọc giữ chỗ (% cọc bảo đảm)
-                          <Input
-                            type="number"
-                            min="1"
-                            max="100"
-                            value={
-                              pkg.settlementPolicy.holdingDeposit?.type ===
-                              'PERCENT_OF_SECURITY'
-                                ? pkg.settlementPolicy.holdingDeposit.percent
-                                : 30
-                            }
-                            onChange={event =>
-                              updateSettlementPolicy(duration, policy => ({
-                                ...policy,
-                                holdingDeposit: {
-                                  type: 'PERCENT_OF_SECURITY',
-                                  percent: Number(event.target.value) || 1,
-                                },
-                              }))
-                            }
-                            className="h-8 text-xs bg-surface"
-                          />
-                        </label>
-                        <p className="text-[10px] text-muted">
-                          Kỳ đầu: {formatVnd(pkg.monthlyRent)} ₫ thuê + bù cọc
-                          được tính khi gửi hồ sơ.
-                        </p>
-                      </div>
-                    ) : null}
-                  </section>
 
                   <section
                     className="space-y-2 rounded-lg border border-border/70 bg-surface-muted/30 p-3"
