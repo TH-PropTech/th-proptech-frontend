@@ -28,7 +28,7 @@ export const ITEM_CONDITION_LABELS: Record<'good' | 'damaged', string> = {
 const ERROR_LABELS: Record<string, string> = {
   HANDOVER_ACCESS_DENIED: 'Bạn không có quyền thực hiện thao tác này.',
   HANDOVER_REQUIRES_SETTLEMENT:
-    'Chỉ ghi được biên bản sau khi quyết toán đã được thanh toán.',
+    'Chỉ ghi được biên bản sau khi khoản thanh toán khi nhận nhà đã được trả.',
   HANDOVER_COMPLETED_IMMUTABLE: 'Biên bản đã hoàn tất, không thể sửa.',
   HANDOVER_NOT_RECORDED: 'Chưa có biên bản bàn giao.',
   HANDOVER_REVISION_STALE:
@@ -37,7 +37,7 @@ const ERROR_LABELS: Record<string, string> = {
     'Bạn đã báo sai lệch cho bản này. Chờ chủ nhà sửa biên bản rồi xác nhận lại.',
   HANDOVER_ALREADY_CONFIRMED:
     'Bạn đã xác nhận bản này nên không thể báo sai lệch.',
-  MOVE_IN_SETTLEMENT_NOT_FOUND: 'Không tìm thấy quyết toán nhận nhà.',
+  MOVE_IN_SETTLEMENT_NOT_FOUND: 'Không tìm thấy khoản thanh toán khi nhận nhà.',
 }
 
 /** Giá trị lạ không bao giờ hiện mã thô. */

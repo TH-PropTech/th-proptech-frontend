@@ -37,7 +37,7 @@ function getGuardMessage(
     return 'Hợp đồng này chưa đến giai đoạn trả nhà và hoàn cọc.'
   }
   if (!hasStep && step === 'move-in') {
-    return 'Hợp đồng này không có bước nhận nhà vì không có quyết toán nhận nhà.'
+    return 'Hợp đồng này không có bước nhận nhà vì không có khoản thanh toán khi nhận nhà.'
   }
   if (activeStep === 'completed') return null
   if (step === 'deposit' && activeStep === 'signing') {

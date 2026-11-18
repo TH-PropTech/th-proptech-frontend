@@ -47,8 +47,8 @@ const SERVER_STEP_STATE: Record<
 
 const MOVE_IN_STEP: TimelineStep = {
   id: 'step-move-in',
-  title: 'Quyết toán & nhận nhà',
-  description: 'Thanh toán quyết toán và hai bên xác nhận bàn giao',
+  title: 'Nhận nhà & bàn giao',
+  description: 'Thanh toán khi nhận nhà và hai bên xác nhận bàn giao',
   state: 'upcoming',
   icon: Home,
 }
