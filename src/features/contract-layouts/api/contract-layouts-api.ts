@@ -48,3 +48,14 @@ export async function saveContractLayoutDraft(
     input
   )
 }
+
+/** Phát hành bản nháp đã lưu thành phiên bản mới; hợp đồng đã khóa giữ nguyên bố cục cũ. */
+export async function publishContractLayout(
+  profileKey: string,
+  reason?: string
+): Promise<ContractLayoutProfile> {
+  return apiClient.post<ContractLayoutProfile>(
+    `/contract-layouts/admin/${encodeURIComponent(profileKey)}/publish`,
+    reason ? { reason } : {}
+  )
+}

@@ -36,6 +36,7 @@ export function TemplateClausesEditor({
   const [error, setError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
 
+  const hasEditableClause = template.clauses.some(clause => !clause.protected)
   const changed = countChangedClauses(template, edits)
   const problems = validateEdits(template, edits)
   const canPublish =
@@ -121,18 +122,20 @@ export function TemplateClausesEditor({
             >
               Hủy chỉnh sửa
             </Button>
-          ) : (
-            <Button
-              type="button"
-              className="min-h-11"
-              onClick={startEditing}
-              disabled={template.clauses.length === 0}
-            >
+          ) : hasEditableClause ? (
+            <Button type="button" className="min-h-11" onClick={startEditing}>
               Chỉnh sửa
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
+
+      {template.clauses.length > 0 && !hasEditableClause ? (
+        <p className="text-xs text-muted" data-testid="clauses-locked-note">
+          Toàn bộ điều khoản là điều khoản pháp lý bắt buộc nên không sửa được.
+          Để bật/tắt phần hiển thị trong hợp đồng, dùng tab Bố cục.
+        </p>
+      ) : null}
 
       {template.clauses.length === 0 ? (
         <p className="text-xs text-muted">Mẫu này chưa có điều khoản.</p>
