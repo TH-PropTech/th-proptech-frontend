@@ -128,6 +128,15 @@ export const acknowledgeDepositRefund = (
     {}
   )
 
+/** Chủ nhà mở cổng Ví Mộc để hoàn phần cọc còn lại; tiền đi thẳng tới ví của khách. */
+export const initDepositRefundPayment = (
+  contractId: string
+): Promise<{ deepLink: string; amount: number; txRef: string }> =>
+  apiClient.post('/bank/deposit-refund/init', {
+    contractId,
+    clientChannel: 'web',
+  })
+
 /** Tải ảnh chứng từ qua luồng tải ảnh căn hộ có sẵn; trả về danh sách URL. */
 export async function uploadEvidencePhotos(files: File[]): Promise<string[]> {
   const formData = new FormData()
