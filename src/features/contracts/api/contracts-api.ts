@@ -398,10 +398,16 @@ export type ContractMoveOutPhase =
   | 'awaiting-deposit-settlement'
   | 'settled'
 
+export type ContractMoveOutHandoverStatus =
+  | 'recorded'
+  | 'completed'
+  | 'disputed'
+  | null
+
 export interface ContractMoveOutFlow {
   phase: ContractMoveOutPhase
   disputed: boolean
-  handoverStatus: 'recorded' | 'completed' | 'disputed' | null
+  handoverStatus: ContractMoveOutHandoverStatus
   statementStatus:
     | 'draft'
     | 'awaiting-tenant'
