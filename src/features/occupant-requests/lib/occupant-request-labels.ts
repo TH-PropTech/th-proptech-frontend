@@ -15,6 +15,8 @@ const ERROR_LABELS: Record<string, string> = {
     'Yêu cầu này đã được xử lý ở nơi khác. Hãy tải lại trang.',
   OCCUPANT_REQUEST_CONTRACT_NOT_ACTIVE:
     'Chỉ gửi được yêu cầu khi hợp đồng đang có hiệu lực.',
+  OCCUPANT_REQUEST_MOVE_OUT_STARTED:
+    'Hợp đồng đã bàn giao trả nhà hoặc đã kết thúc nên không gửi thêm yêu cầu thêm người ở.',
   OCCUPANT_REQUEST_TENANT_ONLY: 'Chỉ Khách thuê của hợp đồng gửi được yêu cầu.',
   OCCUPANT_REQUEST_LANDLORD_ONLY:
     'Chỉ Chủ nhà của hợp đồng quyết định được yêu cầu.',

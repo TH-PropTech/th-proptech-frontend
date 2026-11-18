@@ -363,6 +363,16 @@ export function OccupantRequestsPanel({
         </details>
       ) : null}
 
+      {role === 'tenant' && !contractActive && data && !open ? (
+        <p
+          data-testid="occupant-request-inactive-note"
+          className="text-xs text-[var(--warning)]"
+        >
+          Hợp đồng đã bàn giao trả nhà hoặc đã kết thúc nên không gửi thêm yêu
+          cầu thêm người ở.
+        </p>
+      ) : null}
+
       {role === 'tenant' && contractActive && data && !open ? (
         showForm ? (
           <OccupantRequestForm
