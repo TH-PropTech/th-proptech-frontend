@@ -193,7 +193,7 @@ export function ContractChangeRequestsPanel({
       data-testid="change-requests-panel"
       aria-labelledby="change-requests-title"
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-col gap-3">
         <div>
           <h3
             id="change-requests-title"
@@ -209,6 +209,7 @@ export function ContractChangeRequestsPanel({
         {canCreate ? (
           <Button
             size="sm"
+            className="w-full"
             disabled={busy || hasOpen}
             data-testid="change-request-open"
             onClick={() => setDialogOpen(true)}

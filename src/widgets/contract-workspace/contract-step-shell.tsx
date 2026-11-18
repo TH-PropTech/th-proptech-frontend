@@ -10,7 +10,11 @@ import type {
   ContractRouteStep,
   ContractStepState,
 } from '@/features/contracts'
-import { getContractStepState, toContractStepHref } from '@/features/contracts'
+import {
+  ContractGuideDialog,
+  getContractStepState,
+  toContractStepHref,
+} from '@/features/contracts'
 
 /** Ghi chú trạng thái thật của một bước (ví dụ cọc chưa thanh toán) thay cho nhãn mặc định. */
 export type ContractStepNote = { text: string; tone: 'warning' | 'info' }
@@ -79,9 +83,12 @@ export function ContractStepShell({
             Trạng thái: {contractStatus}
           </p>
         </div>
-        <span className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
-          Bước {steps.findIndex(item => item.key === step) + 1}/{steps.length}
-        </span>
+        <div className="flex items-center gap-2">
+          <ContractGuideDialog />
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
+            Bước {steps.findIndex(item => item.key === step) + 1}/{steps.length}
+          </span>
+        </div>
       </header>
 
       {/* Lưới 2 cột từ lg: cột trái là nội dung bước (giới hạn chiều rộng đọc), cột phải là tiến trình sticky — tránh 1 cột hẹp bị bo giữa trên màn rộng. 1 bộ markup duy nhất, đổi hướng/vị trí bằng class responsive, không nhân đôi DOM. */}
