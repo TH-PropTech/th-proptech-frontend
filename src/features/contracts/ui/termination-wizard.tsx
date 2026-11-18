@@ -294,7 +294,7 @@ export function TerminationWizard({
             >
               3
             </span>
-            <span>Xác nhận & Ký</span>
+            <span>Xác nhận</span>
           </div>
         </div>
 
@@ -327,8 +327,8 @@ export function TerminationWizard({
                 </div>
                 <p className="text-[11px] text-[var(--muted)] leading-relaxed">
                   Hai bên cùng đồng thuận chấm dứt hợp đồng trước hạn (Luật Nhà
-                  ở 2023 Điều 171 khoản 2 điểm b). Yêu cầu bên còn lại ký xác
-                  nhận đồng ý để có hiệu lực.
+                  ở 2023 Điều 171 khoản 2 điểm b). Yêu cầu bên còn lại xác nhận
+                  đồng ý để có hiệu lực.
                 </p>
               </button>
 
@@ -513,7 +513,7 @@ export function TerminationWizard({
           </div>
         )}
 
-        {/* STEP 3: Xác nhận & Ký */}
+        {/* STEP 3: Xác nhận */}
         {step === 3 && (
           <div data-testid="wizard-step-3" className="space-y-4 py-2">
             <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 space-y-3 text-xs">
@@ -581,9 +581,9 @@ export function TerminationWizard({
             <div className="p-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] text-[var(--muted)] leading-relaxed flex items-start gap-2">
               <FileSignature className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
               <span>
-                Bằng việc bấm xác nhận, bạn đồng ý ký xác nhận nội dung đề
-                nghị/thông báo chấm dứt hợp đồng này. Văn bản sẽ được chuyển tới
-                bên còn lại và lưu vết chống sửa đổi.
+                Bằng việc bấm xác nhận, bạn xác nhận nội dung đề nghị/thông báo
+                chấm dứt hợp đồng này. Văn bản sẽ được chuyển tới bên còn lại và
+                lưu vết chống sửa đổi.
               </span>
             </div>
 
@@ -619,9 +619,7 @@ export function TerminationWizard({
                 className="h-11 min-h-11 px-5 text-xs font-bold"
               >
                 <FileSignature className="w-4 h-4 mr-1.5" />
-                <span>
-                  {isSubmitting ? 'Đang ký xác nhận...' : 'Ký xác nhận và gửi'}
-                </span>
+                <span>{isSubmitting ? 'Đang gửi...' : 'Xác nhận và gửi'}</span>
               </Button>
             </div>
           </div>

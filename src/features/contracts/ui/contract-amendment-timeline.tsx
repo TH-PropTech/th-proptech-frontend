@@ -16,6 +16,7 @@ import { Input } from '@/shared/ui/input'
 import { Textarea } from '@/shared/ui/textarea'
 import { CHANGE_REQUEST_CUSTOM_CLAUSES_MAX } from '../lib/change-request-labels'
 import { getAmendmentFieldLabel } from '../lib/contract-labels'
+import { HelpTip } from './help-tip'
 import {
   createContractAmendment,
   downloadContractAmendmentArtifact,
@@ -202,8 +203,9 @@ export function ContractAmendmentTimeline({
     >
       <header className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold text-fg">
+          <h2 className="flex items-center gap-1 text-sm font-bold text-fg">
             Phụ lục và phiên bản thương mại
+            <HelpTip term="amendment" />
           </h2>
           {canManage || canRequest || items.length > 0 ? (
             <p className="mt-1 text-xs leading-relaxed text-muted">
@@ -225,7 +227,7 @@ export function ContractAmendmentTimeline({
       ) : null}
 
       {canManage || canRequest ? (
-        <div className="grid gap-3 rounded-xl border border-border bg-surface-muted p-4 md:grid-cols-[1fr_1fr_auto] md:items-end">
+        <div className="grid gap-3 rounded-xl border border-border bg-surface-muted p-4">
           <Input
             label="Giá thuê mới (VND)"
             type="number"
@@ -238,16 +240,7 @@ export function ContractAmendmentTimeline({
             value={effectiveFrom}
             onChange={setEffectiveFrom}
           />
-          <Button
-            type="button"
-            disabled={
-              busy || !effectiveFrom || (!monthlyRent && !customClauses.trim())
-            }
-            onClick={() => void create()}
-          >
-            Tạo phụ lục
-          </Button>
-          <div className="flex flex-col gap-1 md:col-span-3">
+          <div className="flex flex-col gap-1">
             <label
               htmlFor="amendment-custom-clauses"
               className="text-xs sm:text-sm font-medium text-fg"
@@ -265,6 +258,16 @@ export function ContractAmendmentTimeline({
               {customClauses.length}/{CHANGE_REQUEST_CUSTOM_CLAUSES_MAX}
             </span>
           </div>
+          <Button
+            type="button"
+            className="w-full"
+            disabled={
+              busy || !effectiveFrom || (!monthlyRent && !customClauses.trim())
+            }
+            onClick={() => void create()}
+          >
+            Tạo phụ lục
+          </Button>
         </div>
       ) : null}
 

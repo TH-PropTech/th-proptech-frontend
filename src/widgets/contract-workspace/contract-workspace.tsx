@@ -28,6 +28,7 @@ import {
   ContractFlowGuide,
   PartyInfoCards,
   ContractStatusTimeline,
+  HelpTip,
   SigningCeremonyModal,
   PublicServiceCitationPanel,
   BilateralSigningTimeline,
@@ -562,8 +563,9 @@ export function ContractWorkspace({
                     <FileSignature className="w-4 h-4" />
                   </div>
                   <div className="space-y-0.5">
-                    <h3 className="text-xs font-bold text-[var(--fg)]">
+                    <h3 className="flex items-center gap-1 text-xs font-bold text-[var(--fg)]">
                       Chấm dứt hợp đồng
+                      <HelpTip term="termination" />
                     </h3>
                     <p className="text-[11px] text-[var(--muted)] leading-relaxed">
                       Đề xuất thỏa thuận hoặc gửi thông báo đơn phương chấm dứt

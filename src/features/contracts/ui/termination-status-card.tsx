@@ -40,6 +40,7 @@ import {
   TERMINATION_NOTE_MAX,
 } from '../lib/termination-labels'
 import { describeTerminationError } from '../model/use-contract-termination'
+import { HelpTip } from './help-tip'
 
 export interface TerminationStatusCardProps {
   contractId: string
@@ -184,6 +185,7 @@ export function TerminationStatusCard({
               <h3 className="text-xs font-bold text-[var(--fg)]">
                 {getTerminationModeLabel(request.mode)}
               </h3>
+              <HelpTip term="termination" />
               <Badge
                 variant="outline"
                 className="text-[11px] font-bold text-[var(--primary)] bg-[var(--surface-muted)]"
@@ -215,7 +217,7 @@ export function TerminationStatusCard({
       </div>
 
       {/* Main Details */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+      <div className="grid grid-cols-1 gap-3 text-xs">
         <div className="p-3 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] space-y-1">
           <span className="text-[11px] font-semibold text-[var(--muted)] flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5" />
@@ -242,7 +244,7 @@ export function TerminationStatusCard({
           </span>
           <p
             data-testid="termination-ground-text"
-            className="text-[11px] font-medium text-[var(--fg)] leading-relaxed line-clamp-2"
+            className="text-[11px] font-medium text-[var(--fg)] leading-relaxed"
           >
             {formatTerminationGround(request.groundCode, grounds)}
           </p>
@@ -326,7 +328,7 @@ export function TerminationStatusCard({
               className="h-11 min-h-11 px-5 text-xs font-bold shadow hover:scale-[1.01] transition-transform"
             >
               <FileSignature className="w-4 h-4 mr-1.5" />
-              <span>Đồng ý và ký xác nhận</span>
+              <span>Đồng ý chấm dứt</span>
             </Button>
             <Button
               type="button"
