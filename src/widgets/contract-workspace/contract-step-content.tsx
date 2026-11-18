@@ -367,7 +367,10 @@ export function ContractStepContent({
         <OccupantRequestsPanel
           contractId={contractId}
           role={signerRole}
-          contractActive={data.contract.status === 'active'}
+          contractActive={
+            data.contract.status === 'active' &&
+            !data.flow?.moveOut?.handoverStatus
+          }
           currentRent={data.contract.commercial.monthlyRent}
           onChanged={refresh}
         />
