@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { ContractViewDto } from '@/features/contracts'
 import type {
   ContractFlowStageKey,
@@ -28,6 +28,12 @@ vi.mock('@/features/move-out-settlement', async importOriginal => {
     ),
   }
 })
+
+// ContractStepShell dùng useQueryClient cho nút "Làm mới"; test không bọc provider.
+vi.mock('@tanstack/react-query', async importOriginal => ({
+  ...(await importOriginal<typeof import('@tanstack/react-query')>()),
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+}))
 
 vi.mock('./use-contract-workspace', () => ({
   useContractWorkspace: mockUseContractWorkspace,
@@ -182,6 +188,16 @@ function configureHook(overrides: Record<string, unknown> = {}) {
 }
 
 describe('ContractStepFlow', () => {
+  it('tải lại hợp đồng khi bấm nút Làm mới ở đầu trang', async () => {
+    const refresh = vi.fn().mockResolvedValue(undefined)
+    configureHook({ refresh })
+
+    render(<ContractStepFlow contractId="contract-1" step="deposit" />)
+    fireEvent.click(screen.getByRole('button', { name: /làm mới hợp đồng/i }))
+
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1))
+  })
+
   it('shows the contract summary and a PDF button on every step', () => {
     configureHook()
 
