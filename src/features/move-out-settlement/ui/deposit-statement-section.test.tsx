@@ -23,7 +23,6 @@ vi.mock('../api/move-out-api', () => ({
   submitDepositStatement: vi.fn(),
   respondDepositStatement: vi.fn(),
   disputeDepositStatement: vi.fn(),
-  recordDepositRefund: vi.fn(),
   acknowledgeDepositRefund: vi.fn(),
   uploadEvidencePhotos: vi.fn(),
   getUtilitySuggestions: vi.fn(),
@@ -301,40 +300,19 @@ describe('DepositStatementSection', () => {
     )
   })
 
-  it('records a refund declaration without any file input and shows the disclaimer', async () => {
+  it('offers only the Ví Mộc refund to the landlord, no manual declaration form', async () => {
     vi.mocked(api.getDepositStatement).mockResolvedValue(
       makeStatement({
         status: 'accepted',
         refundDueAt: '2999-01-01T00:00:00.000Z',
       })
     )
-    vi.mocked(api.recordDepositRefund).mockResolvedValue(makeStatement())
     renderSection('landlord')
-    const form = await screen.findByRole('form', {
-      name: 'Khai báo đã hoàn cọc',
-    })
-    expect(form.querySelector('input[type="file"]')).toBeNull()
+    expect(await screen.findByTestId('refund-via-mocbank')).toBeDefined()
     expect(
-      screen.getByText(
-        /Nền tảng không giữ, không chuyển và không kiểm chứng tiền/
-      )
-    ).toBeDefined()
-    const [amount, paidAt, ref] = Array.from(form.querySelectorAll('input'))
-    fireEvent.change(amount as HTMLInputElement, {
-      target: { value: '7500000' },
-    })
-    fireEvent.change(paidAt as HTMLInputElement, {
-      target: { value: '2026-10-05T09:00' },
-    })
-    fireEvent.change(ref as HTMLInputElement, { target: { value: 'FT123' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Tôi đã hoàn cọc' }))
-    await waitFor(() => expect(api.recordDepositRefund).toHaveBeenCalled())
-    expect(vi.mocked(api.recordDepositRefund).mock.calls[0]?.[1]).toMatchObject(
-      {
-        amount: 7500000,
-        transactionRef: 'FT123',
-      }
-    )
+      screen.queryByRole('form', { name: 'Khai báo đã hoàn cọc' })
+    ).toBeNull()
+    expect(screen.queryByText(/Hoặc khai báo đã hoàn/)).toBeNull()
   })
 
   it('lets the tenant acknowledge a declared refund', async () => {
@@ -507,25 +485,6 @@ describe('DepositStatementSection', () => {
     ).toBe(true)
     expect(screen.getByTestId('move-out-blocked-reason').textContent).toMatch(
       /không còn chờ phản hồi/
-    )
-  })
-
-  it('blocks the landlord refund form when the flow disallows it', async () => {
-    vi.mocked(api.getDepositStatement).mockResolvedValue(
-      makeStatement({ status: 'accepted' })
-    )
-    renderSection('landlord', true, {
-      RECORD_DEPOSIT_REFUND: {
-        enabled: false,
-        reasonCode: 'STATEMENT_REFUND_NOT_ALLOWED',
-      },
-    })
-    const submit = await screen.findByRole('button', {
-      name: 'Tôi đã hoàn cọc',
-    })
-    expect((submit as HTMLButtonElement).disabled).toBe(true)
-    expect(screen.getByTestId('move-out-blocked-reason').textContent).toMatch(
-      /Chưa thể khai báo hoàn cọc/
     )
   })
 
