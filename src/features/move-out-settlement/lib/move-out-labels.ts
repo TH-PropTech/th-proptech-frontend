@@ -60,6 +60,12 @@ const ERROR_LABELS: Record<string, string> = {
   MOVE_OUT_DISCREPANCY_OPEN:
     'Bạn đã phản đối bản này. Chờ chủ nhà sửa biên bản rồi xác nhận lại.',
   MOVE_OUT_HANDOVER_NOT_COMPLETED: 'Biên bản trả nhà chưa hoàn tất.',
+  TENANT_WALLET_NOT_LINKED:
+    'Khách thuê chưa liên kết Ví Mộc. Hãy hoàn bằng cách khác rồi khai báo bên dưới.',
+  STATEMENT_REFUND_COMPLETE: 'Cọc đã được hoàn đủ.',
+  DEPOSIT_REFUND_UNAVAILABLE:
+    'Chưa hoàn cọc qua Ví Mộc được lúc này. Hãy thử lại sau.',
+  ACCOUNT_NUMBER_INVALID: 'Số tài khoản Ví Mộc gồm 12 chữ số.',
   MOVE_OUT_DATE_BEFORE_MOVE_IN:
     'Thời gian trả nhà không được trước thời gian nhận nhà.',
   MOVE_OUT_DATE_IN_FUTURE: 'Thời gian trả nhà không được sau hôm nay.',

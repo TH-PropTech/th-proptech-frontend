@@ -14,6 +14,10 @@ import {
 import { useNow } from '../model/use-now'
 import { deductionTotal } from './deduction-statement-view'
 import { FIELD_CLASS } from './note-action'
+import {
+  LandlordRefundViaMocbank,
+  TenantRefundWallet,
+} from './refund-via-mocbank'
 
 export interface DepositRefundSectionProps {
   statement: DepositStatement
@@ -169,11 +173,26 @@ export function DepositRefundSection({
         </p>
       ) : null}
       {showForm ? (
+        <LandlordRefundViaMocbank
+          contractId={statement.contractId}
+          remaining={remaining}
+        />
+      ) : null}
+      {role === 'tenant' &&
+      REFUNDABLE.has(statement.status) &&
+      remaining > 0 ? (
+        <TenantRefundWallet />
+      ) : null}
+      {showForm ? (
         <form
           onSubmit={handleSubmit}
           aria-label="Khai báo đã hoàn cọc"
           className="grid gap-3 sm:grid-cols-2"
         >
+          <p className="font-semibold text-[var(--fg)] sm:col-span-2">
+            Hoặc khai báo đã hoàn bằng cách khác (chuyển khoản ngân hàng, tiền
+            mặt)
+          </p>
           <label>
             Số tiền đã hoàn (đ)
             <input
