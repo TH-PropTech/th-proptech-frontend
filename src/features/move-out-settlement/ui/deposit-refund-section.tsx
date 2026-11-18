@@ -1,9 +1,9 @@
 'use client'
 
-import { useState, type FormEvent, type ReactElement } from 'react'
-import { AlertTriangle, Banknote } from 'lucide-react'
+import type { ReactElement } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import type { DepositStatement, RefundInput } from '../api/move-out-types'
+import type { DepositStatement } from '../api/move-out-types'
 import {
   REFUND_DECLARATION_NOTICE,
   formatDate,
@@ -13,7 +13,6 @@ import {
 } from '../lib/move-out-labels'
 import { useNow } from '../model/use-now'
 import { deductionTotal } from './deduction-statement-view'
-import { FIELD_CLASS } from './note-action'
 import {
   LandlordRefundViaMocbank,
   TenantRefundWallet,
@@ -25,7 +24,6 @@ export interface DepositRefundSectionProps {
   busy: boolean
   /** Khóa riêng nút nhận tiền của khách; mặc định theo `busy`. */
   ackBusy?: boolean
-  onRecord: (input: RefundInput) => void
   onAcknowledge: (refundId: string) => void
 }
 
@@ -36,15 +34,9 @@ export function DepositRefundSection({
   role,
   busy,
   ackBusy = busy,
-  onRecord,
   onAcknowledge,
 }: DepositRefundSectionProps): ReactElement | null {
   const now = useNow()
-  const [amount, setAmount] = useState('')
-  const [transactionRef, setTransactionRef] = useState('')
-  const [paidAt, setPaidAt] = useState('')
-  const [note, setNote] = useState('')
-
   const payable = Math.max(
     0,
     statement.depositAmount - deductionTotal(statement)
@@ -62,17 +54,6 @@ export function DepositRefundSection({
 
   if (!REFUNDABLE.has(statement.status) && statement.status !== 'closed') {
     return null
-  }
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault()
-    const trimmedNote = note.trim()
-    onRecord({
-      amount: Number(amount),
-      transactionRef: transactionRef.trim(),
-      paidAt: new Date(paidAt).toISOString(),
-      ...(trimmedNote ? { note: trimmedNote } : {}),
-    })
   }
 
   return (
@@ -182,68 +163,6 @@ export function DepositRefundSection({
       REFUNDABLE.has(statement.status) &&
       remaining > 0 ? (
         <TenantRefundWallet />
-      ) : null}
-      {showForm ? (
-        <form
-          onSubmit={handleSubmit}
-          aria-label="Khai báo đã hoàn cọc"
-          className="grid gap-3 sm:grid-cols-2"
-        >
-          <p className="font-semibold text-[var(--fg)] sm:col-span-2">
-            Hoặc khai báo đã hoàn bằng cách khác (chuyển khoản ngân hàng, tiền
-            mặt)
-          </p>
-          <label>
-            Số tiền đã hoàn (đ)
-            <input
-              required
-              type="number"
-              min="1"
-              max={remaining}
-              step="1"
-              value={amount}
-              onChange={event => setAmount(event.target.value)}
-              className={FIELD_CLASS}
-            />
-          </label>
-          <label>
-            Ngày hoàn
-            <input
-              required
-              type="datetime-local"
-              value={paidAt}
-              onChange={event => setPaidAt(event.target.value)}
-              className={FIELD_CLASS}
-            />
-          </label>
-          <label className="sm:col-span-2">
-            Mã giao dịch ngân hàng
-            <input
-              required
-              maxLength={100}
-              value={transactionRef}
-              onChange={event => setTransactionRef(event.target.value)}
-              className={FIELD_CLASS}
-            />
-          </label>
-          <label className="sm:col-span-2">
-            Ghi chú
-            <textarea
-              maxLength={500}
-              value={note}
-              onChange={event => setNote(event.target.value)}
-              className={FIELD_CLASS}
-            />
-          </label>
-          <Button
-            type="submit"
-            className="min-h-11 sm:col-span-2"
-            disabled={busy || !transactionRef.trim()}
-          >
-            <Banknote className="h-4 w-4" aria-hidden="true" />
-            Tôi đã hoàn cọc
-          </Button>
-        </form>
       ) : null}
     </section>
   )

@@ -5,7 +5,6 @@ import {
   acknowledgeDepositRefund,
   disputeDepositStatement,
   getUtilitySuggestions,
-  recordDepositRefund,
   respondDepositStatement,
   saveDepositStatementDraft,
   submitDepositStatement,
@@ -59,7 +58,6 @@ export function DepositStatementSection({
 
   const createBusy = busy || isGateBlocked(gates, 'CREATE_DEPOSIT_STATEMENT')
   const respondBusy = busy || isGateBlocked(gates, 'RESPOND_DEPOSIT_STATEMENT')
-  const recordBusy = busy || isGateBlocked(gates, 'RECORD_DEPOSIT_REFUND')
   const ackBusy = busy || isGateBlocked(gates, 'ACKNOWLEDGE_DEPOSIT_REFUND')
   const blockedReasons = getBlockedReasons(gates, [
     'CREATE_DEPOSIT_STATEMENT',
@@ -149,14 +147,8 @@ export function DepositStatementSection({
               <DepositRefundSection
                 statement={statement}
                 role={role}
-                busy={recordBusy}
+                busy={busy}
                 ackBusy={ackBusy}
-                onRecord={input =>
-                  void run(
-                    () => recordDepositRefund(contractId, input),
-                    'Không ghi nhận được khoản hoàn cọc.'
-                  )
-                }
                 onAcknowledge={refundId =>
                   void run(
                     () => acknowledgeDepositRefund(contractId, refundId),
