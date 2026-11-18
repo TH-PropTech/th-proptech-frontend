@@ -44,6 +44,7 @@ import {
   resolvePanelActivity,
   TerminationWizard,
   TerminationStatusCard,
+  CompleteContractCard,
   useContractTermination,
 } from '@/features/contracts'
 import { ledgerEventLabel } from '@/shared/lib/ledger-event-labels'
@@ -557,6 +558,14 @@ export function ContractWorkspace({
                 onAcknowledge={termination.acknowledge}
                 onObject={termination.objectTo}
                 busy={termination.busy}
+              />
+            ) : contract.status === 'active' &&
+              flow?.moveOut?.phase === 'settled' &&
+              signerRole ? (
+              <CompleteContractCard
+                contractId={contractId}
+                isLandlord={signerRole === 'landlord'}
+                onCompleted={() => void refresh()}
               />
             ) : contract.status === 'active' &&
               (data.access?.canSign || signerRole) ? (

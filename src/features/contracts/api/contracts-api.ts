@@ -965,6 +965,13 @@ export async function saveContractContent(
   })
 }
 
+/** Chủ nhà kết thúc hợp đồng sau khi trả nhà và hoàn cọc xong; căn hộ được mở lại. */
+export async function completeContract(
+  contractId: string
+): Promise<ContractItem> {
+  return apiClient.post<ContractItem>(`/contracts/${contractId}/complete`, {})
+}
+
 export async function lockContractContent(
   contractId: string,
   expectedRevision: number
