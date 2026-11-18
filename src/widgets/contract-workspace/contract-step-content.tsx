@@ -337,6 +337,7 @@ export function ContractStepContent({
           gates={toMoveOutGates(data.flow?.nextActions ?? [])}
           onChanged={refresh}
           phase={data.flow?.moveOut?.phase}
+          handoverStatus={data.flow?.moveOut?.handoverStatus}
           utilityRates={data.contract.commercial.utilityRates}
         />
       </div>

@@ -17,7 +17,8 @@ vi.mock('../api/move-out-api', () => ({
 }))
 
 const renderPanel = (
-  phase: 'awaiting-move-out' | 'awaiting-deposit-settlement' | 'settled'
+  phase: 'awaiting-move-out' | 'awaiting-deposit-settlement' | 'settled',
+  handoverStatus?: 'completed' | null
 ) =>
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -26,6 +27,7 @@ const renderPanel = (
         role="tenant"
         depositAmount={10_000_000}
         phase={phase}
+        handoverStatus={handoverStatus}
         gates={toMoveOutGates([
           {
             action: 'RESPOND_DEPOSIT_STATEMENT',
@@ -64,5 +66,22 @@ describe('MoveOutPanel', () => {
     const text = document.body.textContent ?? ''
     expect(text).not.toMatch(BANNED_TERMS)
     expect(text).not.toMatch(INTERNAL_CODE)
+  })
+
+  it('skips the move-out handover when the contract ended before move-in (BLDS 2015 Đ.328 k.2)', async () => {
+    vi.mocked(api.getDepositStatement).mockResolvedValue(
+      makeStatement({ status: 'draft' })
+    )
+    renderPanel('awaiting-deposit-settlement', null)
+    expect(await screen.findByText('Bảng khấu trừ cọc')).toBeDefined()
+    expect(screen.getByTestId('move-out-handover-skipped')).toBeDefined()
+    expect(api.getMoveOutHandover).not.toHaveBeenCalled()
+  })
+
+  it('keeps the handover step while the move-out is still pending', async () => {
+    vi.mocked(api.getMoveOutHandover).mockResolvedValue(null)
+    renderPanel('awaiting-move-out', null)
+    await screen.findByText('Giai đoạn: Chờ trả nhà')
+    expect(screen.queryByTestId('move-out-handover-skipped')).toBeNull()
   })
 })

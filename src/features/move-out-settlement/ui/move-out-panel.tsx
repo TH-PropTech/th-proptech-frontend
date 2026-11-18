@@ -1,7 +1,10 @@
 'use client'
 
 import { useState, type ReactElement } from 'react'
-import type { ContractMoveOutPhase } from '@/features/contracts/api/contracts-api'
+import type {
+  ContractMoveOutHandoverStatus,
+  ContractMoveOutPhase,
+} from '@/features/contracts/api/contracts-api'
 import { getMoveOutPhaseLabel } from '@/features/contracts/lib/contract-labels'
 import type { UtilityRatesView } from '@/entities/legal-source'
 import type { MoveOutGates } from '../api/move-out-types'
@@ -24,6 +27,22 @@ export interface MoveOutPanelProps {
   phase?: ContractMoveOutPhase | undefined
   /** Đơn giá điện nước trong hợp đồng; hợp đồng cũ không có. */
   utilityRates?: UtilityRatesView | undefined
+  /** Trạng thái biên bản trả nhà do server tính; `null` là chưa có biên bản. */
+  handoverStatus?: ContractMoveOutHandoverStatus | undefined
+}
+
+/**
+ * Server chỉ đưa hợp đồng chưa có biên bản trả nhà vào giai đoạn quyết toán cọc
+ * khi hợp đồng chấm dứt trước khi khách nhận nhà: không có gì để trả.
+ */
+export function skipsMoveOutHandover(
+  phase: ContractMoveOutPhase | undefined,
+  handoverStatus: ContractMoveOutHandoverStatus | undefined
+): boolean {
+  return (
+    handoverStatus === null &&
+    (phase === 'awaiting-deposit-settlement' || phase === 'settled')
+  )
 }
 
 /** Trả nhà và hoàn cọc: biên bản trả nhà trước, bảng khấu trừ và hoàn cọc sau. */
@@ -35,8 +54,10 @@ export function MoveOutPanel({
   onChanged,
   phase,
   utilityRates,
+  handoverStatus,
 }: MoveOutPanelProps): ReactElement {
   const [handoverCompleted, setHandoverCompleted] = useState(false)
+  const skipped = skipsMoveOutHandover(phase, handoverStatus)
   return (
     <div data-testid="move-out-panel" className="space-y-4">
       {phase ? (
@@ -44,18 +65,29 @@ export function MoveOutPanel({
           Giai đoạn: {getMoveOutPhaseLabel(phase)}
         </p>
       ) : null}
-      <MoveOutHandoverSection
-        contractId={contractId}
-        role={role}
-        gates={gates}
-        onChanged={onChanged}
-        utilityRates={utilityRates}
-        onCompletedChange={setHandoverCompleted}
-      />
+      {skipped ? (
+        <p
+          data-testid="move-out-handover-skipped"
+          className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs text-[var(--muted)]"
+        >
+          Hợp đồng chấm dứt trước khi khách nhận nhà nên không có biên bản trả
+          nhà. Tiền cọc được quyết toán ngay theo thỏa thuận chấm dứt và khoản 2
+          Điều 328 Bộ luật Dân sự 2015.
+        </p>
+      ) : (
+        <MoveOutHandoverSection
+          contractId={contractId}
+          role={role}
+          gates={gates}
+          onChanged={onChanged}
+          utilityRates={utilityRates}
+          onCompletedChange={setHandoverCompleted}
+        />
+      )}
       <DepositStatementSection
         contractId={contractId}
         role={role}
-        enabled={handoverCompleted}
+        enabled={handoverCompleted || skipped}
         gates={gates}
         onChanged={onChanged}
         depositAmount={depositAmount}
