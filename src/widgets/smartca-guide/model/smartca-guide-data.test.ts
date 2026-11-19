@@ -3,6 +3,7 @@ import {
   SMARTCA_SECTIONS,
   SMARTCA_SETUP_STEPS,
   SMARTCA_SIGN_STEPS,
+  SMARTCA_FILE_VIDEOS,
   SMARTCA_SOURCES,
   SMARTCA_VIDEOS,
 } from './smartca-guide-data'
@@ -13,6 +14,14 @@ describe('Hướng dẫn VNPT SmartCA', () => {
     expect(SMARTCA_SIGN_STEPS.length).toBeGreaterThan(0)
     expect(SMARTCA_VIDEOS.length).toBeGreaterThan(0)
     expect(SMARTCA_SOURCES.length).toBeGreaterThan(0)
+  })
+
+  it('video của TH-PropTech là liên kết https tới file mp4', () => {
+    expect(SMARTCA_FILE_VIDEOS).toHaveLength(2)
+    for (const v of SMARTCA_FILE_VIDEOS) {
+      expect(v.src.startsWith('https://')).toBe(true)
+      expect(v.src.endsWith('.mp4')).toBe(true)
+    }
   })
 
   it('mọi nguồn trích dẫn là liên kết https', () => {

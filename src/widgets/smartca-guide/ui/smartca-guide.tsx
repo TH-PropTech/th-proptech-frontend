@@ -5,6 +5,7 @@ import { HomeHeader } from '@/widgets/home-dashboard/ui/home-header'
 import { Footer } from '@/shared/ui/footer'
 import {
   SMARTCA_HOTLINE,
+  SMARTCA_FILE_VIDEOS,
   SMARTCA_ISSUER,
   SMARTCA_PDF,
   SMARTCA_REQUIREMENTS,
@@ -16,6 +17,7 @@ import {
   SMARTCA_VERIFIED_AT,
   SMARTCA_VIDEOS,
   type GuideStep,
+  type GuideVideoFile,
 } from '../model/smartca-guide-data'
 
 function Section({
@@ -102,6 +104,30 @@ function VideoCard({
         >
           Xem trên YouTube
         </a>
+      </figcaption>
+    </figure>
+  )
+}
+
+function VideoFileCard({
+  title,
+  source,
+  src,
+}: GuideVideoFile): React.ReactElement {
+  return (
+    <figure className="space-y-2">
+      <div className="aspect-video w-full overflow-hidden rounded-xl border border-border bg-black">
+        <video
+          className="h-full w-full object-contain"
+          src={src}
+          title={title}
+          controls
+          playsInline
+          preload="metadata"
+        />
+      </div>
+      <figcaption className="text-xs text-muted">
+        <strong className="text-fg">{title}</strong> · {source}
       </figcaption>
     </figure>
   )
@@ -230,6 +256,9 @@ export function SmartCaGuide(): React.ReactElement {
 
           <Section id="video" eyebrow="Xem trước" title="Video hướng dẫn">
             <div className="grid gap-6 md:grid-cols-2">
+              {SMARTCA_FILE_VIDEOS.map(v => (
+                <VideoFileCard key={v.id} {...v} />
+              ))}
               {SMARTCA_VIDEOS.map(v => (
                 <VideoCard key={v.id} {...v} />
               ))}

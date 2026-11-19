@@ -46,6 +46,32 @@ export const SMARTCA_REQUIREMENTS: GuideStep[] = [
   },
 ]
 
+export interface GuideVideoFile {
+  id: string
+  title: string
+  source: string
+  src: string
+}
+
+const GUIDE_VIDEO_BASE =
+  'https://thproptech-bucket.s3.ap-southeast-1.amazonaws.com/apartments/guides/smartca'
+
+/** Video do TH-PropTech quay: cùng một quy trình ký, một bản trên điện thoại và một bản trên web. */
+export const SMARTCA_FILE_VIDEOS: GuideVideoFile[] = [
+  {
+    id: 'ky-tren-dien-thoai',
+    title: 'Ký hợp đồng bằng VNPT SmartCA trên điện thoại',
+    source: 'TH-PropTech',
+    src: `${GUIDE_VIDEO_BASE}/huong-dan-ky-so-mobile.mp4`,
+  },
+  {
+    id: 'ky-tren-web',
+    title: 'Ký hợp đồng bằng VNPT SmartCA trên web',
+    source: 'TH-PropTech',
+    src: `${GUIDE_VIDEO_BASE}/huong-dan-ky-so-web.mp4`,
+  },
+]
+
 export const SMARTCA_VIDEOS: GuideVideo[] = [
   {
     id: 'hFDu7AU4NPM',
