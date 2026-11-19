@@ -194,7 +194,10 @@ export function DeductionStatementView({
       ) : null}
       {statement.dispute ? (
         <p className="break-words text-[var(--danger)]">
-          Yêu cầu tranh chấp: {statement.dispute.note}. Nền tảng không phân xử;
+          Tranh chấp do{' '}
+          {statement.dispute.by === 'landlord' ? 'chủ nhà' : 'khách thuê'} mở
+          lúc {formatDateTime(statement.dispute.at)}. Lý do:{' '}
+          {statement.dispute.note}. Nền tảng chỉ lưu chứng cứ, không phân xử;
           hai bên tự thỏa thuận hoặc nhờ cơ quan có thẩm quyền.
         </p>
       ) : null}
