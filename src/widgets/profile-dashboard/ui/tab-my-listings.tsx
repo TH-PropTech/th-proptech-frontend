@@ -16,7 +16,20 @@ import { ListingCard } from './components/listing-card'
 import { Button } from '@/shared/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs'
 import { toast } from 'sonner'
-import { Plus, ArrowLeft, Loader2, Building } from 'lucide-react'
+import {
+  Plus,
+  ArrowLeft,
+  Loader2,
+  Building,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react'
+
+const PAGE_SIZE = 9
+
+// Tab "Hết hạn" gồm tin hết hạn tự động (expired) và tin bị tắt (unavailable).
+const isExpiredOrOff = (item: LandlordApartmentItem): boolean =>
+  item.status === 'expired' || item.status === 'unavailable'
 
 const ACTIVE_DESIGN_STATUSES: DesignRequestStatus[] = [
   'submitted',
@@ -35,6 +48,7 @@ export function TabMyListings(): React.ReactElement {
   const [editingListing, setEditingListing] =
     React.useState<LandlordApartmentItem | null>(null)
   const [isCreating, setIsCreating] = React.useState(false)
+  const [page, setPage] = React.useState(1)
 
   // Fetch landlord's listings
   const {
@@ -74,8 +88,20 @@ export function TabMyListings(): React.ReactElement {
   // Filter listings based on status
   const filteredListings = React.useMemo(() => {
     if (filter === 'all') return listings
+    if (filter === 'unavailable') return listings.filter(isExpiredOrOff)
     return listings.filter(item => item.status === filter)
   }, [listings, filter])
+
+  const totalPages = Math.max(1, Math.ceil(filteredListings.length / PAGE_SIZE))
+  const currentPage = Math.min(page, totalPages)
+  const pagedListings = React.useMemo(
+    () =>
+      filteredListings.slice(
+        (currentPage - 1) * PAGE_SIZE,
+        currentPage * PAGE_SIZE
+      ),
+    [filteredListings, currentPage]
+  )
 
   // Count states
   const counts = React.useMemo(() => {
@@ -84,7 +110,7 @@ export function TabMyListings(): React.ReactElement {
       pending: listings.filter(i => i.status === 'pending').length,
       available: listings.filter(i => i.status === 'available').length,
       rejected: listings.filter(i => i.status === 'rejected').length,
-      unavailable: listings.filter(i => i.status === 'unavailable').length,
+      unavailable: listings.filter(isExpiredOrOff).length,
     }
   }, [listings])
 
@@ -163,7 +189,10 @@ export function TabMyListings(): React.ReactElement {
       {/* Tabs Filter Bar */}
       <Tabs
         value={filter}
-        onValueChange={val => setFilter(val as typeof filter)}
+        onValueChange={val => {
+          setFilter(val as typeof filter)
+          setPage(1)
+        }}
         className="w-full"
       >
         <TabsList className="flex bg-muted/40 p-1 rounded-lg border border-border/60 max-w-full overflow-x-auto whitespace-nowrap h-auto scrollbar-none justify-start">
@@ -236,20 +265,53 @@ export function TabMyListings(): React.ReactElement {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {filteredListings.map(item => (
-            <ListingCard
-              key={item.id}
-              item={item}
-              onEdit={setEditingListing}
-              onRenew={id => renewMutation.mutate(id)}
-              isRenewing={renewMutation.isPending}
-              {...(designStatusByApartment.has(item.id)
-                ? { designRequestStatus: designStatusByApartment.get(item.id)! }
-                : {})}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+            {pagedListings.map(item => (
+              <ListingCard
+                key={item.id}
+                item={item}
+                onEdit={setEditingListing}
+                onRenew={id => renewMutation.mutate(id)}
+                isRenewing={renewMutation.isPending}
+                {...(designStatusByApartment.has(item.id)
+                  ? {
+                      designRequestStatus: designStatusByApartment.get(
+                        item.id
+                      )!,
+                    }
+                  : {})}
+              />
+            ))}
+          </div>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={currentPage <= 1}
+                onClick={() => setPage(currentPage - 1)}
+              >
+                <ChevronLeft className="h-4 w-4" />
+                Trước
+              </Button>
+              <span className="text-sm text-muted">
+                Trang {currentPage} / {totalPages}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={currentPage >= totalPages}
+                onClick={() => setPage(currentPage + 1)}
+              >
+                Sau
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+          )}
+        </>
       )}
     </div>
   )
