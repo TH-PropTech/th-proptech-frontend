@@ -17,27 +17,35 @@ import {
   Calendar,
   MapPin,
   Edit3,
-  RotateCcw,
   AlertCircle,
   Building,
+  ChevronDown,
 } from 'lucide-react'
 
 interface ListingCardProps {
   item: LandlordApartmentItem
   onEdit: (item: LandlordApartmentItem) => void
-  onRenew: (id: string) => void
-  isRenewing: boolean
+  /** Mọi lần đăng của căn hộ này (mới nhất trước); ẩn khi chỉ có một lần. */
+  history?: LandlordApartmentItem[]
   /** Trạng thái yêu cầu thiết kế 3D đang xử lý của căn hộ (nếu có). */
   designRequestStatus?: DesignRequestStatus
+}
+
+const HISTORY_STATUS_LABEL: Record<LandlordApartmentItem['status'], string> = {
+  pending: 'Chờ kiểm duyệt',
+  available: 'Đang hoạt động',
+  rejected: 'Bị từ chối',
+  expired: 'Ngừng hiển thị',
+  unavailable: 'Ngừng hiển thị',
 }
 
 export function ListingCard({
   item,
   onEdit,
-  onRenew,
-  isRenewing,
+  history = [],
   designRequestStatus,
 }: ListingCardProps): React.ReactElement {
+  const [showHistory, setShowHistory] = React.useState(false)
   // priceMonthly là VND; formatRentPrice nhận đơn vị triệu đồng.
   const formattedPrice = formatRentPrice(item.priceMonthly / 1_000_000)
 
@@ -61,16 +69,10 @@ export function ListingCard({
             Bị từ chối
           </Badge>
         )
-      case 'expired':
-        return (
-          <Badge className="bg-zinc-500 hover:bg-zinc-600 text-white font-semibold">
-            Hết hạn
-          </Badge>
-        )
       case 'unavailable':
         return (
           <Badge className="bg-zinc-500 hover:bg-zinc-600 text-white font-semibold">
-            Hết hạn / Khóa
+            Ngừng hiển thị
           </Badge>
         )
       default:
@@ -161,14 +163,7 @@ export function ListingCard({
           <div className="mt-3 pt-3 border-t border-border/50 text-[11px] text-muted-foreground flex items-center gap-1">
             <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
             <span>
-              {item.status === 'available' && item.expiresAt ? (
-                <>
-                  Hết hạn vào:{' '}
-                  {format(new Date(item.expiresAt), 'dd/MM/yyyy', {
-                    locale: vi,
-                  })}
-                </>
-              ) : item.submittedAt ? (
+              {item.submittedAt ? (
                 <>
                   Ngày gửi:{' '}
                   {format(new Date(item.submittedAt), 'dd/MM/yyyy', {
@@ -180,6 +175,43 @@ export function ListingCard({
               )}
             </span>
           </div>
+          {history.length > 1 && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowHistory(v => !v)}
+                aria-expanded={showHistory}
+                className="flex items-center gap-1 text-[11px] font-semibold text-primary"
+              >
+                Lịch sử đăng tin ({history.length})
+                <ChevronDown
+                  className={`h-3.5 w-3.5 transition-transform ${showHistory ? 'rotate-180' : ''}`}
+                />
+              </button>
+              {showHistory && (
+                <ul className="mt-2 space-y-2 border-l-2 border-border/60 pl-3">
+                  {history.map(entry => (
+                    <li key={entry.id} className="text-[11px] leading-snug">
+                      <span className="font-semibold text-fg">
+                        {HISTORY_STATUS_LABEL[entry.status]}
+                      </span>
+                      {entry.submittedAt && (
+                        <span className="text-muted-foreground">
+                          {' · '}
+                          {format(new Date(entry.submittedAt), 'dd/MM/yyyy', {
+                            locale: vi,
+                          })}
+                        </span>
+                      )}
+                      {entry.status === 'rejected' && entry.rejectedReason && (
+                        <p className="text-rose-500">{entry.rejectedReason}</p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Action Buttons */}
@@ -208,19 +240,6 @@ export function ListingCard({
             >
               <Edit3 className="h-3.5 w-3.5" />
               Sửa & Nộp lại
-            </Button>
-          )}
-
-          {(item.status === 'expired' || item.status === 'unavailable') && (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => onRenew(item.id)}
-              disabled={isRenewing}
-              className="w-full gap-1"
-            >
-              <RotateCcw className="h-3.5 w-3.5 animate-spin-slow" />
-              Gia hạn 30 ngày
             </Button>
           )}
 

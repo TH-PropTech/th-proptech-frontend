@@ -61,12 +61,6 @@ export async function resubmitApartment(
   )
 }
 
-export async function renewApartment(
-  id: string
-): Promise<LandlordApartmentItem> {
-  return apiClient.patch<LandlordApartmentItem>(`/apartments/${id}/renew`, {})
-}
-
 export async function getMyListings(): Promise<LandlordApartmentItem[]> {
   return apiClient.get<LandlordApartmentItem[]>(
     '/apartments/my-listings?format=landlord'
