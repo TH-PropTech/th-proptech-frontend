@@ -1,10 +1,9 @@
 'use client'
 
 import * as React from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   getMyListings,
-  renewApartment,
   ApartmentPostingForm,
   type LandlordApartmentItem,
 } from '@/features/apartment-posting'
@@ -13,9 +12,9 @@ import {
   type DesignRequestStatus,
 } from '@/features/design-requests'
 import { ListingCard } from './components/listing-card'
+import { groupListings, type ListingGroup } from '../model/group-listings'
 import { Button } from '@/shared/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/ui/tabs'
-import { toast } from 'sonner'
 import {
   Plus,
   ArrowLeft,
@@ -27,8 +26,8 @@ import {
 
 const PAGE_SIZE = 9
 
-// Tab "Hết hạn" gồm tin hết hạn tự động (expired) và tin bị tắt (unavailable).
-const isExpiredOrOff = (item: LandlordApartmentItem): boolean =>
+// Tin 'expired' là dữ liệu cũ (trước khi bỏ hết hạn); coi như ngừng hiển thị cùng 'unavailable'.
+const isOff = (item: LandlordApartmentItem): boolean =>
   item.status === 'expired' || item.status === 'unavailable'
 
 const ACTIVE_DESIGN_STATUSES: DesignRequestStatus[] = [
@@ -73,24 +72,13 @@ export function TabMyListings(): React.ReactElement {
     return map
   }, [designRequests.data])
 
-  // Renew listing mutation
-  const renewMutation = useMutation({
-    mutationFn: renewApartment,
-    onSuccess: () => {
-      toast.success('Gia hạn bài đăng thành công thêm 30 ngày!')
-      queryClient.invalidateQueries({ queryKey: ['my-listings'] })
-    },
-    onError: (err: Error) => {
-      toast.error(err.message || 'Gia hạn bài đăng thất bại.')
-    },
-  })
-
-  // Filter listings based on status
-  const filteredListings = React.useMemo(() => {
-    if (filter === 'all') return listings
-    if (filter === 'unavailable') return listings.filter(isExpiredOrOff)
-    return listings.filter(item => item.status === filter)
-  }, [listings, filter])
+  // Mỗi căn hộ một card; lọc và đếm theo trạng thái của tin đại diện.
+  const groups = React.useMemo(() => groupListings(listings), [listings])
+  const filteredListings = React.useMemo<ListingGroup[]>(() => {
+    if (filter === 'all') return groups
+    if (filter === 'unavailable') return groups.filter(g => isOff(g.item))
+    return groups.filter(g => g.item.status === filter)
+  }, [groups, filter])
 
   const totalPages = Math.max(1, Math.ceil(filteredListings.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
@@ -103,16 +91,16 @@ export function TabMyListings(): React.ReactElement {
     [filteredListings, currentPage]
   )
 
-  // Count states
-  const counts = React.useMemo(() => {
-    return {
-      all: listings.length,
-      pending: listings.filter(i => i.status === 'pending').length,
-      available: listings.filter(i => i.status === 'available').length,
-      rejected: listings.filter(i => i.status === 'rejected').length,
-      unavailable: listings.filter(isExpiredOrOff).length,
-    }
-  }, [listings])
+  const counts = React.useMemo(
+    () => ({
+      all: groups.length,
+      pending: groups.filter(g => g.item.status === 'pending').length,
+      available: groups.filter(g => g.item.status === 'available').length,
+      rejected: groups.filter(g => g.item.status === 'rejected').length,
+      unavailable: groups.filter(g => isOff(g.item)).length,
+    }),
+    [groups]
+  )
 
   // Reset to list view
   const handleBackToList = () => {
@@ -171,7 +159,7 @@ export function TabMyListings(): React.ReactElement {
           </h2>
           <p className="text-sm text-muted">
             Quản lý các tin đăng cho thuê căn hộ, theo dõi trạng thái duyệt và
-            gia hạn tin.
+            lịch sử từng lần đăng.
           </p>
         </div>
 
@@ -224,7 +212,7 @@ export function TabMyListings(): React.ReactElement {
             value="unavailable"
             className="rounded-md px-4 py-2 text-xs font-semibold"
           >
-            Hết hạn ({counts.unavailable})
+            Ngừng hiển thị ({counts.unavailable})
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -267,13 +255,12 @@ export function TabMyListings(): React.ReactElement {
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-            {pagedListings.map(item => (
+            {pagedListings.map(({ key, item, history }) => (
               <ListingCard
-                key={item.id}
+                key={key}
                 item={item}
                 onEdit={setEditingListing}
-                onRenew={id => renewMutation.mutate(id)}
-                isRenewing={renewMutation.isPending}
+                history={history}
                 {...(designStatusByApartment.has(item.id)
                   ? {
                       designRequestStatus: designStatusByApartment.get(

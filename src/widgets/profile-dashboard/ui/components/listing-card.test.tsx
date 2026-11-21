@@ -51,14 +51,16 @@ function buildItem(
 
 function renderCard(
   item: LandlordApartmentItem,
-  handlers: { onEdit?: () => void; onRenew?: (id: string) => void } = {}
+  handlers: {
+    onEdit?: () => void
+    history?: LandlordApartmentItem[]
+  } = {}
 ): void {
   render(
     <ListingCard
       item={item}
       onEdit={handlers.onEdit ?? vi.fn()}
-      onRenew={handlers.onRenew ?? vi.fn()}
-      isRenewing={false}
+      {...(handlers.history ? { history: handlers.history } : {})}
     />
   )
 }
@@ -78,14 +80,23 @@ describe('ListingCard', () => {
     expect(screen.getByText('12.500.000 ₫/tháng')).toBeTruthy()
   })
 
-  it('offers renew on an expired listing and shows its badge', () => {
-    const onRenew = vi.fn()
-    renderCard(buildItem({ status: 'expired' }), { onRenew })
+  it('lists earlier submissions of the same apartment as history', () => {
+    renderCard(buildItem({ status: 'pending' }), {
+      history: [
+        buildItem({ id: 'apt-1', status: 'pending' }),
+        buildItem({
+          id: 'apt-0',
+          status: 'rejected',
+          rejectedReason: 'Ảnh không rõ ràng',
+        }),
+      ],
+    })
 
-    expect(screen.getByText('Hết hạn')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Gia hạn/ }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Lịch sử đăng tin (2)' })
+    )
 
-    expect(onRenew).toHaveBeenCalledWith('apt-1')
+    expect(screen.getByText(/Ảnh không rõ ràng/)).toBeTruthy()
   })
 
   it('offers edit and resubmit on a rejected listing with the reason', () => {
@@ -120,8 +131,6 @@ describe('ListingCard', () => {
         <ListingCard
           item={buildItem({ status: 'available' })}
           onEdit={vi.fn()}
-          onRenew={vi.fn()}
-          isRenewing={false}
           designRequestStatus="delivered"
         />
       </QueryClientProvider>
@@ -150,8 +159,6 @@ describe('ListingCard', () => {
         <ListingCard
           item={buildItem({ status: 'available' })}
           onEdit={vi.fn()}
-          onRenew={vi.fn()}
-          isRenewing={false}
         />
       </QueryClientProvider>
     )

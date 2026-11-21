@@ -18,6 +18,5 @@ export {
   updateApartment,
   uploadApartmentImages,
   resubmitApartment,
-  renewApartment,
   getMyListings,
 } from './api/apartment-posting-api'

@@ -4,7 +4,6 @@ import {
   resubmitApartment,
   uploadApartmentImages,
   getMyListings,
-  renewApartment,
 } from './apartment-posting-api'
 import { apiClient } from '@/shared/api/api-client'
 import type { ApartmentFormValues, LandlordApartmentItem } from '../model/types'
@@ -122,16 +121,6 @@ describe('apartment-posting-api', () => {
       '/apartments/upload',
       expect.any(FormData)
     )
-  })
-
-  it('renewApartment sends patch to /apartments/:id/renew', async () => {
-    vi.mocked(apiClient.patch).mockResolvedValueOnce({
-      id: 'apt-1',
-    } as unknown as LandlordApartmentItem)
-
-    await renewApartment('apt-1')
-
-    expect(apiClient.patch).toHaveBeenCalledWith('/apartments/apt-1/renew', {})
   })
 
   it('getMyListings requests format=landlord', async () => {
