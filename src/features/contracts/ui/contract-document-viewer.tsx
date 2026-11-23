@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { Fragment, useState, useMemo } from 'react'
 import {
   FileText,
   Download,
@@ -32,6 +32,7 @@ import type {
   ContractCommercialSnapshot,
 } from '../api/contracts-api'
 import { HelpTip } from './help-tip'
+import { parseClauseLine } from '../lib/clause-line'
 import {
   getContractStatusLabel,
   getLegalBasisLabel,
@@ -314,7 +315,19 @@ export function ContractDocumentViewer({
           )}
         </div>
         <div className="text-xs sm:text-[13px] leading-relaxed text-[var(--fg)] whitespace-pre-wrap text-justify pl-1 sm:pl-2">
-          {section.content}
+          {section.content.split('\n').map((line, index) => {
+            const { text, emphasis } = parseClauseLine(line)
+            return (
+              <Fragment key={index}>
+                {index > 0 ? '\n' : null}
+                {emphasis ? (
+                  <strong className="font-bold">{text}</strong>
+                ) : (
+                  text
+                )}
+              </Fragment>
+            )
+          })}
         </div>
         {section.citationIds?.length ? (
           <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--border)]/40 pt-2">
