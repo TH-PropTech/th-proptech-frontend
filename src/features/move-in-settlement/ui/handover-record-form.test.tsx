@@ -175,3 +175,78 @@ describe('HandoverRecordForm template', () => {
     )
   })
 })
+
+describe('HandoverRecordForm revision prefill', () => {
+  afterEach(cleanup)
+
+  it('starts from the current record and resubmits it unchanged', async () => {
+    vi.mocked(api.getHandoverTemplate).mockResolvedValue(template)
+    const onSubmit = vi.fn()
+    render(
+      <HandoverRecordForm
+        busy={false}
+        isRevision
+        initial={{
+          revision: 1,
+          handedOverAt: '2026-10-01T02:00:00.000Z',
+          meterReadings: { electricity: 150, water: 25 },
+          meterPhotos: {
+            electricity: ['https://cdn.example.com/e.jpg'],
+            water: ['https://cdn.example.com/w.jpg'],
+          },
+          keyCount: 2,
+          inventoryReference: null,
+          inventoryItems: [
+            {
+              name: 'Bình nóng lạnh',
+              quantity: 1,
+              condition: 'damaged',
+              note: 'Rò van xả',
+            },
+          ],
+          checklist: [
+            { id: 'keys-handed', label: 'Đã giao chìa khóa', checked: true },
+            {
+              id: 'condition-checked',
+              label: 'Đã kiểm tra hiện trạng',
+              checked: false,
+            },
+          ],
+          notes: 'Ghi chú cũ',
+          handoverHash: 'h',
+          tenantConfirmation: null,
+          landlordConfirmation: null,
+          completedAt: null,
+        }}
+        onSubmit={onSubmit}
+      />
+    )
+    await screen.findByText('Đã giao chìa khóa')
+    fireEvent.click(screen.getByRole('button', { name: /Sửa biên bản/ }))
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1))
+    expect(onSubmit.mock.calls[0]?.[0]).toMatchObject({
+      handedOverAt: '2026-10-01T02:00:00.000Z',
+      electricity: 150,
+      water: 25,
+      keyCount: 2,
+      meterPhotos: {
+        electricity: ['https://cdn.example.com/e.jpg'],
+        water: ['https://cdn.example.com/w.jpg'],
+      },
+      inventoryItems: [
+        {
+          name: 'Bình nóng lạnh',
+          quantity: 1,
+          condition: 'damaged',
+          note: 'Rò van xả',
+        },
+      ],
+      checklist: [
+        { id: 'keys-handed', checked: true },
+        { id: 'condition-checked', checked: false },
+      ],
+      notes: 'Ghi chú cũ',
+    })
+  })
+})

@@ -5,6 +5,7 @@ import { ClipboardList, Loader2, Plus, Trash2 } from 'lucide-react'
 import type {
   HandoverInput,
   HandoverInventoryItem,
+  MoveInSettlementView,
 } from '@/features/contracts/api/contracts-api'
 import { Button } from '@/shared/ui/button'
 import {
@@ -27,6 +28,8 @@ export interface HandoverRecordFormProps {
   busy: boolean
   /** Có biên bản trước → nút là "Sửa biên bản". */
   isRevision: boolean
+  /** Biên bản hiện tại: form sửa điền sẵn để chủ nhà chỉ chỉnh chỗ cần sửa. */
+  initial?: MoveInSettlementView['handover'] | undefined
   /** Đơn giá điện nước trong hợp đồng, để hiển thị cạnh ghi chú tính khi trả nhà. */
   utilityRates?: UtilityRatesView | undefined
   onSubmit: (input: HandoverInput) => void
@@ -56,27 +59,49 @@ const METER_FIELDS = [
 ] as const
 type MeterKey = (typeof METER_FIELDS)[number]['key']
 
+/** ISO -> giá trị cho input datetime-local theo giờ trình duyệt. */
+function toLocalInputValue(iso: string): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+  return local.toISOString().slice(0, 16)
+}
+
 export function HandoverRecordForm({
   busy,
   isRevision,
+  initial,
   utilityRates,
   onSubmit,
 }: HandoverRecordFormProps): ReactElement {
-  const [handedOverAt, setHandedOverAt] = useState('')
-  const [meters, setMeters] = useState<Record<MeterKey, string>>({
-    electricity: '',
-    water: '',
-    keyCount: '',
-  })
-  const [items, setItems] = useState<ItemDraft[]>([])
-  const [notes, setNotes] = useState('')
-  const [photos, setPhotos] = useState<MeterPhotos>({
-    electricity: [],
-    water: [],
-  })
+  const [handedOverAt, setHandedOverAt] = useState(() =>
+    initial ? toLocalInputValue(initial.handedOverAt) : ''
+  )
+  const [meters, setMeters] = useState<Record<MeterKey, string>>(() => ({
+    electricity: initial ? String(initial.meterReadings.electricity) : '',
+    water: initial ? String(initial.meterReadings.water) : '',
+    keyCount: initial ? String(initial.keyCount) : '',
+  }))
+  const [items, setItems] = useState<ItemDraft[]>(() =>
+    (initial?.inventoryItems ?? []).map(item => ({
+      name: item.name,
+      quantity: String(item.quantity),
+      condition: item.condition,
+      note: item.note ?? '',
+    }))
+  )
+  const [notes, setNotes] = useState(() => initial?.notes ?? '')
+  const [photos, setPhotos] = useState<MeterPhotos>(() => ({
+    electricity: initial?.meterPhotos?.electricity ?? [],
+    water: initial?.meterPhotos?.water ?? [],
+  }))
   const [photoErrors, setPhotoErrors] = useState<MeterPhotoErrors>({})
   const [template, setTemplate] = useState<HandoverTemplate | null>(null)
-  const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const [checked, setChecked] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      (initial?.checklist ?? []).map(entry => [entry.id, entry.checked])
+    )
+  )
 
   // Mẫu do admin soạn: nạp danh mục đồ mặc định và checklist. Lỗi tải thì dùng form trống như trước.
   useEffect(() => {

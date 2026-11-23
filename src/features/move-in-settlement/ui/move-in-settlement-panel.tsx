@@ -227,6 +227,7 @@ export function MoveInSettlementPanel({
           <HandoverRecordForm
             busy={busy}
             isRevision
+            initial={handover}
             utilityRates={utilityRates}
             onSubmit={handleRecord}
           />
