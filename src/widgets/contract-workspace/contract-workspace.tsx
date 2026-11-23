@@ -612,7 +612,10 @@ export function ContractWorkspace({
 
           <RailGroup
             title="Bằng chứng và nhật ký"
-            defaultOpen={false}
+            // Hợp đồng đã kết thúc là lúc người dùng cần đối soát blockchain: mở sẵn.
+            defaultOpen={['completed', 'terminated', 'cancelled'].includes(
+              contract.status
+            )}
             isMobileActive={activeMobileTab === 'audit'}
           >
             <FabricLedgerEvidenceCard
