@@ -64,6 +64,43 @@ describe('ApplicationReviewDialog', () => {
     expect(screen.getByText('12 tháng')).toBeDefined()
   })
 
+  it('shows the eKYC badge from the tenant real status, never a fixed label', () => {
+    const { rerender } = render(
+      <ApplicationReviewDialog
+        application={{
+          ...mockApp,
+          tenantName: 'Nguyễn Văn An',
+          tenantKycStatus: 'pending',
+        }}
+        open={true}
+        onOpenChange={vi.fn()}
+      />
+    )
+    expect(screen.getByText('Nguyễn Văn An')).toBeDefined()
+    expect(screen.getByText('NA')).toBeDefined()
+    expect(screen.getByText('eKYC đang chờ duyệt')).toBeDefined()
+    expect(screen.queryByText('Đã xác thực eKYC')).toBeNull()
+    expect(screen.queryByText(/Uy tín cao/)).toBeNull()
+
+    rerender(
+      <ApplicationReviewDialog
+        application={{ ...mockApp, tenantKycStatus: 'verified' }}
+        open={true}
+        onOpenChange={vi.fn()}
+      />
+    )
+    expect(screen.getByText('Đã xác thực eKYC')).toBeDefined()
+
+    rerender(
+      <ApplicationReviewDialog
+        application={mockApp}
+        open={true}
+        onOpenChange={vi.fn()}
+      />
+    )
+    expect(screen.queryByText(/eKYC/)).toBeNull()
+  })
+
   it('submits approval with note', async () => {
     const onRespondMock = vi.fn().mockResolvedValue({})
     const onOpenChangeMock = vi.fn()

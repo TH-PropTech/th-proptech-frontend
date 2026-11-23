@@ -138,6 +138,9 @@ export interface RentalApplicationItem {
   apartmentId: string
   tenantId: string
   landlordId: string
+  /** Chỉ có ở danh sách đơn chủ nhà nhận (/received). */
+  tenantName?: string | null
+  tenantKycStatus?: 'not-started' | 'pending' | 'verified' | 'rejected' | null
   status: RentalApplicationStatus
   reasonCode: string | null
   actorId: string | null
