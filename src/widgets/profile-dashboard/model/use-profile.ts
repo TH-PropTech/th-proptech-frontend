@@ -48,6 +48,25 @@ const EMPTY_KYC = {
   placeOfIssue: '',
 }
 
+const ROLE_STORAGE_KEY = 'profile.role'
+
+function readRememberedRole(): 'tenant' | 'landlord' | null {
+  try {
+    const value = localStorage.getItem(ROLE_STORAGE_KEY)
+    return value === 'tenant' || value === 'landlord' ? value : null
+  } catch {
+    return null
+  }
+}
+
+function rememberRole(role: 'tenant' | 'landlord'): void {
+  try {
+    localStorage.setItem(ROLE_STORAGE_KEY, role)
+  } catch {
+    // Trình duyệt chặn lưu trữ: vẫn đổi vai trong phiên hiện tại.
+  }
+}
+
 export function useProfile(): UseProfileReturn {
   const router = useRouter()
   const [role, setRole] = React.useState<'tenant' | 'landlord'>('tenant')
@@ -161,8 +180,16 @@ export function useProfile(): UseProfileReturn {
 
       if (roleParam === 'landlord' || roleParam === 'tenant') {
         setRole(roleParam)
-      } else if (tabParam === 'listings') {
+      } else if (
+        tabParam === 'listings' ||
+        tabParam === 'landlord-applications'
+      ) {
         setRole('landlord')
+      } else {
+        // Không có ?role: mở lại vai người dùng chọn lần trước (chủ nhà không phải
+        // thêm ?role=landlord mỗi lần vào tab đơn thuê).
+        const remembered = readRememberedRole()
+        if (remembered) setRole(remembered)
       }
 
       if (tabParam) {
@@ -572,6 +599,7 @@ export function useProfile(): UseProfileReturn {
 
   const handleRoleChange = (newRole: 'tenant' | 'landlord'): void => {
     setRole(newRole)
+    rememberRole(newRole)
     setIsWalletConnected(false)
     setWalletAddress('')
     // KYC gắn với tài khoản, không theo vai trò: không đặt lại khi đổi vai trò.

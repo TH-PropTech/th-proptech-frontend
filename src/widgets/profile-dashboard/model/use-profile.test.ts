@@ -190,4 +190,26 @@ describe('useProfile', () => {
     await waitForMount()
     expect(result.current.role).toBe('tenant')
   })
+
+  it('mở lại vai đã chọn lần trước khi URL không có role (tab đơn thuê)', async () => {
+    const first = renderHook(() => useProfile())
+    await waitForMount()
+    act(() => {
+      first.result.current.handleRoleChange('landlord')
+    })
+    first.unmount()
+
+    window.history.replaceState({}, '', '/profile?tab=rental-applications')
+    const { result } = renderHook(() => useProfile())
+    await waitForMount()
+    expect(result.current.role).toBe('landlord')
+    expect(result.current.activeTab).toBe('rental-applications')
+  })
+
+  it('tab landlord-applications mở ở vai chủ nhà', async () => {
+    window.history.replaceState({}, '', '/profile?tab=landlord-applications')
+    const { result } = renderHook(() => useProfile())
+    await waitForMount()
+    expect(result.current.role).toBe('landlord')
+  })
 })
