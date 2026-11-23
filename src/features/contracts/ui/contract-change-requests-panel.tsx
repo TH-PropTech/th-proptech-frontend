@@ -222,7 +222,9 @@ export function ContractChangeRequestsPanel({
       {list?.locked ? (
         <Alert>
           <AlertDescription>
-            Hợp đồng đã khóa nội dung. Muốn thay đổi, hãy dùng phụ lục hợp đồng.
+            Hợp đồng đã khóa nội dung nên không sửa được nữa. Muốn thay đổi điều
+            khoản, hai bên hủy hợp đồng này, tạo lại hợp đồng mới rồi gửi yêu
+            cầu chỉnh sửa trước khi khóa nội dung.
           </AlertDescription>
         </Alert>
       ) : null}
