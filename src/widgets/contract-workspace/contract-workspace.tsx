@@ -34,7 +34,6 @@ import {
   PublicServiceCitationPanel,
   BilateralSigningTimeline,
   FabricLedgerEvidenceCard,
-  ContractAmendmentTimeline,
   ContractChangeRequestsPanel,
   ContractSummaryCard,
   ContractTechnicalDetails,
@@ -520,19 +519,6 @@ export function ContractWorkspace({
               signedByLandlord={parties.landlord.hasSigned}
               txHash={ledger.txHash}
               serverFlow={flow}
-            />
-
-            <ContractAmendmentTimeline
-              contractId={contractId}
-              canManage={Boolean(
-                data.actions.canEditContent && !data.access?.canSign
-              )}
-              canSign={Boolean(data.access?.canSign)}
-              canRequest={Boolean(data.access?.canSign)}
-              contentLocked={document.mode === 'locked'}
-              closed={['terminated', 'cancelled', 'completed'].includes(
-                contract.status
-              )}
             />
 
             <ContractChangeRequestsPanel

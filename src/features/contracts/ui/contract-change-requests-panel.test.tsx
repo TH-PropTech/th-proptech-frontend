@@ -187,7 +187,9 @@ describe('ContractChangeRequestsPanel', () => {
         currentUserId="landlord-1"
       />
     )
-    expect(await screen.findByText(/dùng phụ lục hợp đồng/)).toBeDefined()
+    expect(
+      await screen.findByText(/hủy hợp đồng này, tạo lại hợp đồng mới/)
+    ).toBeDefined()
     expect(screen.queryByTestId('change-request-open')).toBeNull()
   })
 
