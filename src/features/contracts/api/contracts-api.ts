@@ -328,6 +328,8 @@ export interface ContractActionsView {
   canEditContent?: boolean
   canLockContent?: boolean
   canLockArtifact?: boolean
+  /** Hợp đồng chưa có hiệu lực, cọc chưa ghi nhận: bên tham gia được hủy. */
+  canCancel?: boolean
 }
 
 export interface ContractAccessView {
@@ -853,6 +855,16 @@ export async function pollSmartCaSigningSession(
     `/contracts/${contractId}/smartca/signing-sessions/${sessionId}/poll`,
     {}
   )
+}
+
+/** Hủy hợp đồng chưa có hiệu lực (qua thỏa thuận đặt cọc chưa thanh toán). */
+export async function cancelContractBeforeActive(
+  depositAgreementId: string,
+  reason: string
+): Promise<unknown> {
+  return apiClient.post(`/deposit-agreements/${depositAgreementId}/cancel`, {
+    reason,
+  })
 }
 
 export async function cancelSmartCaSigningSession(

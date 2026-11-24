@@ -44,6 +44,7 @@ import {
   TerminationWizard,
   TerminationStatusCard,
   CompleteContractCard,
+  CancelContractCard,
   useContractTermination,
 } from '@/features/contracts'
 import { ledgerEventLabel } from '@/shared/lib/ledger-event-labels'
@@ -585,6 +586,11 @@ export function ContractWorkspace({
                   <span>Chấm dứt hợp đồng</span>
                 </Button>
               </div>
+            ) : data.actions.canCancel && deposit?.agreementId ? (
+              <CancelContractCard
+                depositAgreementId={deposit.agreementId}
+                onCancelled={() => void refresh()}
+              />
             ) : null}
           </RailGroup>
 
