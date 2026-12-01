@@ -27,6 +27,22 @@ describe('CancelContractCard', () => {
     )
   })
 
+  it('tells when to cancel vs terminate and warns before confirming', () => {
+    render(<CancelContractCard depositAgreementId="d1" onCancelled={vi.fn()} />)
+
+    const note = screen.getByTestId('cancel-vs-terminate')
+    expect(note).toHaveTextContent('chưa ký đủ')
+    expect(note).toHaveTextContent('đã ký đủ, dù tiền cọc đã nộp hay chưa')
+    expect(note).toHaveTextContent('Điều 422')
+    expect(note).toHaveTextContent('Điều 428')
+    expect(screen.queryByTestId('cancel-confirm-warning')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /Hủy hợp đồng/ }))
+    expect(screen.getByTestId('cancel-confirm-warning')).toHaveTextContent(
+      'không thể hoàn tác'
+    )
+  })
+
   it('requires a reason, then cancels with the trimmed reason', async () => {
     vi.mocked(api.cancelContractBeforeActive).mockResolvedValue({})
     const onCancelled = vi.fn()

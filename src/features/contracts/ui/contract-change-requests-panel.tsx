@@ -223,8 +223,9 @@ export function ContractChangeRequestsPanel({
         <Alert>
           <AlertDescription>
             Hợp đồng đã khóa nội dung nên không sửa được nữa. Muốn thay đổi điều
-            khoản, hai bên hủy hợp đồng này, tạo lại hợp đồng mới rồi gửi yêu
-            cầu chỉnh sửa trước khi khóa nội dung.
+            khoản: nếu hai bên chưa ký đủ thì hủy hợp đồng này, tạo lại hợp đồng
+            mới rồi gửi yêu cầu chỉnh sửa trước khi khóa nội dung; nếu hai bên
+            đã ký đủ thì không hủy được nữa mà chấm dứt hợp đồng.
           </AlertDescription>
         </Alert>
       ) : null}
