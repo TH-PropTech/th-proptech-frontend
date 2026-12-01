@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CancelContractCard } from './cancel-contract-card'
+import { ApiClientError } from '@/shared/api'
 import * as api from '../api/contracts-api'
 
 vi.mock('../api/contracts-api', () => ({
@@ -48,5 +49,24 @@ describe('CancelContractCard', () => {
     fireEvent.click(screen.getByRole('button', { name: /Xác nhận hủy/ }))
 
     expect(await screen.findByRole('alert')).toBeDefined()
+  })
+
+  it('says the tenant is paying the deposit right now', async () => {
+    vi.mocked(api.cancelContractBeforeActive).mockRejectedValue(
+      new ApiClientError('conflict', 409, {
+        code: 'DEPOSIT_PAYMENT_IN_PROGRESS',
+      } as never)
+    )
+    render(<CancelContractCard depositAgreementId="d1" onCancelled={vi.fn()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Hủy hợp đồng/ }))
+    fireEvent.change(screen.getByLabelText(/Lý do hủy/), {
+      target: { value: 'x' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Xác nhận hủy/ }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'đang thanh toán tiền cọc'
+    )
   })
 })
