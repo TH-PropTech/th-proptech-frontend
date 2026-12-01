@@ -70,6 +70,18 @@ export const SMARTCA_FILE_VIDEOS: GuideVideoFile[] = [
     source: 'TH-PropTech',
     src: `${GUIDE_VIDEO_BASE}/huong-dan-ky-so-web.mp4`,
   },
+  {
+    id: 'lap-hop-dong-chu-nha-web',
+    title: 'Lập và ký hợp đồng thuê nhà: chủ nhà trên web',
+    source: 'TH-PropTech · duyệt hồ sơ, khóa hợp đồng, ký số',
+    src: `${GUIDE_VIDEO_BASE}/huong-dan-lap-hop-dong-phan-1-chu-nha-web.mp4`,
+  },
+  {
+    id: 'lap-hop-dong-khach-thue-mobile',
+    title: 'Đăng ký thuê, ký và đặt cọc: khách thuê trên điện thoại',
+    source: 'TH-PropTech · đăng ký thuê, ký số, đặt cọc',
+    src: `${GUIDE_VIDEO_BASE}/huong-dan-lap-hop-dong-phan-2-khach-thue-mobile.mp4`,
+  },
 ]
 
 export const SMARTCA_VIDEOS: GuideVideo[] = [
