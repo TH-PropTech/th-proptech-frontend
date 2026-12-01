@@ -203,15 +203,15 @@ export function SigningCeremonyModal({
                     <li className="flex items-start gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[var(--success)] shrink-0 mt-0.5" />
                       <span>
-                        Nội dung hợp đồng 12 điều khoản và 4 phụ lục đã được
-                        chốt khóa.
+                        Nội dung hợp đồng đã được chốt khóa, không thể chỉnh sửa
+                        sau khi ký.
                       </span>
                     </li>
                     <li className="flex items-start gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[var(--success)] shrink-0 mt-0.5" />
                       <span>
-                        Khoản tiền đặt cọc đã được thanh toán an toàn qua ngân
-                        hàng mô phỏng.
+                        Tiền đặt cọc được thanh toán sau khi hai bên ký đủ hợp
+                        đồng.
                       </span>
                     </li>
                     <li className="flex items-start gap-1.5">

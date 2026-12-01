@@ -39,7 +39,6 @@ import {
   Scale,
   ShieldAlert,
   ShieldCheck,
-  Sparkles,
   UserCheck,
   Users,
   XCircle,
@@ -91,6 +90,58 @@ const STEP_TABS = [
 
 function formatVnd(amount: number): string {
   return new Intl.NumberFormat('vi-VN').format(amount)
+}
+
+function tenantInitials(name: string | null | undefined): string {
+  const words = (name ?? '').trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return '?'
+  const first = words[0]?.[0] ?? ''
+  const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : ''
+  return (first + last).toUpperCase()
+}
+
+const KYC_BADGES: Record<
+  NonNullable<RentalApplicationItem['tenantKycStatus']>,
+  { label: string; className: string; verified: boolean }
+> = {
+  verified: {
+    label: 'Đã xác thực eKYC',
+    className: 'bg-success-soft text-success border-success/30',
+    verified: true,
+  },
+  pending: {
+    label: 'eKYC đang chờ duyệt',
+    className: 'bg-warning-soft text-warning border-warning/30',
+    verified: false,
+  },
+  rejected: {
+    label: 'eKYC bị từ chối',
+    className: 'bg-danger-soft text-danger border-danger/30',
+    verified: false,
+  },
+  'not-started': {
+    label: 'Chưa xác thực eKYC',
+    className: 'bg-surface-muted text-muted border-border',
+    verified: false,
+  },
+}
+
+function TenantKycBadge({
+  status,
+}: {
+  status: RentalApplicationItem['tenantKycStatus']
+}) {
+  if (!status) return null
+  const badge = KYC_BADGES[status]
+  const Icon = badge.verified ? ShieldCheck : ShieldAlert
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-semibold ${badge.className}`}
+    >
+      <Icon className="h-3.5 w-3.5" />
+      {badge.label}
+    </span>
+  )
 }
 
 function ApplicationReviewForm({
@@ -227,10 +278,7 @@ function ApplicationReviewForm({
                   </p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success border border-success/30">
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Đã xác thực eKYC
-              </span>
+              <TenantKycBadge status={application.tenantKycStatus} />
             </div>
 
             <div className="p-5 space-y-4">
@@ -238,24 +286,17 @@ function ApplicationReviewForm({
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-muted/40 p-3.5 border border-border/50">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold text-sm">
-                    KT
+                    {tenantInitials(application.tenantName)}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-bold text-fg">
-                        Ứng viên thuê căn hộ
+                        {application.tenantName || 'Ứng viên thuê căn hộ'}
                       </span>
                       <span className="font-mono text-xs text-muted">
                         (#{application.tenantId.slice(-8).toUpperCase()})
                       </span>
                     </div>
-                    <p className="text-xs text-muted flex items-center gap-1.5 mt-0.5">
-                      <Sparkles className="h-3.5 w-3.5 text-accent" />
-                      Chỉ số tín nhiệm cư dân:{' '}
-                      <strong className="text-fg font-semibold">
-                        98/100 (Uy tín cao)
-                      </strong>
-                    </p>
                   </div>
                 </div>
 

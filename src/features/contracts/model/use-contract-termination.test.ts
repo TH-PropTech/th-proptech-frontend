@@ -123,5 +123,13 @@ describe('useContractTermination', () => {
 
   it('falls back to a plain message for unknown errors', () => {
     expect(describeTerminationError(new Error('x'))).toMatch(/thử lại/)
+    expect(
+      describeTerminationError(
+        new ApiClientError('bad', 400, {
+          code: 'TERMINATION_EFFECTIVE_DATE_AFTER_END',
+          message: 'x',
+        } as never)
+      )
+    ).toMatch(/sau ngày hết hạn hợp đồng/)
   })
 })

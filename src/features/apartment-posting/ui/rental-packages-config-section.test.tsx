@@ -292,7 +292,7 @@ describe('RentalPackagesConfigSection', () => {
       expect(
         (screen.getByTestId('late-penalty-rate-6') as HTMLInputElement)
           .placeholder
-      ).toBe('0')
+      ).toBe('10')
       expect(
         (screen.getByTestId('termination-notice-days-6') as HTMLInputElement)
           .placeholder

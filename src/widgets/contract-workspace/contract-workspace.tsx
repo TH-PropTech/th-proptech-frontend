@@ -34,7 +34,6 @@ import {
   PublicServiceCitationPanel,
   BilateralSigningTimeline,
   FabricLedgerEvidenceCard,
-  ContractAmendmentTimeline,
   ContractChangeRequestsPanel,
   ContractSummaryCard,
   ContractTechnicalDetails,
@@ -45,6 +44,7 @@ import {
   TerminationWizard,
   TerminationStatusCard,
   CompleteContractCard,
+  CancelContractCard,
   useContractTermination,
 } from '@/features/contracts'
 import { ledgerEventLabel } from '@/shared/lib/ledger-event-labels'
@@ -522,19 +522,6 @@ export function ContractWorkspace({
               serverFlow={flow}
             />
 
-            <ContractAmendmentTimeline
-              contractId={contractId}
-              canManage={Boolean(
-                data.actions.canEditContent && !data.access?.canSign
-              )}
-              canSign={Boolean(data.access?.canSign)}
-              canRequest={Boolean(data.access?.canSign)}
-              contentLocked={document.mode === 'locked'}
-              closed={['terminated', 'cancelled', 'completed'].includes(
-                contract.status
-              )}
-            />
-
             <ContractChangeRequestsPanel
               contractId={contractId}
               viewerRole={data.access?.canSign ? signerRole : undefined}
@@ -599,6 +586,11 @@ export function ContractWorkspace({
                   <span>Chấm dứt hợp đồng</span>
                 </Button>
               </div>
+            ) : data.actions.canCancel && deposit?.agreementId ? (
+              <CancelContractCard
+                depositAgreementId={deposit.agreementId}
+                onCancelled={() => void refresh()}
+              />
             ) : null}
           </RailGroup>
 
@@ -626,7 +618,10 @@ export function ContractWorkspace({
 
           <RailGroup
             title="Bằng chứng và nhật ký"
-            defaultOpen={false}
+            // Hợp đồng đã kết thúc là lúc người dùng cần đối soát blockchain: mở sẵn.
+            defaultOpen={['completed', 'terminated', 'cancelled'].includes(
+              contract.status
+            )}
             isMobileActive={activeMobileTab === 'audit'}
           >
             <FabricLedgerEvidenceCard

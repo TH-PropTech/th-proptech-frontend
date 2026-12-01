@@ -11,7 +11,8 @@ import {
 
 export const LEASE_TERM_DEFAULTS = {
   paymentDay: 1,
-  latePenaltyRate: 0,
+  /** Để trống = áp mức luật định 10%/năm (Điều 357, 468 BLDS 2015). */
+  latePenaltyRate: 10,
   terminationNoticeDays: 30,
 } as const
 
@@ -147,6 +148,13 @@ export function LeaseTermsFields({
             }
             className="h-8 text-xs bg-surface"
           />
+          <span
+            className="block text-[10px] font-normal leading-snug text-muted"
+            data-testid={`late-penalty-hint-${duration}`}
+          >
+            Để trống: 10%/năm theo luật. Nhập 0 nếu không tính lãi. Tối đa
+            20%/năm. Lãi = tiền chậm trả × tỷ lệ × số ngày trễ / 365.
+          </span>
         </label>
         <label className="block space-y-1 text-[11px] font-semibold text-fg">
           Báo trước khi chấm dứt (ngày)
