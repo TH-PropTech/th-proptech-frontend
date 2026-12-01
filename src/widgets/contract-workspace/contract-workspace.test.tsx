@@ -455,6 +455,66 @@ describe('ContractWorkspace', () => {
     })
   })
 
+  describe('termination trigger follows actions.canTerminate', () => {
+    const signedUnpaidView = (
+      actions: Partial<contractsApi.ContractViewDto['actions']>
+    ): contractsApi.ContractViewDto => ({
+      ...mockView,
+      contract: {
+        ...mockView.contract,
+        status: 'fully-signed-pending-deposit',
+      },
+      actions: { ...mockView.actions, ...actions },
+    })
+
+    it('offers termination, not cancel, once both parties signed but the deposit is unpaid', async () => {
+      vi.mocked(contractsApi.getContractView).mockResolvedValue(
+        signedUnpaidView({ canTerminate: true, canCancel: false })
+      )
+
+      render(
+        <ContractWorkspace contractId="c-100" currentUserId="user-tenant" />
+      )
+
+      expect(
+        await screen.findByTestId('contract-termination-trigger-card')
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByTestId('cancel-contract-card')
+      ).not.toBeInTheDocument()
+    })
+
+    it('keeps termination hidden for a pre-active contract when the server does not allow it', async () => {
+      vi.mocked(contractsApi.getContractView).mockResolvedValue(
+        signedUnpaidView({ canTerminate: false })
+      )
+
+      render(
+        <ContractWorkspace contractId="c-100" currentUserId="user-tenant" />
+      )
+
+      await screen.findByTestId('contract-workspace')
+      expect(
+        screen.queryByTestId('contract-termination-trigger-card')
+      ).not.toBeInTheDocument()
+    })
+
+    it('still shows termination for an active contract from an older server without canTerminate', async () => {
+      vi.mocked(contractsApi.getContractView).mockResolvedValue({
+        ...mockView,
+        contract: { ...mockView.contract, status: 'active' },
+      })
+
+      render(
+        <ContractWorkspace contractId="c-100" currentUserId="user-tenant" />
+      )
+
+      expect(
+        await screen.findByTestId('contract-termination-trigger-card')
+      ).toBeInTheDocument()
+    })
+  })
+
   describe('with server flow', () => {
     const draftFlowView = (
       nextActions: contractsApi.ContractFlowAction[]

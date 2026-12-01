@@ -558,7 +558,7 @@ export function ContractWorkspace({
                 isLandlord={signerRole === 'landlord'}
                 onCompleted={() => void refresh()}
               />
-            ) : contract.status === 'active' &&
+            ) : (data.actions.canTerminate ?? contract.status === 'active') &&
               (data.access?.canSign || signerRole) ? (
               <div
                 data-testid="contract-termination-trigger-card"
@@ -713,6 +713,7 @@ export function ContractWorkspace({
         contractEndDate={contract.endDate}
         terminationNoticeDays={contract.commercial?.terminationNoticeDays}
         grounds={termination.grounds}
+        depositRecorded={contract.status === 'active'}
         onSubmit={termination.create}
         isSubmitting={termination.busy}
         onSuccess={() => {

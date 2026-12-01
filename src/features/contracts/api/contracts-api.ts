@@ -328,8 +328,10 @@ export interface ContractActionsView {
   canEditContent?: boolean
   canLockContent?: boolean
   canLockArtifact?: boolean
-  /** Hợp đồng chưa có hiệu lực, cọc chưa ghi nhận: bên tham gia được hủy. */
+  /** Chưa ký đủ và cọc chưa ghi nhận: bên tham gia được hủy. */
   canCancel?: boolean
+  /** Đang hiệu lực, hoặc đã ký đủ nhưng cọc chưa ghi nhận: bên tham gia được chấm dứt. */
+  canTerminate?: boolean
 }
 
 export interface ContractAccessView {

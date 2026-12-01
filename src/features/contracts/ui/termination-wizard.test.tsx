@@ -287,4 +287,35 @@ describe('TerminationWizard', () => {
     fireEvent.click(screen.getByTestId('wizard-step-2-back'))
     expect(screen.getByTestId('wizard-step-1')).toBeInTheDocument()
   })
+
+  it('does not talk about losing a deposit when no deposit has been recorded yet', () => {
+    render(
+      <TerminationWizard
+        isOpen={true}
+        onClose={onClose}
+        contractId="c-1"
+        grounds={mockGrounds}
+        onSubmit={onSubmit}
+        onSuccess={onSuccess}
+        depositRecorded={false}
+      />
+    )
+    fireEvent.click(screen.getByTestId('mode-unilateral-button'))
+    fireEvent.click(screen.getByTestId('wizard-step-1-next'))
+    fireEvent.change(screen.getByTestId('termination-ground-select'), {
+      target: { value: TERMINATION_NO_GROUND_CODE },
+    })
+    fireEvent.change(screen.getByTestId('termination-reason-textarea'), {
+      target: { value: 'Cần chuyển nơi ở cá nhân.' },
+    })
+    fireEvent.change(screen.getByTestId('termination-effective-date'), {
+      target: { value: earliestUnilateralDate(new Date(), 30) },
+    })
+    fireEvent.click(screen.getByTestId('wizard-step-2-next'))
+
+    const warning = screen.getByTestId('no-ground-warning')
+    expect(warning).toHaveTextContent('chưa có khoản tiền đặt cọc')
+    expect(warning).toHaveTextContent('Điều 428 Bộ luật Dân sự 2015')
+    expect(warning).not.toHaveTextContent('mất khoản tiền đặt cọc')
+  })
 })
