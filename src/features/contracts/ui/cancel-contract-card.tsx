@@ -6,6 +6,12 @@ import { readApiErrorCode } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
 import { Textarea } from '@/shared/ui/textarea'
 import { cancelContractBeforeActive } from '../api/contracts-api'
+import {
+  CANCEL_CONFIRM_WARNING,
+  CANCEL_VS_TERMINATE_BASIS,
+  CANCEL_VS_TERMINATE_CANCEL,
+  CANCEL_VS_TERMINATE_TERMINATE,
+} from '../lib/cancel-vs-terminate-copy'
 
 const ERROR_MESSAGES: Record<string, string> = {
   DEPOSIT_CANCELLATION_NOT_ALLOWED:
@@ -75,8 +81,22 @@ export function CancelContractCard({
       >
         {CANCEL_CONTRACT_LEGAL_BASIS}
       </p>
+      <div
+        data-testid="cancel-vs-terminate"
+        className="space-y-1 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-[11px] leading-relaxed text-[var(--muted)]"
+      >
+        <p>{CANCEL_VS_TERMINATE_CANCEL}</p>
+        <p>{CANCEL_VS_TERMINATE_TERMINATE}</p>
+        <p>{CANCEL_VS_TERMINATE_BASIS}</p>
+      </div>
       {confirming ? (
         <div className="space-y-2">
+          <p
+            data-testid="cancel-confirm-warning"
+            className="rounded-lg border border-[var(--danger)]/40 bg-[var(--danger)]/5 p-3 text-[11px] font-semibold leading-relaxed text-[var(--danger)]"
+          >
+            {CANCEL_CONFIRM_WARNING}
+          </p>
           <label
             htmlFor="cancel-contract-reason"
             className="text-[11px] font-semibold text-[var(--fg)]"

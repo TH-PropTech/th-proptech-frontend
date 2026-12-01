@@ -34,6 +34,10 @@ import {
   TERMINATION_NOTE_MAX,
   toDateInputValue,
 } from '../lib/termination-labels'
+import {
+  CANCEL_VS_TERMINATE_BASIS,
+  TERMINATE_NOT_CANCEL_WARNING,
+} from '../lib/cancel-vs-terminate-copy'
 import { describeTerminationError } from '../model/use-contract-termination'
 
 export interface TerminationWizardProps {
@@ -52,7 +56,7 @@ export interface TerminationWizardProps {
 
 type WizardStep = 1 | 2 | 3
 
-export function TerminationWizard({
+function TerminationWizardForm({
   isOpen,
   onClose,
   contractId,
@@ -296,6 +300,12 @@ export function TerminationWizard({
         {/* STEP 1: Chọn cách thức */}
         {step === 1 && (
           <div data-testid="wizard-step-1" className="space-y-4 py-2">
+            <p
+              data-testid="terminate-not-cancel-warning"
+              className="rounded-lg border border-[var(--warning)]/40 bg-[var(--warning)]/5 p-3 text-[11px] leading-relaxed text-[var(--fg)]"
+            >
+              {TERMINATE_NOT_CANCEL_WARNING} {CANCEL_VS_TERMINATE_BASIS}
+            </p>
             <p className="text-xs text-[var(--fg)]">
               Vui lòng chọn hình thức chấm dứt phù hợp với tình huống của bạn:
             </p>
@@ -630,4 +640,11 @@ export function TerminationWizard({
       </DialogContent>
     </Dialog>
   )
+}
+
+/** Gỡ hẳn form khi đóng để mở lại luôn bắt đầu từ bước 1, không giữ lựa chọn của lần trước. */
+export function TerminationWizard(
+  props: TerminationWizardProps
+): React.ReactElement | null {
+  return props.isOpen ? <TerminationWizardForm {...props} /> : null
 }
