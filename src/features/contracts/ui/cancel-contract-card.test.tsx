@@ -15,10 +15,12 @@ describe('CancelContractCard', () => {
     render(<CancelContractCard depositAgreementId="d1" onCancelled={vi.fn()} />)
 
     expect(
-      screen.getByText(/bên nào cũng có thể hủy.*không ai bị mất cọc/s)
+      screen.getByText(
+        /chưa được hai bên ký đủ.*bên nào cũng có thể hủy.*không ai bị mất cọc/s
+      )
     ).toBeInTheDocument()
     expect(screen.getByTestId('cancel-contract-legal-basis')).toHaveTextContent(
-      'Căn cứ: khoản 9 Điều 12 và khoản 4 Điều 5 hợp đồng thuê'
+      'Căn cứ: khoản 9 Điều 12 hợp đồng thuê; Điều 400 và Điều 401 Bộ luật Dân sự 2015'
     )
     expect(screen.getByTestId('cancel-contract-legal-basis')).toHaveTextContent(
       'khoản 2 Điều 328 Bộ luật Dân sự 2015'
@@ -81,6 +83,25 @@ describe('CancelContractCard', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain(
       'đang thanh toán tiền cọc'
+    )
+  })
+
+  it('tells the user a fully signed contract can only be terminated', async () => {
+    vi.mocked(api.cancelContractBeforeActive).mockRejectedValue(
+      new ApiClientError('conflict', 409, {
+        code: 'CONTRACT_ALREADY_FULLY_SIGNED',
+      } as never)
+    )
+    render(<CancelContractCard depositAgreementId="d1" onCancelled={vi.fn()} />)
+
+    fireEvent.click(screen.getByRole('button', { name: /Hủy hợp đồng/ }))
+    fireEvent.change(screen.getByLabelText(/Lý do hủy/), {
+      target: { value: 'x' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: /Xác nhận hủy/ }))
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'chỉ chấm dứt hợp đồng'
     )
   })
 })
