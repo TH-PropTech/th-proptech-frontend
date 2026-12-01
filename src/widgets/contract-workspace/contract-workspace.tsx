@@ -492,49 +492,60 @@ export function ContractWorkspace({
               </section>
             ) : null}
 
-            <DepositPaymentPanel
-              deposit={deposit}
-              isTenant={isTenant}
-              contractId={contractId}
-              onPaymentSuccess={() => void refresh()}
-              onRefresh={() => void refresh()}
-              isActiveStep={resolvePanelActivity('deposit', activeStep, flow)}
-            />
+            {/* Hợp đồng đã hủy: không còn bước cọc, ký hay chỉnh sửa nên ẩn các khối đó (khớp mobile). */}
+            {contract.status !== 'cancelled' ? (
+              <DepositPaymentPanel
+                deposit={deposit}
+                isTenant={isTenant}
+                contractId={contractId}
+                onPaymentSuccess={() => void refresh()}
+                onRefresh={() => void refresh()}
+                isActiveStep={resolvePanelActivity('deposit', activeStep, flow)}
+              />
+            ) : null}
 
             <LandlordReceiptsPanel
               contractId={contractId}
               viewerRole={signerRole}
             />
 
-            <BilateralSigningTimeline
-              tenant={parties.tenant}
-              landlord={parties.landlord}
-              contractStatus={contract.status}
-              currentUserId={currentUserId}
-              userRole={signerRole}
-              isEligibleToSign={signingEligibility.eligible}
-              onSignClick={() => setIsSigningModalOpen(true)}
-              isActiveStep={resolvePanelActivity('signing', activeStep, flow)}
-            />
+            {contract.status !== 'cancelled' ? (
+              <>
+                <BilateralSigningTimeline
+                  tenant={parties.tenant}
+                  landlord={parties.landlord}
+                  contractStatus={contract.status}
+                  currentUserId={currentUserId}
+                  userRole={signerRole}
+                  isEligibleToSign={signingEligibility.eligible}
+                  onSignClick={() => setIsSigningModalOpen(true)}
+                  isActiveStep={resolvePanelActivity(
+                    'signing',
+                    activeStep,
+                    flow
+                  )}
+                />
 
-            <ContractStatusTimeline
-              status={contract.status}
-              depositStatus={deposit?.status}
-              signedByTenant={parties.tenant.hasSigned}
-              signedByLandlord={parties.landlord.hasSigned}
-              txHash={ledger.txHash}
-              serverFlow={flow}
-            />
+                <ContractStatusTimeline
+                  status={contract.status}
+                  depositStatus={deposit?.status}
+                  signedByTenant={parties.tenant.hasSigned}
+                  signedByLandlord={parties.landlord.hasSigned}
+                  txHash={ledger.txHash}
+                  serverFlow={flow}
+                />
 
-            <ContractChangeRequestsPanel
-              contractId={contractId}
-              viewerRole={data.access?.canSign ? signerRole : undefined}
-              currentUserId={currentUserId}
-              canModerate={Boolean(
-                data.actions.canEditContent && !data.access?.canSign
-              )}
-              onApplied={() => void refresh()}
-            />
+                <ContractChangeRequestsPanel
+                  contractId={contractId}
+                  viewerRole={data.access?.canSign ? signerRole : undefined}
+                  currentUserId={currentUserId}
+                  canModerate={Boolean(
+                    data.actions.canEditContent && !data.access?.canSign
+                  )}
+                  onApplied={() => void refresh()}
+                />
+              </>
+            ) : null}
 
             {/* Yêu cầu chấm dứt hợp đồng */}
             {termination.openRequest ? (

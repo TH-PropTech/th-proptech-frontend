@@ -224,6 +224,32 @@ describe('ContractWorkspace - Termination Integration', () => {
     ).toBeInTheDocument()
   })
 
+  it('hides the deposit and signing panels on a cancelled contract', async () => {
+    vi.mocked(contractsApi.getContractView).mockResolvedValue({
+      ...activeContractView,
+      contract: { ...activeContractView.contract, status: 'cancelled' },
+      parties: {
+        tenant: { ...activeContractView.parties.tenant, hasSigned: false },
+        landlord: activeContractView.parties.landlord,
+      },
+      deposit: { ...activeContractView.deposit!, status: 'draft' },
+    })
+    vi.mocked(terminationApi.getTerminationRequests).mockResolvedValue([])
+
+    render(
+      <ContractWorkspace contractId="c-active-1" currentUserId="user-tenant" />
+    )
+
+    await waitFor(() => {
+      expect(screen.getByTestId('contract-workspace')).toBeInTheDocument()
+    })
+
+    expect(screen.queryByText('Đồng ý thỏa thuận cọc')).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(/Tiến trình ký số song phương/)
+    ).not.toBeInTheDocument()
+  })
+
   it('displays TerminationStatusCard and hides trigger button when there is an open request', async () => {
     vi.mocked(terminationApi.getTerminationRequests).mockResolvedValue([
       openUnilateralRequest,
