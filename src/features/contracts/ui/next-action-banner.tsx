@@ -3,11 +3,18 @@
 import type { ReactElement } from 'react'
 import Link from 'next/link'
 import type { Route } from 'next'
-import { ArrowRight, CheckCircle2, Clock3, Compass } from 'lucide-react'
+import {
+  ArrowRight,
+  CheckCircle2,
+  Clock3,
+  Compass,
+  XCircle,
+} from 'lucide-react'
 import type {
   ContractFlowAction,
   ContractFlowActionKey,
   ContractFlowView,
+  ContractStatus,
 } from '../api/contracts-api'
 import { toContractStepHref } from '../lib/contract-flow-steps'
 import { getFlowReasonLabel } from '../lib/contract-labels'
@@ -15,6 +22,7 @@ import { getFlowReasonLabel } from '../lib/contract-labels'
 export interface NextActionBannerProps {
   contractId: string
   flow: ContractFlowView | null | undefined
+  contractStatus?: ContractStatus | undefined
 }
 
 const ACTION_LABELS: Record<ContractFlowActionKey, string> = {
@@ -58,6 +66,30 @@ function describeReason(action: ContractFlowAction): string {
   )
 }
 
+/** Hợp đồng đã hủy: không còn bước nào, không được báo là "hoàn tất". */
+function CancelledContractBanner(): ReactElement {
+  return (
+    <section
+      data-testid="next-action-banner"
+      aria-live="polite"
+      className="flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] p-4"
+    >
+      <XCircle
+        className="mt-0.5 h-5 w-5 shrink-0 text-[var(--muted)]"
+        aria-hidden="true"
+      />
+      <div>
+        <h2 className="text-sm font-bold text-[var(--fg)]">
+          Hợp đồng đã được hủy
+        </h2>
+        <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted)]">
+          Không còn việc nào cần làm. Căn hộ đã được mở lại cho thuê.
+        </p>
+      </div>
+    </section>
+  )
+}
+
 /**
  * Banner "việc cần làm tiếp theo" đọc `flow.nextActions` do server lọc theo
  * user hiện tại. Không tự suy quyền ở client.
@@ -65,8 +97,10 @@ function describeReason(action: ContractFlowAction): string {
 export function NextActionBanner({
   contractId,
   flow,
+  contractStatus,
 }: NextActionBannerProps): ReactElement | null {
   if (!flow) return null
+  if (contractStatus === 'cancelled') return <CancelledContractBanner />
 
   // Đối soát lưu vết luôn bấm được, chỉ là công cụ kiểm tra, không phải việc cần làm.
   const todoActions = flow.nextActions.filter(

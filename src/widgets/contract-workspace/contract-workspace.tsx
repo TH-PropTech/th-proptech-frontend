@@ -256,7 +256,11 @@ export function ContractWorkspace({
       />
       {/* Hero ký bên dưới đã là việc cần làm tiếp theo nên không lặp banner. */}
       {isSigningNextAction ? null : (
-        <NextActionBanner contractId={contractId} flow={flow} />
+        <NextActionBanner
+          contractId={contractId}
+          flow={flow}
+          contractStatus={contract.status}
+        />
       )}
 
       {/* Notice Message Banner if present */}

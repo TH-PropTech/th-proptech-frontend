@@ -78,6 +78,25 @@ describe('ContractSummaryCard', () => {
     expect(card).toHaveTextContent(/30\.000\.000/)
   })
 
+  it('hợp đồng đã hủy hiện "Đã hủy" thay vì bước "Hoàn tất"', () => {
+    render(
+      <ContractSummaryCard
+        contract={{ ...contract, status: 'cancelled' }}
+        parties={{
+          tenant: party('tenant', 'A'),
+          landlord: party('landlord', 'B'),
+        }}
+        ledger={ledger}
+        activeStage="completed"
+      />
+    )
+
+    const badge = screen.getByTestId('summary-business-status')
+    expect(badge).toHaveTextContent('Đã hủy')
+    expect(badge).not.toHaveTextContent('Hoàn tất')
+    expect(badge).not.toHaveTextContent('Bước:')
+  })
+
   it('tách trạng thái nghiệp vụ khỏi trạng thái sổ cái', () => {
     render(
       <ContractSummaryCard

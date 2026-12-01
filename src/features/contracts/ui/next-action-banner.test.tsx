@@ -26,6 +26,22 @@ const action = (
 })
 
 describe('NextActionBanner', () => {
+  it('hợp đồng đã hủy báo "đã được hủy", không nói "hoàn tất các bước"', () => {
+    render(
+      <NextActionBanner
+        contractId="c-1"
+        flow={flow([], 'completed')}
+        contractStatus="cancelled"
+      />
+    )
+
+    const banner = screen.getByTestId('next-action-banner')
+    expect(banner).toHaveTextContent('Hợp đồng đã được hủy')
+    expect(banner).toHaveTextContent('Căn hộ đã được mở lại cho thuê')
+    expect(banner).not.toHaveTextContent('hoàn tất các bước')
+    expect(screen.queryByRole('link', { name: /Thực hiện/ })).toBeNull()
+  })
+
   it('không render khi response chưa có flow', () => {
     const { container } = render(
       <NextActionBanner contractId="c-1" flow={undefined} />

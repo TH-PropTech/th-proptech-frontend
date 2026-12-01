@@ -56,6 +56,19 @@ function resolveLinkAction(
     : action
 }
 
+/** Thông báo gắn hợp đồng thì cho mở thẳng hợp đồng đó. */
+function resolveContractAction(
+  data: Record<string, unknown>
+): NotificationAction | null {
+  const { contractId } = data
+  if (typeof contractId !== 'string' || contractId.trim() === '') return null
+  return {
+    kind: 'link',
+    label: 'Xem hợp đồng',
+    href: `/contracts/${encodeURIComponent(contractId.trim())}`,
+  }
+}
+
 /**
  * Quyết định hành động hiển thị cho một thông báo theo `type` và `data`,
  * không dựa vào nội dung tiêu đề.
@@ -66,5 +79,6 @@ export function resolveNotificationAction(
   const data = notification.data ?? {}
   if (notification.type === 'BOOKING') return resolveBookingAction(data)
   const label = LINK_LABEL_BY_TYPE[notification.type]
-  return label ? resolveLinkAction(label, data) : null
+  const linked = label ? resolveLinkAction(label, data) : null
+  return linked ?? resolveContractAction(data)
 }

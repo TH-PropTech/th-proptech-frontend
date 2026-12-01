@@ -112,6 +112,42 @@ describe('resolveNotificationAction', () => {
     expect(action).not.toHaveProperty('amount')
   })
 
+  it('thông báo gắn contractId có nút "Xem hợp đồng" tới đúng hợp đồng', () => {
+    expect(
+      resolveNotificationAction(
+        notification({
+          type: 'CONTRACT_TERMINATION',
+          data: { contractId: 'c-9' },
+        })
+      )
+    ).toEqual({
+      kind: 'link',
+      label: 'Xem hợp đồng',
+      href: '/contracts/c-9',
+    })
+  })
+
+  it('contractId rỗng hoặc không phải chuỗi thì không có nút', () => {
+    for (const contractId of ['', '  ', 7, null]) {
+      expect(
+        resolveNotificationAction(
+          notification({ type: 'CONTRACT_TERMINATION', data: { contractId } })
+        )
+      ).toBeNull()
+    }
+  })
+
+  it('data.link riêng của loại thông báo vẫn được ưu tiên hơn contractId', () => {
+    expect(
+      resolveNotificationAction(
+        notification({
+          type: 'PAYOUT_FAILED',
+          data: { link: '/wallet', contractId: 'c-9' },
+        })
+      )
+    ).toMatchObject({ href: '/wallet' })
+  })
+
   it('loại có nhãn nhưng thiếu data.link thì không có hành động', () => {
     expect(
       resolveNotificationAction(
