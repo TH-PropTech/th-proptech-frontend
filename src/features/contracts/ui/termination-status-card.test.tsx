@@ -135,6 +135,83 @@ describe('TerminationStatusCard', () => {
     expect(onCancel).toHaveBeenCalledWith('req-agreement-1')
   })
 
+  describe('withdrawing a unilateral notice', () => {
+    it('lets the sender withdraw a notice the receiver has not answered', () => {
+      render(
+        <TerminationStatusCard
+          contractId="contract-1"
+          request={baseUnilateralRequest}
+          viewerRole="tenant"
+          onCancel={onCancel}
+        />
+      )
+
+      const withdrawBtn = screen.getByTestId('termination-cancel-btn')
+      expect(withdrawBtn).toHaveTextContent('Thu hồi thông báo')
+      fireEvent.click(withdrawBtn)
+      expect(onCancel).toHaveBeenCalledWith('req-unilateral-1')
+    })
+
+    it.each([
+      [
+        'acknowledged',
+        { kind: 'acknowledged', at: '2026-11-09T00:00:00.000Z' },
+      ],
+      [
+        'objection',
+        {
+          kind: 'objection',
+          note: 'Không đồng ý',
+          at: '2026-11-09T00:00:00.000Z',
+        },
+      ],
+    ])(
+      'hides the withdraw button once the receiver has responded (%s)',
+      (_n, response) => {
+        render(
+          <TerminationStatusCard
+            contractId="contract-1"
+            request={
+              { ...baseUnilateralRequest, response } as TerminationRequest
+            }
+            viewerRole="tenant"
+            onCancel={onCancel}
+          />
+        )
+
+        expect(screen.queryByTestId('termination-cancel-btn')).toBeNull()
+      }
+    )
+
+    it('does not show the withdraw button to the receiving party', () => {
+      render(
+        <TerminationStatusCard
+          contractId="contract-1"
+          request={baseUnilateralRequest}
+          viewerRole="landlord"
+          onCancel={onCancel}
+        />
+      )
+
+      expect(screen.queryByTestId('termination-cancel-btn')).toBeNull()
+    })
+
+    it('words the pending agreement button as a withdrawal too', () => {
+      render(
+        <TerminationStatusCard
+          contractId="contract-1"
+          request={baseAgreementRequest}
+          viewerRole="tenant"
+          onCancel={onCancel}
+        />
+      )
+
+      expect(screen.getByTestId('termination-cancel-btn')).toHaveTextContent(
+        'Thu hồi đề nghị'
+      )
+    })
+  })
+
   it('renders unilateral delivered request with counterparty acknowledge and object actions', async () => {
     render(
       <TerminationStatusCard

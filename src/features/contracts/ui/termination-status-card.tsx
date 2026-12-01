@@ -344,22 +344,26 @@ export function TerminationStatusCard({
           </>
         )}
 
-        {/* Initiator in pending agreement */}
-        {isPendingAgreement && isInitiator && (
-          <Button
-            type="button"
-            data-testid="termination-cancel-btn"
-            variant="outline"
-            disabled={busy}
-            onClick={() =>
-              onCancel && handleDirectAction(() => onCancel(request._id))
-            }
-            className="h-11 min-h-11 px-4 text-xs font-semibold text-[var(--muted)] hover:text-[var(--danger)]"
-          >
-            <RotateCcw className="w-4 h-4 mr-1.5" />
-            <span>Hủy đề nghị chấm dứt</span>
-          </Button>
-        )}
+        {/* Người gửi thu hồi khi bên kia chưa phản hồi: đề nghị đang chờ, hoặc thông báo chưa "đã nhận"/"phản đối" */}
+        {isInitiator &&
+          (isPendingAgreement ||
+            (isDeliveredUnilateral && !request.response)) && (
+            <Button
+              type="button"
+              data-testid="termination-cancel-btn"
+              variant="outline"
+              disabled={busy}
+              onClick={() =>
+                onCancel && handleDirectAction(() => onCancel(request._id))
+              }
+              className="h-11 min-h-11 px-4 text-xs font-semibold text-[var(--muted)] hover:text-[var(--danger)]"
+            >
+              <RotateCcw className="w-4 h-4 mr-1.5" />
+              <span>
+                {isPendingAgreement ? 'Thu hồi đề nghị' : 'Thu hồi thông báo'}
+              </span>
+            </Button>
+          )}
 
         {/* Counterparty in delivered unilateral */}
         {isDeliveredUnilateral && isCounterparty && !request.response && (
