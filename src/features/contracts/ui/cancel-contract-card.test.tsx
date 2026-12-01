@@ -11,6 +11,20 @@ vi.mock('../api/contracts-api', () => ({
 describe('CancelContractCard', () => {
   beforeEach(() => vi.clearAllMocks())
 
+  it('explains in plain words and cites the legal basis', () => {
+    render(<CancelContractCard depositAgreementId="d1" onCancelled={vi.fn()} />)
+
+    expect(
+      screen.getByText(/bên nào cũng có thể hủy.*không ai bị mất cọc/s)
+    ).toBeInTheDocument()
+    expect(screen.getByTestId('cancel-contract-legal-basis')).toHaveTextContent(
+      'Căn cứ: khoản 9 Điều 12 và khoản 4 Điều 5 hợp đồng thuê'
+    )
+    expect(screen.getByTestId('cancel-contract-legal-basis')).toHaveTextContent(
+      'khoản 2 Điều 328 Bộ luật Dân sự 2015'
+    )
+  })
+
   it('requires a reason, then cancels with the trimmed reason', async () => {
     vi.mocked(api.cancelContractBeforeActive).mockResolvedValue({})
     const onCancelled = vi.fn()

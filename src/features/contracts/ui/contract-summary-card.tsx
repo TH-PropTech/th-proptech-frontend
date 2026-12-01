@@ -198,7 +198,13 @@ export function ContractSummaryCard({
             data-testid="summary-business-status"
             className="rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 py-1 font-semibold text-[var(--primary)]"
           >
-            Bước: <span>{STAGE_LABELS[activeStage]}</span>
+            {contract.status === 'cancelled' ? (
+              <span>Đã hủy</span>
+            ) : (
+              <>
+                Bước: <span>{STAGE_LABELS[activeStage]}</span>
+              </>
+            )}
           </span>
           <span
             data-testid="summary-ledger-status"
