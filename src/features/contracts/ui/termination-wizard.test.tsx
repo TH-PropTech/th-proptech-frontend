@@ -141,6 +141,64 @@ describe('TerminationWizard', () => {
     ).toBeInTheDocument()
   })
 
+  describe('landlord without a legal ground', () => {
+    const landlordGrounds: TerminationGround[] = [
+      {
+        code: 'LNO_172_2_B',
+        citation: 'Điểm b khoản 2 Điều 172 Luật Nhà ở 2023',
+        description: 'Bên thuê không trả đủ tiền thuê từ 03 tháng trở lên',
+      },
+    ]
+
+    const openUnilateralStep2 = (grounds: TerminationGround[]): void => {
+      render(
+        <TerminationWizard
+          isOpen={true}
+          onClose={onClose}
+          contractId="c-1"
+          grounds={grounds}
+          onSubmit={onSubmit}
+          onSuccess={onSuccess}
+        />
+      )
+      fireEvent.click(screen.getByTestId('mode-unilateral-button'))
+      fireEvent.click(screen.getByTestId('wizard-step-1-next'))
+    }
+
+    it('does not offer "không nêu căn cứ" when the server did not list it', () => {
+      openUnilateralStep2(landlordGrounds)
+
+      const options = Array.from(
+        screen
+          .getByTestId('termination-ground-select')
+          .querySelectorAll('option')
+      ).map(o => o.getAttribute('value'))
+      expect(options).toEqual(['LNO_172_2_B'])
+    })
+
+    it('points the landlord to the mutual agreement instead', () => {
+      openUnilateralStep2(landlordGrounds)
+
+      expect(
+        screen.getByTestId('termination-no-ground-hint')
+      ).toHaveTextContent(
+        'Chưa có căn cứ theo luật? Hãy gửi đề nghị thỏa thuận chấm dứt'
+      )
+    })
+
+    it('keeps the option and hides the hint when the server lists it (tenant)', () => {
+      openUnilateralStep2(mockGrounds)
+
+      const options = Array.from(
+        screen
+          .getByTestId('termination-ground-select')
+          .querySelectorAll('option')
+      ).map(o => o.getAttribute('value'))
+      expect(options).toContain(TERMINATION_NO_GROUND_CODE)
+      expect(screen.queryByTestId('termination-no-ground-hint')).toBeNull()
+    })
+  })
+
   it('displays warning alert when selecting NO_STATED_GROUND and submits', async () => {
     render(
       <TerminationWizard

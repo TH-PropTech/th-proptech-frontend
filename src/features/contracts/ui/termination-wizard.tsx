@@ -87,23 +87,15 @@ export function TerminationWizard({
 
   const isSubmitting = externalSubmitting ?? internalSubmitting
 
-  // Ensure NO_STATED_GROUND is included for unilateral if not present
-  const groundsList = React.useMemo<TerminationGround[]>(() => {
-    const list = (passedGrounds ?? []).filter(g => g.code !== 'MUTUAL')
-    const hasNoGround = list.some(g => g.code === TERMINATION_NO_GROUND_CODE)
-    if (!hasNoGround) {
-      return [
-        ...list,
-        {
-          code: TERMINATION_NO_GROUND_CODE,
-          citation: 'Không nêu căn cứ',
-          description:
-            'Đơn phương chấm dứt không dựa trên vi phạm hay căn cứ luật định',
-        },
-      ]
-    }
-    return list
-  }, [passedGrounds])
+  // Danh sách căn cứ do server quyết định theo vai (chủ nhà không có "không nêu căn cứ",
+  // Điều 172 khoản 1); client không tự thêm.
+  const groundsList = React.useMemo<TerminationGround[]>(
+    () => (passedGrounds ?? []).filter(g => g.code !== 'MUTUAL'),
+    [passedGrounds]
+  )
+  const offersNoGround = groundsList.some(
+    g => g.code === TERMINATION_NO_GROUND_CODE
+  )
 
   if (!isOpen) return null
 
@@ -409,6 +401,15 @@ export function TerminationWizard({
                     </option>
                   ))}
                 </select>
+                {!offersNoGround && (
+                  <p
+                    data-testid="termination-no-ground-hint"
+                    className="text-[11px] text-[var(--muted)]"
+                  >
+                    Chưa có căn cứ theo luật? Hãy gửi đề nghị thỏa thuận chấm
+                    dứt để hai bên tự thương lượng.
+                  </p>
+                )}
               </div>
             )}
 
