@@ -43,6 +43,8 @@ export interface TerminationWizardProps {
   contractEndDate?: string | null
   terminationNoticeDays?: number | null
   grounds?: TerminationGround[]
+  /** Chưa có tiền đặt cọc (đã ký đủ nhưng chưa cọc): không có chuyện mất hay đền cọc. */
+  depositRecorded?: boolean
   onSubmit?: (input: CreateTerminationInput) => Promise<boolean>
   isSubmitting?: boolean
   onSuccess?: () => void
@@ -57,6 +59,7 @@ export function TerminationWizard({
   contractEndDate,
   terminationNoticeDays,
   grounds: passedGrounds,
+  depositRecorded = true,
   onSubmit,
   isSubmitting: externalSubmitting,
   onSuccess,
@@ -571,10 +574,9 @@ export function TerminationWizard({
                   <span>Cảnh báo hậu quả pháp lý</span>
                 </div>
                 <p className="leading-relaxed text-[11px]">
-                  Theo quy định tại khoản 2 Điều 328 và Điều 428 Bộ luật Dân sự
-                  2015, việc đơn phương chấm dứt hợp đồng không nêu căn cứ luật
-                  định có thể dẫn đến việc mất khoản tiền đặt cọc hoặc phải chịu
-                  trách nhiệm bồi thường thiệt hại cho bên còn lại.
+                  {depositRecorded
+                    ? 'Theo quy định tại khoản 2 Điều 328 và Điều 428 Bộ luật Dân sự 2015, việc đơn phương chấm dứt hợp đồng không nêu căn cứ luật định có thể dẫn đến việc mất khoản tiền đặt cọc hoặc phải chịu trách nhiệm bồi thường thiệt hại cho bên còn lại.'
+                    : 'Hợp đồng đã được hai bên ký nên đã giao kết. Vì chưa có khoản tiền đặt cọc nên không có việc mất hay đền cọc (khoản 2 Điều 328), nhưng theo Điều 428 Bộ luật Dân sự 2015, việc đơn phương chấm dứt không nêu căn cứ luật định vẫn có thể phải bồi thường thiệt hại cho bên còn lại.'}
                 </p>
               </div>
             )}
