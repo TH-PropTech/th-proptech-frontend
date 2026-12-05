@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { paymentReturnNotice } from './use-contract-workspace'
+import type { ContractIntegrityResult } from '@/features/contracts'
+import { paymentReturnNotice, toIntegrityView } from './use-contract-workspace'
 
 describe('paymentReturnNotice', () => {
   it('shows confirmed notice when purpose is deposit and deposit is paid', () => {
@@ -51,5 +52,63 @@ describe('paymentReturnNotice', () => {
     expect(paymentReturnNotice('failed', 'unpaid', 'rent')).toBe(
       'Thanh toán chưa hoàn tất hoặc đã bị hủy. Bạn có thể thử lại.'
     )
+  })
+})
+
+describe('toIntegrityView', () => {
+  const base: ContractIntegrityResult = {
+    isValid: false,
+    verificationStatus: 'invalid',
+    currentHash: 'a',
+    storedHash: 'b',
+    blockchainAddress: null,
+    onChain: null,
+    signatureIntegrity: 'valid',
+    padesSignatures: [
+      {
+        index: 0,
+        signerSerial: '0a',
+        signerSubjectCN: 'Landlord',
+        signingTime: null,
+        valid: true,
+      },
+    ],
+    layers: {
+      offChain: { status: 'mismatch', hash: 'a', reason: 'X' },
+      artifact: { status: 'valid', hash: 'c' },
+      onChain: { status: 'valid', hash: 'c' },
+    },
+  }
+
+  it('keeps the full verify result (layers, signatures) next to the verdict', () => {
+    const view = toIntegrityView(base)
+    expect(view).toMatchObject({
+      isValid: false,
+      verificationStatus: 'invalid',
+      layers: base.layers,
+      signatureIntegrity: 'valid',
+      padesSignatures: base.padesSignatures,
+    })
+    expect(view.message).toMatch(/sai lệch/)
+  })
+
+  it('preserves the tri-state verdicts without claiming validity', () => {
+    expect(
+      toIntegrityView({
+        ...base,
+        isValid: null,
+        verificationStatus: 'unavailable',
+      })
+    ).toMatchObject({ isValid: null, verificationStatus: 'unavailable' })
+    expect(
+      toIntegrityView({
+        ...base,
+        isValid: null,
+        verificationStatus: 'not-recorded',
+      })
+    ).toMatchObject({ isValid: null, verificationStatus: 'not-recorded' })
+    expect(
+      toIntegrityView({ ...base, isValid: true, verificationStatus: 'valid' })
+    ).toMatchObject({ isValid: true, verificationStatus: 'valid' })
   })
 })

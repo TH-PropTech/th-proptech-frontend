@@ -13,6 +13,7 @@ import {
   toContractStepHref,
   ContractPdfDialog,
   ContractSummaryCard,
+  EvidencePackageDownload,
   type ContractFlowView,
   type ContractRouteStep,
 } from '@/features/contracts'
@@ -233,7 +234,11 @@ function ContractStepFlowView({
           viewerRole={workspace.signerRole}
         />
         {data.actions.canDownloadArtifact ? (
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-start justify-end gap-2">
+            {data.parties.tenant.hasSigned &&
+            data.parties.landlord.hasSigned ? (
+              <EvidencePackageDownload contractId={contractId} compact />
+            ) : null}
             <ContractPdfDialog
               contractId={contractId}
               contractCode={data.contract.code}
