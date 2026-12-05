@@ -20,6 +20,20 @@ import { Textarea } from '@/shared/ui/textarea'
 import { apiClient } from '@/shared/api/api-client'
 import { toast } from 'sonner'
 
+const VISIT_SLOTS = ['morning', 'afternoon', 'evening'] as const
+const SLOT_TIMES: Record<string, string> = {
+  morning: '09:00',
+  afternoon: '14:00',
+  evening: '19:00',
+}
+const slotTime = (slot: string): string => SLOT_TIMES[slot] ?? '14:00'
+
+/** Khung giờ của ngày `yyyy-MM-dd` đã qua (giờ máy người dùng). Backend cũng chặn lịch quá khứ. */
+function isSlotPast(visitDate: string, slot: string): boolean {
+  if (!visitDate) return false
+  return new Date(`${visitDate}T${slotTime(slot)}:00`).getTime() <= Date.now()
+}
+
 interface BookingWidgetProps {
   propertyId: string
 }
@@ -78,6 +92,12 @@ export function BookingWidget({
     }))
   }
 
+  // Đổi ngày làm khung giờ đang chọn rơi vào quá khứ thì dùng khung còn trống đầu tiên
+  const visitTime = isSlotPast(formData.visitDate, formData.visitTime)
+    ? (VISIT_SLOTS.find(s => !isSlotPast(formData.visitDate, s)) ??
+      formData.visitTime)
+    : formData.visitTime
+
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!formData.fullName.trim() || !formData.phone.trim()) {
@@ -88,17 +108,16 @@ export function BookingWidget({
       toast.error('Vui lòng chọn ngày xem phòng')
       return
     }
+    if (isSlotPast(formData.visitDate, visitTime)) {
+      toast.error(
+        'Khung giờ này đã qua. Vui lòng chọn khung giờ khác hoặc ngày khác.'
+      )
+      return
+    }
 
     setIsSubmitting(true)
     try {
-      // Map visitTime to exact time segment
-      const timeMap: Record<string, string> = {
-        morning: '09:00',
-        afternoon: '14:00',
-        evening: '19:00',
-      }
-      const timeStr = timeMap[formData.visitTime] || '14:00'
-      const visitAt = `${formData.visitDate}T${timeStr}:00`
+      const visitAt = `${formData.visitDate}T${slotTime(visitTime)}:00`
 
       await apiClient.post('/bookings', {
         apartmentId: propertyId,
@@ -277,7 +296,7 @@ export function BookingWidget({
             Khung giờ
           </Label>
           <Select
-            value={formData.visitTime}
+            value={visitTime}
             onValueChange={val =>
               setFormData(prev => ({ ...prev, visitTime: val }))
             }
@@ -297,18 +316,21 @@ export function BookingWidget({
             <SelectContent className="rounded-xl border border-border bg-surface text-fg shadow-lg">
               <SelectItem
                 value="morning"
+                disabled={isSlotPast(formData.visitDate, 'morning')}
                 className="text-xs font-medium cursor-pointer"
               >
                 Sáng (8:00 - 12:00)
               </SelectItem>
               <SelectItem
                 value="afternoon"
+                disabled={isSlotPast(formData.visitDate, 'afternoon')}
                 className="text-xs font-medium cursor-pointer"
               >
                 Chiều (13:00 - 18:00)
               </SelectItem>
               <SelectItem
                 value="evening"
+                disabled={isSlotPast(formData.visitDate, 'evening')}
                 className="text-xs font-medium cursor-pointer"
               >
                 Tối (18:00 - 21:00)

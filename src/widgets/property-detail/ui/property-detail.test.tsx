@@ -220,6 +220,29 @@ describe('PropertyDetail backend resource identity', () => {
     })
   })
 
+  it.each([
+    ['reserved', 'Có người giữ chỗ'],
+    ['deposit-paid', 'Đã đặt cọc'],
+    ['rented', 'Đang cho thuê'],
+  ] as const)(
+    'thay form đặt lịch bằng thông báo khi căn hộ %s',
+    async (status, label) => {
+      mocks.get.mockResolvedValue({
+        ...property,
+        rentalAvailabilityStatus: status,
+        rentalAvailabilityLabel: label,
+      })
+
+      render(<PropertyDetail />)
+
+      expect(
+        await screen.findByText('Căn hộ này hiện không nhận lịch xem.')
+      ).toBeInTheDocument()
+      expect(screen.getByRole('status')).toHaveTextContent(label)
+      expect(screen.queryByTestId('booking-id')).not.toBeInTheDocument()
+    }
+  )
+
   describe('listing owner viewing own listing', () => {
     const landlord = {
       id: 'owner-1',
@@ -249,7 +272,8 @@ describe('PropertyDetail backend resource identity', () => {
 
       render(<PropertyDetail />)
 
-      await screen.findByTestId('booking-id')
+      // Căn đã cọc không còn form đặt lịch, nên chờ thanh công cụ thay vì booking-id
+      await screen.findByTestId('decision-id')
       expect(
         screen.queryByRole('link', { name: /Đăng ký thuê/i })
       ).not.toBeInTheDocument()

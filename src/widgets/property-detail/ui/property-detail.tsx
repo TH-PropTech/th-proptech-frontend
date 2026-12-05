@@ -495,8 +495,20 @@ export function PropertyDetail(): React.ReactElement {
               </ul>
             </div>
 
-            {/* Visit Booking Widget */}
-            <BookingWidget propertyId={apartmentResourceId} />
+            {/* Visit Booking Widget: căn đã giữ chỗ/cọc/thuê không nhận lịch xem (Backend cũng chặn) */}
+            {availability.isApplicationAllowed ? (
+              <BookingWidget propertyId={apartmentResourceId} />
+            ) : (
+              <div
+                role="status"
+                className="bg-white border border-border rounded-3xl p-4 shadow-sm text-xs text-muted"
+              >
+                <p className="font-semibold text-fg mb-1">
+                  {availability.label}
+                </p>
+                Căn hộ này hiện không nhận lịch xem.
+              </div>
+            )}
 
             {/* Landlord Info Card */}
             {property.landlord && (

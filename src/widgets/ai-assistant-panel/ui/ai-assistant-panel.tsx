@@ -746,6 +746,15 @@ interface BookingRequestCardProps {
   onConfirm: (payload: BookingConfirmPayload) => void
 }
 
+/** Khung giờ "DD/MM/YYYY" + "HH:mm" đã qua (chỉ xảy ra với "Hôm nay"); Backend cũng chặn. */
+function isPastSlot(date: string, time: string): boolean {
+  const [day, month, year] = date.split('/').map(Number)
+  const [hour, minute] = time.split(':').map(Number)
+  return (
+    new Date(year!, month! - 1, day!, hour!, minute!).getTime() <= Date.now()
+  )
+}
+
 function BookingRequestCard({
   request,
   onConfirm,
@@ -796,12 +805,16 @@ function BookingRequestCard({
   const [selectedDate, setSelectedDate] = React.useState<string>(
     () => dates[0]?.value || ''
   )
-  const [selectedTime, setSelectedTime] = React.useState<string>('')
+  const [pickedTime, setSelectedTime] = React.useState<string>('')
   const [fullName, setFullName] = React.useState<string>('')
   const [phone, setPhone] = React.useState<string>('')
   const [isSubmitted, setIsSubmitted] = React.useState(false)
 
   const times = ['09:00', '10:30', '14:00', '15:30', '17:00']
+
+  // Đổi ngày làm khung giờ đang chọn rơi vào quá khứ thì coi như chưa chọn
+  const selectedTime =
+    pickedTime && !isPastSlot(selectedDate, pickedTime) ? pickedTime : ''
 
   const isValidPhone = (p: string) => {
     const cleaned = p.replace(/\D/g, '')
@@ -1133,12 +1146,15 @@ function BookingRequestCard({
           <div className="flex flex-wrap gap-1.5">
             {times.map(t => {
               const isSelected = selectedTime === t
+              const isPast = isPastSlot(selectedDate, t)
               return (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setSelectedTime(t)}
-                  className="px-2.5 py-1 rounded-lg border text-[11px] font-mono transition-all cursor-pointer"
+                  disabled={isPast}
+                  title={isPast ? 'Khung giờ đã qua' : undefined}
+                  className="px-2.5 py-1 rounded-lg border text-[11px] font-mono transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 disabled:line-through"
                   style={{
                     backgroundColor: isSelected
                       ? 'var(--primary)'
