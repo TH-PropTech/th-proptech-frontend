@@ -4,6 +4,7 @@ import { useState, type ReactElement } from 'react'
 import { AlertCircle, CheckCircle2, Clock3, LockKeyhole } from 'lucide-react'
 import {
   BilateralSigningTimeline,
+  ContractDisputeCard,
   ContractDocumentViewer,
   ContractViewSwitcher,
   FabricLedgerEvidenceCard,
@@ -21,6 +22,8 @@ import { PaymentSchedulePanel } from '@/features/payments/ui/payment-schedule-pa
 import { MoveInSettlementPanel } from '@/features/move-in-settlement'
 import { MoveOutPanel, toMoveOutGates } from '@/features/move-out-settlement'
 import { OccupantRequestsPanel } from '@/features/occupant-requests'
+import { MaintenancePanel } from '@/features/contract-maintenance'
+import { ContractReviewPanel } from '@/features/apartment-reviews'
 import type { ContractAuditEventDto } from '@/features/contracts'
 import { ledgerEventLabel } from '@/shared/lib/ledger-event-labels'
 import { LandlordReceiptsPanel } from './landlord-receipts-panel'
@@ -340,6 +343,24 @@ export function ContractStepContent({
           moveInHandedOverAt={data.settlement?.handover?.handedOverAt}
           utilityRates={data.contract.commercial.utilityRates}
         />
+        <ContractDisputeCard
+          contractId={contractId}
+          moveOut={data.flow?.moveOut}
+          canDownloadEvidence={
+            data.actions.canDownloadArtifact &&
+            data.parties.tenant.hasSigned &&
+            data.parties.landlord.hasSigned
+          }
+        />
+        <ContractReviewPanel
+          contractId={contractId}
+          role={signerRole}
+          contractEnded={
+            data.contract.status === 'completed' ||
+            (data.contract.status === 'terminated' &&
+              data.flow?.moveOut?.handoverStatus === 'completed')
+          }
+        />
       </div>
     )
   }
@@ -372,6 +393,11 @@ export function ContractStepContent({
           }
           currentRent={data.contract.commercial.monthlyRent}
           onChanged={refresh}
+        />
+        <MaintenancePanel
+          contractId={contractId}
+          role={signerRole}
+          contractActive={data.contract.status === 'active'}
         />
         <PaymentSchedulePanel contractId={contractId} viewerRole={signerRole} />
       </div>
@@ -436,6 +462,15 @@ export function ContractStepContent({
           </ul>
         )}
       </section>
+      {/* Hợp đồng không có bước nhận nhà (không thu tiền khi nhận nhà): bảo trì nằm ở bước Kích hoạt. */}
+      {!data.flow?.stages?.some(item => item.key === 'move-in') &&
+      ['active', 'terminated', 'completed'].includes(data.contract.status) ? (
+        <MaintenancePanel
+          contractId={contractId}
+          role={signerRole}
+          contractActive={data.contract.status === 'active'}
+        />
+      ) : null}
     </div>
   )
 }

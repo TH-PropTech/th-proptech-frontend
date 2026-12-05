@@ -184,6 +184,36 @@ describe('notification events client', () => {
     expect(lastSocket().close).toHaveBeenCalledTimes(1)
   })
 
+  it('on(event) chỉ nhận đúng sự kiện theo tên, kể cả sự kiện không phải thông báo', () => {
+    const client = createClient()
+    const onChat = vi.fn()
+    const unsubscribe = client.on('chat:message', onChat)
+    lastSocket().open()
+
+    lastSocket().receive({
+      event: 'chat:message',
+      data: { conversationId: 'c1' },
+    })
+    lastSocket().receive(createdMessage)
+    lastSocket().receive({ event: 'chat:read', data: {} })
+
+    expect(onChat).toHaveBeenCalledTimes(1)
+    expect(onChat).toHaveBeenCalledWith({ conversationId: 'c1' })
+    unsubscribe()
+    expect(lastSocket().close).toHaveBeenCalled()
+  })
+
+  it('on(event) gọi onReconnected để lấy bù sau khi kết nối lại', () => {
+    const client = createClient()
+    const onReconnected = vi.fn()
+    client.on('chat:message', vi.fn(), onReconnected)
+    lastSocket().open()
+    lastSocket().disconnect()
+    vi.advanceTimersByTime(1_000)
+    lastSocket().open()
+    expect(onReconnected).toHaveBeenCalledTimes(1)
+  })
+
   it('tự kết nối lại sau khi mất kết nối và báo onReconnected', () => {
     const client = createClient()
     const onReconnected = vi.fn()

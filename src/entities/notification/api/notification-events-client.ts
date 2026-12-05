@@ -17,7 +17,11 @@ export interface NotificationEventsListener {
   onConnectionStateChange?: (state: NotificationConnectionState) => void
   /** Gọi sau khi kết nối lại thành công; nơi nghe nên đồng bộ lại dữ liệu đã lỡ. */
   onReconnected?: () => void
+  /** Mọi sự kiện `{ event, data }` hợp lệ (vd. `chat:message`), kể cả `notification.created`. */
+  onEvent?: (event: string, data: unknown) => void
 }
+
+export type RealtimeEventHandler = (data: unknown) => void
 
 export interface NotificationEventsClientOptions {
   apiUrl?: string
@@ -33,6 +37,15 @@ export interface NotificationEventsClient {
    * có người nghe.
    */
   reconnectIfIdle(): void
+  /**
+   * Nghe một sự kiện theo tên trên socket dùng chung. Trả về hàm hủy đăng ký;
+   * `onReconnected` (tùy chọn) được gọi sau khi kết nối lại để lấy bù dữ liệu.
+   */
+  on(
+    event: string,
+    handler: RealtimeEventHandler,
+    onReconnected?: () => void
+  ): () => void
 }
 
 /** Mức chờ cuối cùng được giữ nguyên: không bao giờ bỏ cuộc kết nối lại. */
@@ -110,6 +123,19 @@ class BrowserNotificationEventsClient implements NotificationEventsClient {
     if (this.state === 'idle' && this.listeners.size > 0) this.connect()
   }
 
+  on(
+    event: string,
+    handler: RealtimeEventHandler,
+    onReconnected?: () => void
+  ): () => void {
+    return this.subscribe({
+      onEvent: (name, data) => {
+        if (name === event) handler(data)
+      },
+      ...(onReconnected ? { onReconnected } : {}),
+    })
+  }
+
   private connect(): void {
     const { socket } = this
     if (
@@ -177,6 +203,10 @@ class BrowserNotificationEventsClient implements NotificationEventsClient {
     } catch {
       console.warn('Ignored an invalid notification realtime message')
       return
+    }
+    if (isRecord(message) && typeof message.event === 'string') {
+      const { event: name, data } = message
+      this.emit(listener => listener.onEvent?.(name, data))
     }
     const event = parseCreatedEvent(message)
     if (event) this.emit(listener => listener.onCreated?.(event))
