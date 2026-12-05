@@ -25,6 +25,35 @@ vi.mock('@/shared/api', () => ({
 describe('contracts API', () => {
   beforeEach(() => vi.clearAllMocks())
 
+  it('returns the per-layer verify result with PAdES signature checks', async () => {
+    const result = {
+      isValid: false,
+      verificationStatus: 'invalid',
+      layers: {
+        offChain: { status: 'mismatch', hash: 'a', reason: 'X' },
+        artifact: { status: 'valid', hash: 'b' },
+        onChain: { status: 'valid', hash: 'b' },
+      },
+      signatureIntegrity: 'valid',
+      padesSignatures: [
+        {
+          index: 0,
+          signerSerial: '0a',
+          signerSubjectCN: 'Landlord',
+          signingTime: null,
+          valid: true,
+        },
+      ],
+    }
+    vi.mocked(apiClient.get).mockResolvedValue(result)
+
+    const verified = await verifyContractIntegrity('contract-1')
+
+    expect(verified.layers?.offChain.status).toBe('mismatch')
+    expect(verified.signatureIntegrity).toBe('valid')
+    expect(verified.padesSignatures?.[0]?.valid).toBe(true)
+  })
+
   it('keeps participant actions on ownership-scoped endpoints', async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ isValid: true })
     vi.mocked(apiClient.post).mockResolvedValue({ grantId: 'grant-1' })

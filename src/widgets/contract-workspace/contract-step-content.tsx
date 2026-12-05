@@ -24,7 +24,10 @@ import { OccupantRequestsPanel } from '@/features/occupant-requests'
 import type { ContractAuditEventDto } from '@/features/contracts'
 import { ledgerEventLabel } from '@/shared/lib/ledger-event-labels'
 import { LandlordReceiptsPanel } from './landlord-receipts-panel'
-import type { UseContractWorkspaceOptions } from './use-contract-workspace'
+import type {
+  ContractIntegrityView,
+  UseContractWorkspaceOptions,
+} from './use-contract-workspace'
 
 function StepGuide({
   title,
@@ -71,11 +74,7 @@ export interface ContractStepContentProps {
   isDownloadingPdf: boolean
   isDownloadingDocx: boolean
   isVerifyingIntegrity: boolean
-  integrityResult: {
-    isValid: boolean | null
-    verificationStatus?: 'valid' | 'invalid' | 'not-recorded' | 'unavailable'
-    message?: string
-  } | null
+  integrityResult: ContractIntegrityView | null
   setIsSigningModalOpen: (open: boolean) => void
   loadData: (isBackground?: boolean) => Promise<void>
   /** Làm mới nền, không thay trang bằng spinner. */

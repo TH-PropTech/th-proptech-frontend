@@ -589,6 +589,23 @@ export interface OtpChallengeResponseDto {
   otpCode?: string
 }
 
+export interface ContractIntegrityLayer {
+  status: 'valid' | 'mismatch' | 'unavailable' | 'not-recorded'
+  hash: string | null
+  /** Mã lý do ổn định (vd. SEMANTIC_HASH_MISMATCH); không có khi lớp khớp. */
+  reason?: string | null
+}
+
+/** Kết quả kiểm một chữ ký PAdES trong PDF đã ký (ký nối tiếp). */
+export interface PadesSignatureCheck {
+  index: number
+  signerSerial: string | null
+  signerSubjectCN: string | null
+  signingTime: string | null
+  valid: boolean
+  errorCode?: string
+}
+
 export interface ContractIntegrityResult {
   isValid: boolean | null
   verificationStatus: 'valid' | 'invalid' | 'not-recorded' | 'unavailable'
@@ -599,23 +616,12 @@ export interface ContractIntegrityResult {
   semanticHash?: string | null
   artifactHash?: string | null
   signatureIntegrity?: 'valid' | 'invalid' | 'not-available'
+  padesSignatures?: PadesSignatureCheck[]
   amendmentChainIntegrity?: 'valid' | 'invalid' | 'not-available'
   layers?: {
-    offChain: {
-      status: 'valid' | 'mismatch' | 'unavailable' | 'not-recorded'
-      hash: string | null
-      reason: string | null
-    }
-    artifact: {
-      status: 'valid' | 'mismatch' | 'unavailable' | 'not-recorded'
-      hash: string | null
-      reason: string | null
-    }
-    onChain: {
-      status: 'valid' | 'mismatch' | 'unavailable' | 'not-recorded'
-      hash: string | null
-      reason: string | null
-    }
+    offChain: ContractIntegrityLayer
+    artifact: ContractIntegrityLayer
+    onChain: ContractIntegrityLayer
   }
 }
 

@@ -15,12 +15,14 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import {
-  layerStateLabel,
-  normalizeLayerStatus,
   resolveIntegrityState,
   type VerificationLayerState,
 } from '../lib/ledger-evidence-view'
 import { HelpTip } from './help-tip'
+import {
+  IntegrityLayersResult,
+  type IntegrityLayersResultData,
+} from './integrity-layers-result'
 import { LedgerEvidenceDrawer } from './ledger-evidence-drawer'
 
 export interface FabricLedgerEvidenceCardProps {
@@ -35,28 +37,19 @@ export interface FabricLedgerEvidenceCardProps {
   status?: string
   onVerifyIntegrity?: () => Promise<void> | void
   isVerifying?: boolean
-  integrityResult?: {
-    isValid: boolean | null
-    verificationStatus?:
-      | 'valid'
-      | 'verified'
-      | 'invalid'
-      | 'mismatch'
-      | 'not-recorded'
-      | 'unavailable'
-    message?: string
-    layers?: {
-      offChain: IntegrityLayerView
-      artifact: IntegrityLayerView
-      onChain: IntegrityLayerView
-    }
-  } | null
-}
-
-interface IntegrityLayerView {
-  status: string
-  hash: string | null
-  reason: string | null
+  integrityResult?:
+    | ({
+        isValid: boolean | null
+        verificationStatus?:
+          | 'valid'
+          | 'verified'
+          | 'invalid'
+          | 'mismatch'
+          | 'not-recorded'
+          | 'unavailable'
+        message?: string
+      } & Omit<IntegrityLayersResultData, 'verificationStatus'>)
+    | null
 }
 
 function formatDate(dateStr?: string | null): string {
@@ -385,44 +378,7 @@ export function FabricLedgerEvidenceCard({
       )}
 
       {integrityResult?.layers ? (
-        <section
-          data-testid="integrity-layers"
-          className="space-y-2 rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3"
-        >
-          <h5 className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-            Ba lớp xác minh
-          </h5>
-          <div className="grid gap-2 sm:grid-cols-3">
-            {(
-              [
-                ['offChain', 'Dữ liệu hệ thống'],
-                ['artifact', 'Bản PDF'],
-                ['onChain', 'Bản lưu vết'],
-              ] as const
-            ).map(([key, label]) => {
-              const layer = integrityResult.layers?.[key]
-              return (
-                <div
-                  key={key}
-                  className="rounded border border-[var(--border)] p-2 text-[11px]"
-                >
-                  <div className="font-semibold text-[var(--fg)]">{label}</div>
-                  <div
-                    data-testid={`integrity-layer-${key}`}
-                    className="mt-1 font-mono text-[var(--muted)]"
-                  >
-                    {layerStateLabel(normalizeLayerStatus(layer?.status))}
-                  </div>
-                  {layer?.reason ? (
-                    <p className="mt-1 text-[11px] text-[var(--muted)]">
-                      {layer.reason}
-                    </p>
-                  ) : null}
-                </div>
-              )
-            })}
-          </div>
-        </section>
+        <IntegrityLayersResult result={integrityResult} />
       ) : null}
 
       <button

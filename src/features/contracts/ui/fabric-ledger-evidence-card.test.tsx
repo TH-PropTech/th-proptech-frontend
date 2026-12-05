@@ -145,10 +145,10 @@ describe('FabricLedgerEvidenceCard', () => {
 
     expect(screen.getByTestId('integrity-layers')).toBeDefined()
     expect(screen.getByTestId('integrity-layer-offChain')).toHaveTextContent(
-      'Đã xác minh'
+      'Khớp'
     )
     expect(screen.getByTestId('integrity-layer-artifact')).toHaveTextContent(
-      'Không khả dụng'
+      'Không kiểm tra được'
     )
     expect(screen.getByText('Artifact chưa được lưu')).toBeDefined()
   })
@@ -206,23 +206,23 @@ describe('FabricLedgerEvidenceCard tri-state verification', () => {
       layers('valid', 'mismatch', 'unavailable') as ReturnType<typeof layers>
     )
     expect(screen.getByTestId('integrity-layer-offChain')).toHaveTextContent(
-      'Đã xác minh'
+      'Khớp'
     )
     expect(screen.getByTestId('integrity-layer-artifact')).toHaveTextContent(
-      'Sai lệch'
+      'Không khớp'
     )
     expect(screen.getByTestId('integrity-layer-onChain')).toHaveTextContent(
-      'Không khả dụng'
+      'Không kiểm tra được'
     )
   })
 
   it('accepts the spec status "verified" as well as the legacy "valid"', () => {
     renderWithLayers(true, 'valid', layers('verified', 'valid', 'not-recorded'))
     expect(screen.getByTestId('integrity-layer-offChain')).toHaveTextContent(
-      'Đã xác minh'
+      'Khớp'
     )
     expect(screen.getByTestId('integrity-layer-artifact')).toHaveTextContent(
-      'Đã xác minh'
+      'Khớp'
     )
     expect(screen.getByTestId('integrity-layer-onChain')).toHaveTextContent(
       'Chưa ghi nhận'
@@ -236,8 +236,8 @@ describe('FabricLedgerEvidenceCard tri-state verification', () => {
       layers('valid', 'valid', 'future-state')
     )
     const onChain = screen.getByTestId('integrity-layer-onChain')
-    expect(onChain).toHaveTextContent('Không khả dụng')
-    expect(onChain).not.toHaveTextContent('Sai lệch')
+    expect(onChain).toHaveTextContent('Không kiểm tra được')
+    expect(onChain).not.toHaveTextContent('Không khớp')
   })
 
   it('does not claim a mismatch (or success) when verification is unavailable', () => {

@@ -69,6 +69,55 @@ function parseStoredUserId(raw: string | null): string | undefined {
   }
 }
 
+export type ContractIntegrityView = {
+  isValid: boolean | null
+  verificationStatus?: 'valid' | 'invalid' | 'not-recorded' | 'unavailable'
+  message?: string
+} & Partial<
+  Pick<
+    ContractIntegrityResult,
+    'layers' | 'signatureIntegrity' | 'padesSignatures'
+  >
+>
+
+const INTEGRITY_MESSAGES = {
+  valid:
+    'Nội dung hợp đồng toàn vẹn: mã xác thực khớp tuyệt đối với bản đã lưu vết.',
+  'not-recorded': 'Chưa lưu vết: hợp đồng chưa có bản ghi xác nhận.',
+  unavailable:
+    'Hệ thống lưu vết tạm thời không khả dụng: không thể kết nối để đối soát.',
+  invalid:
+    'Cảnh báo: phát hiện sai lệch giữa mã xác thực hiện tại và bản đã lưu vết!',
+} as const
+
+/** Giữ nguyên kết quả từng lớp và chữ ký PAdES; chỉ `valid` mới được coi là hợp lệ. */
+export function toIntegrityView(
+  res: ContractIntegrityResult
+): ContractIntegrityView {
+  const verificationStatus =
+    res.isValid === true || res.verificationStatus === 'valid'
+      ? 'valid'
+      : res.verificationStatus === 'not-recorded' ||
+          res.verificationStatus === 'unavailable'
+        ? res.verificationStatus
+        : 'invalid'
+  return {
+    isValid:
+      verificationStatus === 'valid'
+        ? true
+        : verificationStatus === 'invalid'
+          ? false
+          : null,
+    verificationStatus,
+    message: INTEGRITY_MESSAGES[verificationStatus],
+    ...(res.layers ? { layers: res.layers } : {}),
+    ...(res.signatureIntegrity
+      ? { signatureIntegrity: res.signatureIntegrity }
+      : {}),
+    ...(res.padesSignatures ? { padesSignatures: res.padesSignatures } : {}),
+  }
+}
+
 export function useContractWorkspace({
   contractId,
   currentUserId: currentUserIdProp,
@@ -95,11 +144,8 @@ export function useContractWorkspace({
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false)
   const [isDownloadingDocx, setIsDownloadingDocx] = useState(false)
   const [isVerifyingIntegrity, setIsVerifyingIntegrity] = useState(false)
-  const [integrityResult, setIntegrityResult] = useState<{
-    isValid: boolean | null
-    verificationStatus?: 'valid' | 'invalid' | 'not-recorded' | 'unavailable'
-    message?: string
-  } | null>(null)
+  const [integrityResult, setIntegrityResult] =
+    useState<ContractIntegrityView | null>(null)
   const [explicitNotice, setExplicitNotice] = useState<string | null>(null)
   // Gateway return hint (?payment=): read once, then strip it from the URL.
   // The notice itself is derived from the server view below.
@@ -288,40 +334,13 @@ export function useContractWorkspace({
     }
   }
 
-  // Verify integrity with explicit tri-state preservation
+  // Verify integrity: keep the full result (layers, PAdES) next to the tri-state verdict
   const handleVerifyIntegrity = async () => {
     try {
       setIsVerifyingIntegrity(true)
-      const res: ContractIntegrityResult =
-        await verifyContractIntegrity(contractId)
-      if (res.isValid === true || res.verificationStatus === 'valid') {
-        setIntegrityResult({
-          isValid: true,
-          verificationStatus: 'valid',
-          message:
-            'Nội dung hợp đồng toàn vẹn: mã xác thực khớp tuyệt đối với bản đã lưu vết.',
-        })
-      } else if (res.verificationStatus === 'not-recorded') {
-        setIntegrityResult({
-          isValid: null,
-          verificationStatus: 'not-recorded',
-          message: 'Chưa lưu vết: hợp đồng chưa có bản ghi xác nhận.',
-        })
-      } else if (res.verificationStatus === 'unavailable') {
-        setIntegrityResult({
-          isValid: null,
-          verificationStatus: 'unavailable',
-          message:
-            'Hệ thống lưu vết tạm thời không khả dụng: không thể kết nối để đối soát.',
-        })
-      } else {
-        setIntegrityResult({
-          isValid: false,
-          verificationStatus: 'invalid',
-          message:
-            'Cảnh báo: phát hiện sai lệch giữa mã xác thực hiện tại và bản đã lưu vết!',
-        })
-      }
+      setIntegrityResult(
+        toIntegrityView(await verifyContractIntegrity(contractId))
+      )
     } catch {
       setIntegrityResult({
         isValid: null,

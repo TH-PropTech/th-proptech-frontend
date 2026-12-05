@@ -309,6 +309,63 @@ describe('ContractStepFlow', () => {
   })
 })
 
+describe('ContractStepFlow independent verification', () => {
+  const signedBy = (tenant: boolean, landlord: boolean): ContractViewDto => ({
+    ...contractView,
+    parties: {
+      tenant: { ...contractView.parties.tenant, hasSigned: tenant },
+      landlord: { ...contractView.parties.landlord, hasSigned: landlord },
+    },
+  })
+
+  it('offers the evidence package download once both parties have signed', () => {
+    configureHook({ data: signedBy(true, true) })
+    render(<ContractStepFlow contractId="contract-1" step="deposit" />)
+    expect(
+      screen.getByRole('button', { name: /tải gói bằng chứng/i })
+    ).toBeInTheDocument()
+  })
+
+  it('hides the evidence package download until both parties have signed', () => {
+    configureHook({ data: signedBy(true, false) })
+    render(<ContractStepFlow contractId="contract-1" step="deposit" />)
+    expect(
+      screen.queryByRole('button', { name: /tải gói bằng chứng/i })
+    ).toBeNull()
+  })
+
+  it('shows each verification layer after the integrity check', () => {
+    configureHook({
+      data: {
+        ...signedBy(true, true),
+        contract: { ...contractView.contract, status: 'active' },
+      },
+      integrityResult: {
+        isValid: false,
+        verificationStatus: 'invalid',
+        message: 'Cảnh báo',
+        layers: {
+          offChain: { status: 'mismatch', hash: null, reason: null },
+          artifact: { status: 'valid', hash: null, reason: null },
+          onChain: { status: 'valid', hash: null, reason: null },
+        },
+        signatureIntegrity: 'not-available',
+        padesSignatures: [],
+      },
+    })
+    render(<ContractStepFlow contractId="contract-1" step="ledger" />)
+    expect(screen.getByTestId('integrity-layer-offChain')).toHaveTextContent(
+      'Không khớp'
+    )
+    expect(screen.getByTestId('integrity-overall')).toHaveTextContent(
+      'Phát hiện sai lệch'
+    )
+    expect(screen.getByTestId('integrity-signatures')).toHaveTextContent(
+      'Không kiểm tra được (chưa có bản ký số)'
+    )
+  })
+})
+
 describe('ContractStepFlow with server flow', () => {
   const withFlow = (
     stages: Array<[ContractFlowStageKey, ContractFlowStageStatus]>,
