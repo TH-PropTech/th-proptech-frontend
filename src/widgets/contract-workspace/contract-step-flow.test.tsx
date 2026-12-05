@@ -35,6 +35,11 @@ vi.mock('@tanstack/react-query', async importOriginal => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }))
 
+// Mục bảo trì tự gọi API qua react-query; test này không bọc provider.
+vi.mock('@/features/contract-maintenance', () => ({
+  MaintenancePanel: () => <div data-testid="maintenance-panel-stub" />,
+}))
+
 vi.mock('./use-contract-workspace', () => ({
   useContractWorkspace: mockUseContractWorkspace,
 }))

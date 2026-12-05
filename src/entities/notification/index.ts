@@ -3,7 +3,11 @@ export type {
   NotificationList,
   NotificationQuery,
 } from './api/notifications-api'
-export type { NotificationConnectionState } from './api/notification-events-client'
+export type {
+  NotificationConnectionState,
+  RealtimeEventHandler,
+} from './api/notification-events-client'
+export { notificationEvents as realtimeEvents } from './api/notification-events-client'
 export { resolveNotificationAction } from './model/notification-actions'
 export type {
   BookingResultStatus,

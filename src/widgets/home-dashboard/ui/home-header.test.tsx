@@ -19,6 +19,9 @@ vi.mock(
 vi.mock('./components/notification-bell', () => ({
   NotificationBell: () => <div data-testid="bell" />,
 }))
+vi.mock('./components/messages-link', () => ({
+  MessagesLink: () => null,
+}))
 vi.mock('sonner', () => ({ toast: { success: vi.fn() } }))
 
 // Class contract: jsdom không áp CSS; chỉ kiểm tra các class chống cắt/xuống dòng ở 390px.

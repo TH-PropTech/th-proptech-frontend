@@ -42,8 +42,8 @@ vi.mock('./components/property-360-modal', () => ({
 vi.mock('./components/property-reviews', () => ({
   PropertyReviews: () => null,
 }))
-vi.mock('./components/landlord-chat-modal', () => ({
-  LandlordChatModal: () => null,
+vi.mock('@/features/direct-messaging', () => ({
+  MessageLandlordButton: () => null,
 }))
 vi.mock('./components/property-decision-actions', () => ({
   PropertyDecisionActions: ({ propertyId }: { propertyId: string }) => (

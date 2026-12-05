@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from '@/shared/ui/dialog'
 import {
+  ContractDisputeCard,
   ContractDocumentViewer,
   ContractPdfPreview,
   ContractFlowGuide,
@@ -639,6 +640,16 @@ export function ContractWorkspace({
             )}
             isMobileActive={activeMobileTab === 'audit'}
           >
+            <ContractDisputeCard
+              contractId={contractId}
+              moveOut={data.flow?.moveOut}
+              canDownloadEvidence={
+                data.actions.canDownloadArtifact &&
+                data.parties.tenant.hasSigned &&
+                data.parties.landlord.hasSigned
+              }
+            />
+
             <FabricLedgerEvidenceCard
               contractId={contractId}
               contractCode={contract.code}

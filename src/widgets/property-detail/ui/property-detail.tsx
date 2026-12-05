@@ -15,7 +15,7 @@ import { BookingWidget } from './components/booking-widget'
 import { PropertyGallery } from './components/property-gallery'
 import { Property360Modal } from './components/property-360-modal'
 import { PropertyReviews } from './components/property-reviews'
-import { LandlordChatModal } from './components/landlord-chat-modal'
+import { MessageLandlordButton } from '@/features/direct-messaging'
 import { PropertyDecisionActions } from './components/property-decision-actions'
 import { RentalCtaCard } from './components/rental-cta-card'
 import { PriceTrendPanel } from './components/price-trend-panel'
@@ -157,7 +157,6 @@ export function PropertyDetail(): React.ReactElement {
   const [propertyError, setPropertyError] = React.useState<Error | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [isOpen360, setIsOpen360] = React.useState(false)
-  const [showChat, setShowChat] = React.useState(false)
   const [activeTab, setActiveTab] = React.useState<DetailTabId>('finance')
   const [explainData, setExplainData] = React.useState<{
     title: string
@@ -561,6 +560,11 @@ export function PropertyDetail(): React.ReactElement {
                     </span>
                   </div>
                 </div>
+                <MessageLandlordButton
+                  apartmentId={apartmentResourceId}
+                  landlordName={property.landlord.fullName}
+                  isOwner={isOwner}
+                />
               </div>
             )}
           </div>
@@ -663,7 +667,7 @@ export function PropertyDetail(): React.ReactElement {
                 property.landlord?.id === (viewer.id ?? viewer._id)
               )}
             />
-            <PropertyReviews />
+            <PropertyReviews apartmentId={apartmentResourceId} />
           </div>
         </section>
 
@@ -674,13 +678,6 @@ export function PropertyDetail(): React.ReactElement {
           data={explainData}
         />
       </main>
-
-      {/* Floating Chat Modal Overlay */}
-      <LandlordChatModal
-        isOpen={showChat}
-        onClose={() => setShowChat(false)}
-        landlord={property.landlord}
-      />
 
       <Property360Modal
         isOpen={isOpen360}
