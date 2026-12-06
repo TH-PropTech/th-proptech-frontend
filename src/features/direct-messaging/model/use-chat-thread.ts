@@ -15,6 +15,8 @@ import {
   parseChatMessageEvent,
 } from '../lib/chat-events'
 
+const CATCH_UP_INTERVAL_MS = 10_000
+
 export interface ChatThreadState {
   messages: ChatMessage[]
   /** clientMessageId của tin đang gửi hoặc gửi lỗi. */
@@ -83,7 +85,11 @@ export function useChatThread(
         .then(items => setMessages(current => mergeMessages(current, items)))
         .catch(() => undefined)
     }
-    return realtimeEvents.on(
+    // Dự phòng khi socket chết ngầm (token hết hạn, mạng chập chờn): lấy bù định kỳ.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') catchUp()
+    }, CATCH_UP_INTERVAL_MS)
+    const off = realtimeEvents.on(
       'chat:message',
       data => {
         const event = parseChatMessageEvent(data)
@@ -93,6 +99,10 @@ export function useChatThread(
       },
       catchUp
     )
+    return () => {
+      window.clearInterval(timer)
+      off()
+    }
   }, [conversationId, currentUserId, markRead])
 
   const deliver = useCallback(

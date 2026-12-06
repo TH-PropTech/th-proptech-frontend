@@ -15,6 +15,8 @@ export function useConversations(
     queryKey: CONVERSATIONS_QUERY_KEY,
     queryFn: listConversations,
     enabled,
+    // Dự phòng khi socket chết ngầm: tải lại định kỳ lúc tab đang mở.
+    refetchInterval: 30_000,
   })
   const { refetch } = query
 

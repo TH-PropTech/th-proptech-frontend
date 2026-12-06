@@ -1,32 +1,30 @@
 'use client'
 
 import { useState, type ReactElement } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import type { Route } from 'next'
-import { MessageCircle, X } from 'lucide-react'
+import { MessageCircle } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
-import { openConversation, type ConversationSummary } from '../api/chat-api'
+import { openConversation } from '../api/chat-api'
+import { openChat } from '../model/chat-launcher-store'
+import { CONVERSATIONS_QUERY_KEY } from '../model/use-conversations'
 import { useCurrentUserId } from '../model/use-current-user-id'
-import { ChatThread } from './chat-thread'
 
 export interface MessageLandlordButtonProps {
   apartmentId: string
-  landlordName: string
   /** Chủ nhà xem căn hộ của mình: không hiện nút. */
   isOwner: boolean
 }
 
-/** Nút "Nhắn chủ nhà" trên trang căn hộ, mở khung chat nổi với hội thoại thật. */
+/** Nút "Nhắn chủ nhà" trên trang căn hộ: mở bong bóng chat nổi vào đúng hội thoại. */
 export function MessageLandlordButton({
   apartmentId,
-  landlordName,
   isOwner,
 }: MessageLandlordButtonProps): ReactElement | null {
   const router = useRouter()
   const currentUserId = useCurrentUserId()
-  const [conversation, setConversation] = useState<ConversationSummary | null>(
-    null
-  )
+  const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -40,7 +38,9 @@ export function MessageLandlordButton({
     setBusy(true)
     setError(null)
     try {
-      setConversation(await openConversation(apartmentId))
+      const conversation = await openConversation(apartmentId)
+      await queryClient.invalidateQueries({ queryKey: CONVERSATIONS_QUERY_KEY })
+      openChat(conversation.id)
     } catch {
       setError('Không mở được hội thoại. Vui lòng thử lại.')
     } finally {
@@ -64,30 +64,6 @@ export function MessageLandlordButton({
         <p role="alert" className="text-xs text-[var(--danger)]">
           {error}
         </p>
-      ) : null}
-      {conversation ? (
-        <div
-          role="dialog"
-          aria-label={`Trò chuyện với ${landlordName}`}
-          className="fixed bottom-4 right-4 z-50 flex h-[28rem] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl"
-        >
-          <header className="flex items-center justify-between bg-[var(--primary)] p-3 text-white">
-            <span className="truncate text-sm font-bold">{landlordName}</span>
-            <button
-              type="button"
-              aria-label="Đóng khung chat"
-              onClick={() => setConversation(null)}
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </header>
-          <ChatThread
-            key={conversation.id}
-            conversationId={conversation.id}
-            currentUserId={currentUserId}
-            className="flex-1"
-          />
-        </div>
       ) : null}
     </>
   )

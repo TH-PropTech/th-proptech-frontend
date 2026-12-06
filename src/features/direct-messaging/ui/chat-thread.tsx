@@ -44,7 +44,7 @@ export function ChatThread({
   return (
     <div
       data-testid="chat-thread"
-      className={`flex min-h-0 flex-col ${className}`}
+      className={`flex min-h-0 min-w-0 flex-col ${className}`}
     >
       <div
         role="log"
@@ -81,7 +81,7 @@ export function ChatThread({
               className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}
             >
               <div
-                className={`max-w-[80%] whitespace-pre-line break-words rounded-2xl px-3 py-2 text-sm ${
+                className={`min-w-0 max-w-[80%] whitespace-pre-line [overflow-wrap:anywhere] rounded-2xl px-3 py-2 text-sm ${
                   mine
                     ? 'rounded-br-none bg-[var(--primary)] text-white'
                     : 'rounded-bl-none border border-[var(--border)] bg-[var(--surface)] text-[var(--fg)]'
