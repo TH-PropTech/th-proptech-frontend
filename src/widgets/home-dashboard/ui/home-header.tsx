@@ -10,7 +10,6 @@ import { useFavorites } from '@/shared/lib/use-favorites'
 import { WelcomeModal } from '@/features/auth/ui/auth-modals'
 import { AuthRequiredModal } from '@/widgets/community-dashboard/ui/components/auth-required-modal'
 import { NotificationBell } from './components/notification-bell'
-import { MessagesLink } from './components/messages-link'
 import { Menu, X } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -189,7 +188,6 @@ export function HomeHeader(): React.ReactElement {
             </button>
           )}
 
-          {user && <MessagesLink isLightHeader={isLightHeader} />}
           {user && <NotificationBell isLightHeader={isLightHeader} />}
 
           {user ? (
