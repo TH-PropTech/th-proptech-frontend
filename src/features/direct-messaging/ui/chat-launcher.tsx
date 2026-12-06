@@ -83,7 +83,7 @@ export function ChatLauncher(): ReactElement | null {
   if (!open) {
     return (
       <div
-        className={`fixed right-4 z-50 flex flex-col items-end gap-2 sm:right-6 ${bubbleOffset}`}
+        className={`fixed right-5 z-50 flex flex-col items-end gap-2 sm:right-9 ${bubbleOffset}`}
       >
         {shownPreview?.lastMessage ? (
           <div
