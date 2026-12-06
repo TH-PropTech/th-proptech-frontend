@@ -55,9 +55,6 @@ vi.mock('@/features/listing-freshness', () => ({
     <div data-testid="freshness-id">{listingId}</div>
   ),
 }))
-vi.mock('@/features/price-benchmark', () => ({
-  PriceBenchmarkCard: () => null,
-}))
 vi.mock('@/features/listing-quality', () => ({
   getListingQualityScore: vi.fn(),
   ImprovementChecklist: () => null,
