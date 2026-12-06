@@ -562,7 +562,6 @@ export function PropertyDetail(): React.ReactElement {
                 </div>
                 <MessageLandlordButton
                   apartmentId={apartmentResourceId}
-                  landlordName={property.landlord.fullName}
                   isOwner={isOwner}
                 />
               </div>

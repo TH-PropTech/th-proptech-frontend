@@ -6,6 +6,7 @@ import { useConversations } from '../model/use-conversations'
 import { useCurrentUserId } from '../model/use-current-user-id'
 import { ChatThread } from './chat-thread'
 import { ConversationList } from './conversation-list'
+import { RoleBadge } from './role-badge'
 
 /** Hộp thư: danh sách hội thoại bên trái, khung chat bên phải. */
 export function MessagesInbox({
@@ -65,9 +66,12 @@ export function MessagesInbox({
               Quay lại
             </button>
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold">
-                {active?.otherUserName ?? 'Hội thoại'}
-              </p>
+              <div className="flex items-center gap-2">
+                <p className="truncate text-sm font-bold">
+                  {active?.otherUserName ?? 'Hội thoại'}
+                </p>
+                {active ? <RoleBadge myRole={active.myRole} /> : null}
+              </div>
               <p className="truncate text-[11px] text-[var(--muted)]">
                 {active?.apartmentTitle}
               </p>

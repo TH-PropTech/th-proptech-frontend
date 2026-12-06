@@ -2,6 +2,7 @@
 
 import type { ReactElement } from 'react'
 import type { ConversationSummary } from '../api/chat-api'
+import { RoleBadge } from './role-badge'
 
 export interface ConversationListProps {
   conversations: ConversationSummary[]
@@ -43,8 +44,11 @@ export function ConversationList({
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-sm font-bold text-[var(--fg)]">
-                    {conversation.otherUserName}
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate text-sm font-bold text-[var(--fg)]">
+                      {conversation.otherUserName}
+                    </span>
+                    <RoleBadge myRole={conversation.myRole} />
                   </span>
                   {conversation.unreadCount > 0 ? (
                     <span
@@ -56,7 +60,6 @@ export function ConversationList({
                   ) : null}
                 </div>
                 <p className="truncate text-[11px] text-[var(--muted)]">
-                  {conversation.myRole === 'landlord' ? 'Khách hỏi về ' : ''}
                   {conversation.apartmentTitle}
                 </p>
                 <p className="truncate text-xs text-[var(--fg)]">
