@@ -36,7 +36,6 @@ import {
   Scale,
 } from 'lucide-react'
 import { FreshnessBadge } from '@/features/listing-freshness'
-import { PriceBenchmarkCard } from '@/features/price-benchmark'
 import {
   getListingQualityScore,
   ImprovementChecklist,
@@ -629,15 +628,6 @@ export function PropertyDetail(): React.ReactElement {
             aria-labelledby="tab-finance"
             className={activeTab === 'finance' ? 'space-y-4' : 'hidden'}
           >
-            <PriceBenchmarkCard
-              criteria={{
-                district: property.district,
-                bedrooms: property.bedrooms,
-                priceMonthly: property.priceNum * 1_000_000,
-                area: property.areaNum,
-                furniture: property.furniture,
-              }}
-            />
             <PriceTrendPanel property={property} onExplain={setExplainData} />
             {price > 0 && (
               <>
