@@ -331,6 +331,8 @@ describe('PropertyApprovalsView', () => {
     await screen.findByText('Căn hộ không có ảnh 360')
     fireEvent.click(screen.getByRole('button', { name: /Thẩm định & Duyệt/ }))
 
+    expect(await screen.findByText('Chưa có ảnh thường')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Ảnh 360° \(0\)/ }))
     expect(await screen.findByText('Chưa có ảnh 360°')).toBeTruthy()
     expect(screen.queryByText('Ảnh quét đạt tiêu chuẩn')).toBeNull()
   })

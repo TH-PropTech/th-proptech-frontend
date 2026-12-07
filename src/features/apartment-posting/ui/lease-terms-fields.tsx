@@ -84,8 +84,8 @@ export function LeaseTermsFields({
     label: string,
     testId: string
   ): React.JSX.Element => (
-    <label className="block space-y-1 text-[11px] font-semibold text-fg">
-      {label}
+    <label className="flex flex-col gap-1 text-[11px] font-semibold text-fg">
+      <span className="flex-1">{label}</span>
       <Input
         type="number"
         min={0}
@@ -115,8 +115,8 @@ export function LeaseTermsFields({
         Điều khoản hợp đồng do bạn đặt
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <label className="block space-y-1 text-[11px] font-semibold text-fg">
-          Ngày thanh toán hằng tháng
+        <label className="flex flex-col gap-1 text-[11px] font-semibold text-fg">
+          <span className="flex-1">Ngày thanh toán hằng tháng</span>
           <Input
             type="number"
             min={1}
@@ -131,8 +131,8 @@ export function LeaseTermsFields({
             className="h-8 text-xs bg-surface"
           />
         </label>
-        <label className="block space-y-1 text-[11px] font-semibold text-fg">
-          Lãi phạt chậm đóng (%/năm)
+        <label className="flex flex-col gap-1 text-[11px] font-semibold text-fg">
+          <span className="flex-1">Lãi phạt chậm đóng (%/năm)</span>
           <Input
             type="number"
             min={0}
@@ -148,16 +148,9 @@ export function LeaseTermsFields({
             }
             className="h-8 text-xs bg-surface"
           />
-          <span
-            className="block text-[10px] font-normal leading-snug text-muted"
-            data-testid={`late-penalty-hint-${duration}`}
-          >
-            Để trống: 10%/năm theo luật. Nhập 0 nếu không tính lãi. Tối đa
-            20%/năm. Lãi = tiền chậm trả × tỷ lệ × số ngày trễ / 365.
-          </span>
         </label>
-        <label className="block space-y-1 text-[11px] font-semibold text-fg">
-          Báo trước khi chấm dứt (ngày)
+        <label className="flex flex-col gap-1 text-[11px] font-semibold text-fg">
+          <span className="flex-1">Báo trước khi chấm dứt (ngày)</span>
           <Input
             type="number"
             min={30}
@@ -175,6 +168,13 @@ export function LeaseTermsFields({
           />
         </label>
       </div>
+      <p
+        className="text-[10px] leading-snug text-muted"
+        data-testid={`late-penalty-hint-${duration}`}
+      >
+        Lãi phạt chậm đóng: để trống áp 10%/năm theo luật, nhập 0 nếu không tính
+        lãi, tối đa 20%/năm. Lãi = tiền chậm trả × tỷ lệ × số ngày trễ / 365.
+      </p>
       <div
         className="space-y-2 rounded-md border border-border/60 p-3"
         data-testid={`utility-rates-${duration}`}

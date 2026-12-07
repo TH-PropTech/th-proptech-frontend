@@ -2,7 +2,8 @@
 
 import * as React from 'react'
 import { apiClient, ApiClientError } from '@/shared/api'
-import { VrPreviewPanel } from './components/vr-preview-panel'
+import { ApartmentMediaPanel } from './components/apartment-management/apartment-media-panel'
+import type { StaffApartment } from './components/apartment-management/types'
 import { toast } from 'sonner'
 import { ListingReviewQueue } from '@/features/listing-freshness'
 import { AdminCard } from '@/shared/ui/admin-card'
@@ -122,6 +123,19 @@ export function PropertyApprovalsView(): React.ReactElement {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadProperties()
   }, [loadProperties])
+
+  const handleMediaChange = (updated: StaffApartment): void => {
+    const patch = {
+      gallery: updated.gallery ?? [],
+      images360: updated.images360 ?? [],
+    }
+    setProperties(prev =>
+      prev.map(p => (p.id === updated.id ? { ...p, ...patch } : p))
+    )
+    setSelectedProp(prev =>
+      prev && prev.id === updated.id ? { ...prev, ...patch } : prev
+    )
+  }
 
   const handleApprove = async (id: string): Promise<void> => {
     try {
@@ -343,11 +357,15 @@ export function PropertyApprovalsView(): React.ReactElement {
 
           <AdminCard className="relative z-10 flex flex-col lg:flex-row w-full max-w-7xl h-[90vh] shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Left side: VR 360 / Media Preview */}
-            <VrPreviewPanel
-              images360={selectedProp.images360}
-              gallery={selectedProp.gallery}
-              vrUrl={selectedProp.vrUrl}
-            />
+            <div className="flex flex-1 flex-col min-h-[300px] min-w-0 border-r border-line">
+              <ApartmentMediaPanel
+                apartmentId={selectedProp.id}
+                gallery={selectedProp.gallery}
+                images360={selectedProp.images360}
+                vrUrl={selectedProp.vrUrl}
+                onMediaChange={handleMediaChange}
+              />
+            </div>
 
             {/* Right side: Property Details */}
             <div className="w-full lg:w-[420px] flex flex-col h-full bg-surface overflow-hidden">
