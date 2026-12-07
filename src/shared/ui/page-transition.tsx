@@ -63,6 +63,10 @@ export function PageTransition(): React.ReactElement | null {
         href.startsWith('javascript:') ||
         href.startsWith('tel:') ||
         href.startsWith('mailto:') ||
+        // Tải tệp (blob/data URL hoặc thẻ có `download`) không đổi route nên overlay sẽ không bao giờ tắt.
+        href.startsWith('blob:') ||
+        href.startsWith('data:') ||
+        anchor.hasAttribute('download') ||
         anchor.target === '_blank' ||
         e.ctrlKey ||
         e.metaKey ||
