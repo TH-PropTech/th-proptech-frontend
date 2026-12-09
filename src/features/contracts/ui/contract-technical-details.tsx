@@ -12,7 +12,7 @@ export interface ContractTechnicalDetailsProps {
   items: readonly TechnicalDetailItem[]
 }
 
-/** Khối "Chi tiết kỹ thuật": đóng sẵn, mã nội bộ chỉ hiện ở đây kèm nút sao chép. */
+/** Khối "Thông tin chi tiết": đóng sẵn, mã nội bộ chỉ hiện ở đây kèm nút sao chép. */
 export function ContractTechnicalDetails({
   items,
 }: ContractTechnicalDetailsProps): ReactElement | null {
@@ -35,7 +35,7 @@ export function ContractTechnicalDetails({
       className="rounded-md border border-[var(--border)] bg-[var(--surface)] text-xs"
     >
       <summary className="min-h-11 cursor-pointer select-none px-3 py-3 font-semibold text-[var(--muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]">
-        Chi tiết kỹ thuật
+        Thông tin chi tiết
       </summary>
       <dl className="space-y-2 border-t border-[var(--border)] px-3 py-3">
         {items.map(item => (

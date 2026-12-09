@@ -72,7 +72,7 @@ export function MoveOutHandoverView({
       <div>
         <p className="font-semibold text-[var(--fg)]">Đồ đạc, thiết bị</p>
         {handover.inventoryItems.length === 0 ? (
-          <p className="text-[var(--muted)]">Không có dòng nào.</p>
+          <p className="text-[var(--muted)]">Chưa có thiết bị nào.</p>
         ) : (
           <ul className="mt-1 space-y-1">
             {handover.inventoryItems.map((item, index) => (
@@ -134,7 +134,7 @@ export function MoveOutHandoverView({
       ) : null}
       <details>
         <summary className="min-h-11 cursor-pointer py-2 text-[var(--muted)]">
-          Chi tiết kỹ thuật
+          Thông tin chi tiết
         </summary>
         <p className="break-all font-mono text-[var(--muted)]">
           Mã xác thực nội dung biên bản: {handover.handoverHash}

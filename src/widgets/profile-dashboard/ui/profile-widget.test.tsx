@@ -115,7 +115,7 @@ describe('ProfileWidget', () => {
     render(<ProfileWidget />)
 
     expect(screen.queryByText('Tin đăng của tôi')).toBeNull()
-    expect(screen.queryByText('Hồ sơ đặt thuê')).toBeNull()
+    expect(screen.queryByText('Hồ sơ thuê')).toBeNull()
   })
 
   it('renders landlord tabs and rental-applications tab when role is landlord', () => {
@@ -128,7 +128,7 @@ describe('ProfileWidget', () => {
     render(<ProfileWidget />)
 
     expect(screen.getAllByText('Tin đăng của tôi').length).toBeGreaterThan(0)
-    expect(screen.getAllByText('Hồ sơ đặt thuê').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Hồ sơ thuê').length).toBeGreaterThan(0)
     expect(screen.getByTestId('tab-landlord-applications')).toBeDefined()
   })
 

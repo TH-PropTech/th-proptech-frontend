@@ -252,7 +252,7 @@ export function ReviewStep({
                     Mọi thông tin cần chính xác và phản ánh đúng thực tế căn hộ.
                   </li>
                   <li>
-                    Ban quản trị (Staff) sẽ duyệt tin trong vòng tối đa 24h làm
+                    Nhân viên TH-PropTech sẽ duyệt tin trong tối đa 24 giờ làm
                     việc.
                   </li>
                 </ul>

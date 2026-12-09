@@ -138,7 +138,7 @@ export function ContractStatusTimeline({
 
   const ledgerStep: TimelineStep = {
     id: 'step-ledger',
-    title: 'Lưu vết & Kích hoạt',
+    title: 'Hợp đồng có hiệu lực',
     description: isTerminated
       ? 'Hợp đồng đã chấm dứt'
       : isFullySignedPendingDeposit

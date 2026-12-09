@@ -14,7 +14,7 @@ describe('ContractTechnicalDetails', () => {
     render(<ContractTechnicalDetails items={items} />)
     const details = screen.getByTestId('contract-meta-technical-details')
     expect(details.hasAttribute('open')).toBe(false)
-    expect(screen.getByText('Chi tiết kỹ thuật')).toBeDefined()
+    expect(screen.getByText('Thông tin chi tiết')).toBeDefined()
     expect(screen.getByText('HD-APP-001')).toBeDefined()
   })
 

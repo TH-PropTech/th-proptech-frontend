@@ -66,7 +66,7 @@ describe('EvidencePackageDownload', () => {
     })
     render(<EvidencePackageDownload contractId="contract-1" />)
 
-    await user.click(screen.getByRole('button', { name: /Tải gói bằng chứng/ }))
+    await user.click(screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ }))
 
     expect(downloadContractEvidencePackage).toHaveBeenCalledWith('contract-1')
     await waitFor(() => expect(createObjectURL).toHaveBeenCalledWith(blob))
@@ -88,7 +88,7 @@ describe('EvidencePackageDownload', () => {
       contentType: 'application/zip',
     })
     render(<EvidencePackageDownload contractId="contract-1" />)
-    await user.click(screen.getByRole('button', { name: /Tải gói bằng chứng/ }))
+    await user.click(screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ }))
     await waitFor(() => expect(click).toHaveBeenCalled())
     expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(
       'evidence-package-contract-1.zip'
@@ -109,11 +109,11 @@ describe('EvidencePackageDownload', () => {
     )
     render(<EvidencePackageDownload contractId="contract-1" />)
 
-    const button = screen.getByRole('button', { name: /Tải gói bằng chứng/ })
+    const button = screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ })
     await user.click(button)
     expect(button).toBeDisabled()
     expect(button).toHaveAttribute('aria-busy', 'true')
-    expect(screen.getByText('Đang tạo gói bằng chứng...')).toBeInTheDocument()
+    expect(screen.getByText('Đang tạo hồ sơ hợp đồng...')).toBeInTheDocument()
     await user.click(button)
     expect(downloadContractEvidencePackage).toHaveBeenCalledTimes(1)
 
@@ -124,7 +124,7 @@ describe('EvidencePackageDownload', () => {
   it('can be disabled by the caller', () => {
     render(<EvidencePackageDownload contractId="contract-1" disabled />)
     expect(
-      screen.getByRole('button', { name: /Tải gói bằng chứng/ })
+      screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ })
     ).toBeDisabled()
   })
 
@@ -140,7 +140,7 @@ describe('EvidencePackageDownload', () => {
       )
       render(<EvidencePackageDownload contractId="contract-1" />)
       await user.click(
-        screen.getByRole('button', { name: /Tải gói bằng chứng/ })
+        screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ })
       )
       expect(await screen.findByRole('alert')).toHaveTextContent(pattern)
       expect(createObjectURL).not.toHaveBeenCalled()
@@ -157,10 +157,10 @@ describe('EvidencePackageDownload', () => {
       domainError(code, status)
     )
     render(<EvidencePackageDownload contractId="contract-1" />)
-    await user.click(screen.getByRole('button', { name: /Tải gói bằng chứng/ }))
+    await user.click(screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ }))
     expect(await screen.findByRole('alert')).toHaveTextContent(pattern)
     expect(
-      screen.getByRole('button', { name: /Tải gói bằng chứng/ })
+      screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ })
     ).toBeEnabled()
   })
 
@@ -174,7 +174,7 @@ describe('EvidencePackageDownload', () => {
         contentType: null,
       })
     render(<EvidencePackageDownload contractId="contract-1" />)
-    const button = screen.getByRole('button', { name: /Tải gói bằng chứng/ })
+    const button = screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ })
     await user.click(button)
     await screen.findByRole('alert')
     await user.click(button)
@@ -211,7 +211,7 @@ describe('EvidencePackageDownload', () => {
       contentType: 'application/zip',
     })
     render(<EvidencePackageDownload contractId="contract-1" />)
-    await user.click(screen.getByRole('button', { name: /Tải gói bằng chứng/ }))
+    await user.click(screen.getByRole('button', { name: /Tải hồ sơ hợp đồng/ }))
     await screen.findByRole('status')
     for (const spy of spies) expect(spy).not.toHaveBeenCalled()
   })

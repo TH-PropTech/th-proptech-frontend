@@ -8,6 +8,7 @@ import type {
   MoveInSettlementView,
 } from '@/features/contracts/api/contracts-api'
 import { Button } from '@/shared/ui/button'
+import { formatDateTime } from '@/shared/lib/format-date-time'
 import {
   MeterPhotoField,
   getMissingMeterPhotoErrors,
@@ -66,6 +67,9 @@ function toLocalInputValue(iso: string): string {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
   return local.toISOString().slice(0, 16)
 }
+
+const isNonNegative = (value: string): boolean =>
+  value.trim() !== '' && Number(value) >= 0
 
 export function HandoverRecordForm({
   busy,
@@ -135,11 +139,20 @@ export function HandoverRecordForm({
       current.map((item, i) => (i === index ? { ...item, ...patch } : item))
     )
 
+  const [formError, setFormError] = useState<string | null>(null)
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
     const missing = getMissingMeterPhotoErrors(photos)
     setPhotoErrors(missing)
-    if (Object.keys(missing).length > 0) return
+    const incomplete =
+      !handedOverAt ||
+      METER_FIELDS.some(field => !isNonNegative(meters[field.key])) ||
+      items.some(item => !item.name.trim() || !isNonNegative(item.quantity))
+    setFormError(
+      incomplete ? 'Vui lòng điền đủ các mục bắt buộc và nhập số hợp lệ.' : null
+    )
+    if (incomplete || Object.keys(missing).length > 0) return
     const trimmedNotes = notes.trim()
     onSubmit({
       // datetime-local không có múi giờ: đổi sang ISO theo giờ trình duyệt.
@@ -168,18 +181,23 @@ export function HandoverRecordForm({
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit}
       className="grid gap-3 border-t border-[var(--border)] pt-4 sm:grid-cols-2"
     >
       <label className="text-xs sm:col-span-2">
         Thời gian bàn giao
         <input
-          required
           type="datetime-local"
           value={handedOverAt}
           onChange={event => setHandedOverAt(event.target.value)}
           className={INPUT_CLASS}
         />
+        {handedOverAt ? (
+          <span className="text-[var(--muted)]">
+            Đã chọn: {formatDateTime(handedOverAt)}
+          </span>
+        ) : null}
       </label>
       {METER_FIELDS.map(field => (
         <label key={field.key} className="text-xs">
@@ -230,7 +248,8 @@ export function HandoverRecordForm({
         </legend>
         {items.length === 0 ? (
           <p className="text-xs text-[var(--muted)]">
-            Chưa có dòng nào. Thêm từng thiết bị, nội thất bàn giao kèm căn hộ.
+            Chưa có thiết bị nào. Thêm từng thiết bị, nội thất bàn giao kèm căn
+            hộ.
           </p>
         ) : null}
         {items.map((item, index) => (
@@ -316,7 +335,7 @@ export function HandoverRecordForm({
           onClick={() => setItems(current => [...current, { ...EMPTY_ITEM }])}
         >
           <Plus className="h-4 w-4" />
-          Thêm tài sản
+          Thêm thiết bị
         </Button>
       </fieldset>
       {template && template.checklist.length > 0 ? (
@@ -354,6 +373,11 @@ export function HandoverRecordForm({
         />
       </label>
       <UtilitySettlementNote rates={utilityRates} />
+      {formError ? (
+        <p role="alert" className="text-xs text-[var(--danger)] sm:col-span-2">
+          {formError}
+        </p>
+      ) : null}
       <Button type="submit" disabled={busy} className="min-h-11 sm:col-span-2">
         {busy ? (
           <Loader2 className="h-4 w-4 animate-spin" />

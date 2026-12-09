@@ -5,7 +5,7 @@ import { ArrowLeft, FileText } from 'lucide-react'
 import { ApplicationList } from '@/features/rental-application'
 
 export const metadata: Metadata = {
-  title: 'Hồ sơ đặt thuê của tôi | TH-PropTech',
+  title: 'Hồ sơ thuê của tôi | TH-PropTech',
   description:
     'Theo dõi tiến trình và trạng thái các hồ sơ đăng ký thuê căn hộ.',
 }
@@ -29,7 +29,7 @@ export default function RentalApplicationsPage(): React.ReactElement {
           <span>Quản lý giao dịch thuê</span>
         </div>
         <h1 className="font-display text-2xl font-bold tracking-tight text-fg sm:text-3xl">
-          Hồ sơ đặt thuê của tôi
+          Hồ sơ thuê của tôi
         </h1>
         <p className="text-sm text-muted">
           Theo dõi trạng thái duyệt từ chủ nhà và truy cập hợp đồng số khi được

@@ -185,16 +185,26 @@ export function MaintenancePanel({
               className={FIELD_CLASS}
             />
           </label>
-          <label className="block text-xs">
+          <div className="text-xs">
             Ảnh hiện trạng (tối đa {MAINTENANCE_MAX_IMAGES})
-            <input
-              type="file"
-              accept="image/jpeg,image/png"
-              multiple
-              onChange={event => setFiles(Array.from(event.target.files ?? []))}
-              className={FIELD_CLASS}
-            />
-          </label>
+            <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] px-3 py-2">
+              <span className="font-semibold">Chọn ảnh</span>
+              <span className="text-[var(--muted)]">
+                {files.length > 0
+                  ? `Đã chọn ${files.length} ảnh`
+                  : 'Chưa chọn ảnh'}
+              </span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png"
+                multiple
+                className="sr-only"
+                onChange={event =>
+                  setFiles(Array.from(event.target.files ?? []))
+                }
+              />
+            </label>
+          </div>
           {files.length > MAINTENANCE_MAX_IMAGES ? (
             <p className="text-xs text-[var(--danger)]">
               Chỉ chọn tối đa {MAINTENANCE_MAX_IMAGES} ảnh.

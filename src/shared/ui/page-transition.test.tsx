@@ -7,7 +7,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }))
 
-const OVERLAY = /Đang tải không gian/
+const OVERLAY = /Đang tải/
 
 function clickAnchor(attrs: Record<string, string>): void {
   const anchor = document.createElement('a')

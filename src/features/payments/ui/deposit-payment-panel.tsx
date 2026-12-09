@@ -61,7 +61,8 @@ export function DepositPaymentPanel({
     choice,
   } = usePaymentProviders()
   const selectedLabel =
-    providers.find(option => option.provider === selected)?.label ?? 'Mock Bank'
+    providers.find(option => option.provider === selected)?.label ??
+    'Ngân hàng (thử nghiệm)'
 
   if (!deposit) {
     return (
@@ -229,7 +230,7 @@ export function DepositPaymentPanel({
             <Info className="w-4 h-4 text-[var(--primary)] shrink-0 mt-0.5" />
             <p className="text-[11px] leading-relaxed">
               {deposit.mockSimulationNotice ||
-                'Chế độ thử nghiệm: Thanh toán cọc qua ngân hàng mô phỏng để bảo đảm an toàn giao dịch trước khi kích hoạt quy trình ký xác nhận.'}
+                'Chế độ thử nghiệm: không phát sinh giao dịch tiền thật.'}
             </p>
           </div>
         ) : null}

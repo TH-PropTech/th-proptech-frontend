@@ -138,8 +138,8 @@ describe('MoveInSettlementPanel', () => {
       target: { files: [photo] },
     })
     await screen.findByAltText('Ảnh công tơ nước 1')
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm tài sản' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Thêm tài sản' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm thiết bị' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm thiết bị' }))
     expect(screen.getAllByTestId('inventory-row')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'Xóa dòng 2' }))
     fireEvent.change(screen.getByLabelText('Tên tài sản'), {

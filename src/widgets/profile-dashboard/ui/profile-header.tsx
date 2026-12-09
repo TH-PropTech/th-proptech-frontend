@@ -120,13 +120,13 @@ export function ProfileHeader({
                 {isKycVerified ? (
                   <span className="flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5" />
-                    Đã xác minh KYC (
+                    Đã xác minh danh tính (
                     {role === 'tenant' ? 'Khách thuê' : 'Chủ nhà'})
                   </span>
                 ) : kycStatus === 'pending' ? (
                   <span className="flex items-center gap-1 text-warning">
                     <AlertCircle className="h-3.5 w-3.5 text-warning" />
-                    Hồ sơ KYC đang chờ duyệt
+                    Hồ sơ xác minh đang chờ duyệt
                   </span>
                 ) : kycStatus === 'rejected' ? (
                   <span className="flex items-center gap-1 text-danger">

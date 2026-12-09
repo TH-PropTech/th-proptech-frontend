@@ -4,7 +4,7 @@ export const CHANGE_REQUEST_STATUS_LABELS: Record<
   ContractChangeRequestStatus,
   string
 > = {
-  'pending-counterparty': 'Chờ bên còn lại phản hồi',
+  'pending-counterparty': 'Chờ phản hồi',
   applied: 'Đã đồng ý và cập nhật hợp đồng',
   rejected: 'Bị từ chối',
   cancelled: 'Đã hủy',

@@ -126,7 +126,7 @@ export function FlowPreviewDrawer({
               {steps.step1.allowNotes && (
                 <div className="p-4 rounded-xl bg-surface-muted border border-border space-y-2">
                   <h4 className="text-xs font-bold text-fg">
-                    Ghi chú bổ sung (Tùy chọn)
+                    Ghi chú bổ sung (Không bắt buộc)
                   </h4>
                   <p className="text-[11px] text-muted">
                     Khách thuê được nhập tối đa {steps.step1.notesMaxLength} ký

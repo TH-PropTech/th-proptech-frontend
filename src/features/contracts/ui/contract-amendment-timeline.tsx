@@ -381,7 +381,7 @@ export function ContractAmendmentTimeline({
                           .finally(() => setBusy(false))
                       }}
                     >
-                      Khóa bản PDF{' '}
+                      Chốt nội dung hợp đồng{' '}
                     </Button>
                   </>
                 ) : null}

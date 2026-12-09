@@ -226,7 +226,9 @@ export function HomeHeader(): React.ReactElement {
                   )}
                 </div>
                 <span className="hidden md:inline-block">
-                  Chào, {user.name ? user.name.trim().split(/\s+/).pop() : ''}
+                  {user.name?.trim()
+                    ? `Chào, ${user.name.trim()}`
+                    : 'Xin chào!'}
                 </span>
               </Link>
               <Button
@@ -345,10 +347,7 @@ export function HomeHeader(): React.ReactElement {
                       />
                     </svg>
                   </div>
-                  <span>
-                    Hồ sơ cá nhân (
-                    {user.name ? user.name.trim().split(/\s+/).pop() : ''})
-                  </span>
+                  <span>Hồ sơ cá nhân ({user.name?.trim() ?? ''})</span>
                 </Link>
                 <Button
                   onClick={() => {

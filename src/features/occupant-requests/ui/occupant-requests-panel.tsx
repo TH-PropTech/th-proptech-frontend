@@ -70,7 +70,7 @@ function RequestSummary({
         Phụ phí hằng tháng: <strong>{formatMoney(fee)}</strong>
         {request.status === 'pending-tenant' &&
         request.counterSurcharge !== null
-          ? ` (Chủ nhà đề xuất lại, bạn đề xuất ${formatMoney(request.proposedSurcharge)})`
+          ? ` (Khách thuê đề xuất ${formatMoney(request.proposedSurcharge)}, bạn đề xuất lại ${formatMoney(request.counterSurcharge)})`
           : ''}
       </p>
       {request.decisionReason ? (

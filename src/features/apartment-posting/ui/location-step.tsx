@@ -144,7 +144,7 @@ export function LocationStep({ form }: LocationStepProps): React.ReactElement {
         <div className="space-y-2">
           <Label htmlFor="projectName" className="flex items-center gap-1.5">
             <Folder className="h-4 w-4 text-muted-foreground" />
-            Dự án / Khu đô thị (Tùy chọn)
+            Dự án / Khu đô thị (Không bắt buộc)
           </Label>
           <Input
             id="projectName"

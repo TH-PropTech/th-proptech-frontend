@@ -62,7 +62,7 @@ export function ProfileSidebarNav({
           },
           {
             id: 'rental-applications',
-            label: role === 'landlord' ? 'Hồ sơ đặt thuê' : 'Đơn thuê đã gửi',
+            label: role === 'landlord' ? 'Hồ sơ thuê' : 'Đơn thuê đã gửi',
             icon: Users,
           },
           ...(role === 'landlord'

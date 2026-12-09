@@ -3,7 +3,7 @@ import { getRentalAvailabilityPresentation } from './rental-availability'
 
 describe('getRentalAvailabilityPresentation', () => {
   it.each([
-    ['available', 'Đang trống', true],
+    ['available', 'Còn trống', true],
     ['reserved', 'Có người giữ chỗ', false],
     ['deposit-paid', 'Đã đặt cọc', false],
     ['rented', 'Đang cho thuê', false],

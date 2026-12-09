@@ -5,7 +5,7 @@ import { RentalCtaCard } from './rental-cta-card'
 describe('RentalCtaCard', () => {
   const defaultAvailability = {
     status: 'available' as const,
-    label: 'Đang trống',
+    label: 'Còn trống',
     isApplicationAllowed: true,
   }
 

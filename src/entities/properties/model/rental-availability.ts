@@ -14,7 +14,7 @@ export interface RentalAvailabilityPresentation {
 }
 
 const DEFAULT_LABELS: Record<RentalAvailabilityStatus, string> = {
-  available: 'Đang trống',
+  available: 'Còn trống',
   reserved: 'Có người giữ chỗ',
   'deposit-paid': 'Đã đặt cọc',
   rented: 'Đang cho thuê',

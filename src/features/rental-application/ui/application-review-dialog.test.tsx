@@ -79,7 +79,7 @@ describe('ApplicationReviewDialog', () => {
     expect(screen.getByText('Nguyễn Văn An')).toBeDefined()
     expect(screen.getByText('NA')).toBeDefined()
     expect(screen.getByText('eKYC đang chờ duyệt')).toBeDefined()
-    expect(screen.queryByText('Đã xác thực eKYC')).toBeNull()
+    expect(screen.queryByText('Đã xác minh danh tính')).toBeNull()
     expect(screen.queryByText(/Uy tín cao/)).toBeNull()
 
     rerender(
@@ -89,7 +89,7 @@ describe('ApplicationReviewDialog', () => {
         onOpenChange={vi.fn()}
       />
     )
-    expect(screen.getByText('Đã xác thực eKYC')).toBeDefined()
+    expect(screen.getByText('Đã xác minh danh tính')).toBeDefined()
 
     rerender(
       <ApplicationReviewDialog

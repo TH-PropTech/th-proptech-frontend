@@ -4,7 +4,7 @@ import { ContractDisputeCard } from './contract-dispute-card'
 
 vi.mock('./evidence-package-download', () => ({
   EvidencePackageDownload: () => (
-    <button type="button">Tải gói bằng chứng</button>
+    <button type="button">Tải hồ sơ hợp đồng (ZIP)</button>
   ),
 }))
 
@@ -15,7 +15,7 @@ describe('ContractDisputeCard', () => {
     render(<ContractDisputeCard contractId="c1" canDownloadEvidence />)
     expect(screen.getByText(/không phân xử/)).toBeTruthy()
     expect(
-      screen.getByRole('button', { name: 'Tải gói bằng chứng' })
+      screen.getByRole('button', { name: 'Tải hồ sơ hợp đồng (ZIP)' })
     ).toBeTruthy()
     expect(screen.queryByRole('status')).toBeNull()
   })

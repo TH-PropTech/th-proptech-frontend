@@ -80,7 +80,7 @@ describe('AdminContractRecords', () => {
       within(row).getByRole('link', { name: /Mở editor HD-001/ })
     ).toHaveAttribute('href', '/admin/contracts/contract-abc123')
     expect(
-      within(row).getByRole('button', { name: 'Tải gói bằng chứng' })
+      within(row).getByRole('button', { name: 'Tải hồ sơ hợp đồng (ZIP)' })
     ).toBeEnabled()
   })
 
@@ -100,7 +100,7 @@ describe('AdminContractRecords', () => {
     renderView()
     expect(await screen.findByText('Chưa có bản PDF')).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Tải gói bằng chứng' })
+      screen.getByRole('button', { name: 'Tải hồ sơ hợp đồng (ZIP)' })
     ).toBeDisabled()
   })
 
