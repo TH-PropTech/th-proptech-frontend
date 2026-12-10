@@ -256,7 +256,7 @@ export function AdminContractCommercialEditor({
 
       <div className="grid gap-4 md:grid-cols-2">
         <Input
-          label="Giá thuê mỗi tháng (VND)"
+          label="Giá thuê mỗi tháng (đ)"
           type="number"
           min={0}
           value={draft.monthlyRent}
@@ -264,7 +264,7 @@ export function AdminContractCommercialEditor({
           onChange={event => setNumber('monthlyRent', event.target.value)}
         />
         <Input
-          label="Tiền đặt cọc (VND)"
+          label="Tiền đặt cọc (đ)"
           type="number"
           min={0}
           value={draft.deposit}

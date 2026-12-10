@@ -308,4 +308,18 @@ describe('OccupantRequestsPanel', () => {
       )
     ).toBeDefined()
   })
+
+  it('uses landlord perspective copy on pending-tenant counter-surcharge', async () => {
+    const countered = request({
+      status: 'pending-tenant',
+      counterSurcharge: 500000,
+    })
+    vi.mocked(api.getOccupantRequests).mockResolvedValue(
+      list({ openRequest: countered, requests: [countered] })
+    )
+    renderPanel('landlord')
+    expect(
+      await screen.findByText(/Bạn đề xuất lại, Khách thuê đề xuất/)
+    ).toBeInTheDocument()
+  })
 })

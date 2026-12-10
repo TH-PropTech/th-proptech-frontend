@@ -17,9 +17,9 @@ describe('formatPaymentDescription', () => {
     )
   })
 
-  it('keeps already-Vietnamese or other strings unchanged', () => {
+  it('normalizes YYYY-MM periods in Vietnamese strings and keeps other text', () => {
     expect(formatPaymentDescription('Lãi chậm trả 2030-01')).toBe(
-      'Lãi chậm trả 2030-01'
+      'Lãi chậm trả 01/2030'
     )
     expect(formatPaymentDescription('Landlord platform commission')).toBe(
       'Landlord platform commission'

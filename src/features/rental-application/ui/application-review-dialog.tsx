@@ -577,8 +577,8 @@ function ApplicationReviewForm({
                   </div>
                   <p className="text-muted text-[11px] leading-relaxed">
                     Đồng thuận ký kết Hợp đồng số theo mẫu Phụ lục II{' '}
-                    <strong>Nghị định 96/2024/NĐ-CP</strong>, lưu vết bất biến
-                    trên Fabric Ledger.
+                    <strong>Nghị định 96/2024/NĐ-CP</strong>, lưu vết chống sửa
+                    đổi.
                   </p>
                 </div>
               </div>

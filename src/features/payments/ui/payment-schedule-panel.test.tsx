@@ -38,7 +38,7 @@ describe('PaymentSchedulePanel', () => {
     await waitFor(() =>
       expect(screen.getByText(/Chưa có kỳ thanh toán/i)).toBeTruthy()
     )
-    expect(screen.getByText(/Mô phỏng sandbox/i)).toBeTruthy()
+    expect(screen.getByText(/Chế độ thử nghiệm/i)).toBeTruthy()
   })
 
   it('refreshes the schedule when returning to the tab', async () => {

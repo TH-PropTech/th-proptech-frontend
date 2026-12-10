@@ -240,7 +240,7 @@ export function ContractAmendmentTimeline({
       {canCreate ? (
         <div className="grid gap-3 rounded-xl border border-border bg-surface-muted p-4">
           <Input
-            label="Giá thuê mới (VND)"
+            label="Giá thuê mới (đ)"
             type="number"
             min={0}
             value={monthlyRent}

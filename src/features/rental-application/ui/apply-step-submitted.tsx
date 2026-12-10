@@ -561,10 +561,9 @@ export function ApplyStepSubmitted({
                   className="mt-0.5 h-4 w-4 shrink-0 text-primary"
                 />
                 <p className="leading-relaxed text-[11px]">
-                  <strong>Ghi nhận sổ cái Hyperledger Fabric:</strong> Toàn bộ
-                  dữ liệu hồ sơ được mã hóa an toàn. Khi hợp đồng được kích hoạt
-                  sau khi hai bên ký số, bản ghi toàn vẹn sẽ được lưu trữ bất
-                  biến trên sổ cái blockchain.
+                  <strong>Lưu vết chống sửa đổi:</strong> Toàn bộ dữ liệu hồ sơ
+                  được mã hóa an toàn. Khi hợp đồng được kích hoạt sau khi hai
+                  bên ký số, bản ghi toàn vẹn sẽ được lưu vết chống sửa đổi.
                 </p>
               </div>
             </AccordionContent>

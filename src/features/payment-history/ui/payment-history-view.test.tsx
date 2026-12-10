@@ -164,7 +164,7 @@ describe('PaymentHistoryView', () => {
     const row = await screen.findByTestId('payment-row-TX-1')
     expect(within(row).getByText('Chờ đối soát với cổng')).toBeInTheDocument()
     expect(within(row).getByText('ZP-999')).toBeInTheDocument()
-    expect(within(row).getByText('ZaloPay (sandbox)')).toBeInTheDocument()
+    expect(within(row).getByText('ZaloPay (Thử nghiệm)')).toBeInTheDocument()
     expect(
       within(row).getByText('Đã thu qua cổng, chờ đối soát')
     ).toBeInTheDocument()

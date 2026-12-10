@@ -20,7 +20,7 @@ export interface LandlordReceiptsPanelProps {
 }
 
 function formatVnd(amount: number): string {
-  return `${amount.toLocaleString('vi-VN')} VND`
+  return `${amount.toLocaleString('vi-VN')} đ`
 }
 
 function ReceiptRow({

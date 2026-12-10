@@ -98,4 +98,14 @@ describe('MaintenancePanel', () => {
       expect(api.resolveMaintenanceRequest).toHaveBeenCalledWith('c1', 'm1')
     )
   })
+
+  it('renders a styled upload button instead of a visible native file input', async () => {
+    renderPanel()
+    const uploadButton = await screen.findByRole('button', {
+      name: /Thêm ảnh/i,
+    })
+    expect(uploadButton).toBeInTheDocument()
+    const fileInput = screen.getByLabelText(/Ảnh hiện trạng/i)
+    expect(fileInput).toHaveClass('sr-only')
+  })
 })

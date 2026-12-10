@@ -196,8 +196,7 @@ export function SigningCeremonyModal({
                   </div>
                   <p className="text-[11px] text-[var(--muted)] leading-relaxed">
                     Quy trình ký kết tuân thủ nghị định về giao dịch điện tử
-                    trong môi trường thử nghiệm công nghệ bất động sản (PropTech
-                    Sandbox).
+                    trong chế độ thử nghiệm.
                   </p>
                   <ul className="space-y-1.5 pl-1 text-[11px]">
                     <li className="flex items-start gap-1.5">

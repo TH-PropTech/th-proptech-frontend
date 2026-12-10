@@ -163,7 +163,7 @@ export function PaymentSchedulePanel({
           </p>
         </div>
         <span className="rounded-full bg-warning/10 px-2.5 py-1 text-[11px] font-semibold text-warning">
-          Mô phỏng sandbox
+          Chế độ thử nghiệm
         </span>
       </header>
 
@@ -237,8 +237,8 @@ export function PaymentSchedulePanel({
       {lastPaymentRef ? (
         <div className="space-y-2 text-xs text-info">
           <p>
-            Đã tạo payment intent {lastPaymentRef}; chờ callback sandbox xác
-            nhận.
+            Đã tạo yêu cầu thanh toán {lastPaymentRef}; đang chờ cổng thanh toán
+            (chế độ thử nghiệm) xác nhận.
           </p>
           {lastPaymentUrl ? (
             <a

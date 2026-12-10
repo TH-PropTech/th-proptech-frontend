@@ -252,8 +252,7 @@ export function ReviewStep({
                     Mọi thông tin cần chính xác và phản ánh đúng thực tế căn hộ.
                   </li>
                   <li>
-                    Ban quản trị (Staff) sẽ duyệt tin trong vòng tối đa 24h làm
-                    việc.
+                    Ban quản trị sẽ duyệt tin trong vòng tối đa 24h làm việc.
                   </li>
                 </ul>
               </div>

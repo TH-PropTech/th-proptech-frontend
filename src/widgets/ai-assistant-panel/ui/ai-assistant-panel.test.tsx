@@ -62,4 +62,12 @@ describe('AiAssistantPanel property card images', () => {
     expect(img.parentElement?.className).toContain('h-28')
     expect(img.parentElement?.className).toContain('w-full')
   })
+
+  it('always renders the mascot trigger without a collapse button', () => {
+    render(<AiAssistantPanel />)
+    expect(screen.queryByLabelText('Thu gọn Trợ lý ảo')).toBeNull()
+    expect(
+      screen.getByLabelText('Mở Trợ lý ảo TH-PropTech')
+    ).toBeInTheDocument()
+  })
 })

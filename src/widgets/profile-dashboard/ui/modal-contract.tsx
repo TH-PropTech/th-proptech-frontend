@@ -591,8 +591,8 @@ export function ModalContract({
               Xác thực sinh trắc học trùng khớp!
             </h3>
             <p className="text-xs text-slate-500 max-w-sm font-sans">
-              Danh tính hợp lệ. Hệ thống đang tiến hành băm mã hóa chữ ký CA của
-              bạn lên Hyperledger Fabric Ledger...
+              Danh tính hợp lệ. Hệ thống đang tiến hành tạo mã xác thực chữ ký
+              số của bạn và lưu vết chống sửa đổi...
             </p>
           </div>
         )}

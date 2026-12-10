@@ -25,8 +25,13 @@ import {
 } from '../api/payments-api'
 
 const FALLBACK_PROVIDERS: PaymentProviderOption[] = [
-  { provider: 'mock-bank', label: 'Mock Bank (sandbox)', simulation: true },
+  { provider: 'mock-bank', label: 'Mock Bank (Thử nghiệm)', simulation: true },
 ]
+
+const formatProviderLabel = (label: string): string =>
+  label
+    .replace(/\(sandbox\)/gi, '(Thử nghiệm)')
+    .replace(/provider\s+sandbox/gi, 'chế độ thử nghiệm')
 
 const vnd = (amount: number): string => `${amount.toLocaleString('vi-VN')} đ`
 
@@ -304,7 +309,9 @@ export function PaymentProviderPicker({
               <RadioGroupItem id={id} value={option.provider} />
               <ProviderVisual provider={option.provider} />
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="leading-snug">{option.label}</span>
+                <span className="leading-snug">
+                  {formatProviderLabel(option.label)}
+                </span>
                 {option.simulation ? (
                   <span
                     className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--warning)]"
