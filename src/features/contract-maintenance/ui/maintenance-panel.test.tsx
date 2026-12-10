@@ -99,13 +99,10 @@ describe('MaintenancePanel', () => {
     )
   })
 
-  it('renders a styled upload button instead of a visible native file input', async () => {
+  it('renders a styled upload control instead of a visible native file input', async () => {
     renderPanel()
-    const uploadButton = await screen.findByRole('button', {
-      name: /Thêm ảnh/i,
-    })
-    expect(uploadButton).toBeInTheDocument()
-    const fileInput = screen.getByLabelText(/Ảnh hiện trạng/i)
+    expect(await screen.findByText('Chọn ảnh')).toBeInTheDocument()
+    const fileInput = screen.getByLabelText(/Chọn ảnh/i)
     expect(fileInput).toHaveClass('sr-only')
   })
 })

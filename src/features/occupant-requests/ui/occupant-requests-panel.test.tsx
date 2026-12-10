@@ -319,7 +319,7 @@ describe('OccupantRequestsPanel', () => {
     )
     renderPanel('landlord')
     expect(
-      await screen.findByText(/Bạn đề xuất lại, Khách thuê đề xuất/)
+      await screen.findByText(/Khách thuê đề xuất .* bạn đề xuất lại/)
     ).toBeInTheDocument()
   })
 })

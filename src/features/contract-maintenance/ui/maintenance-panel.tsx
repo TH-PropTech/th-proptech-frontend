@@ -1,8 +1,8 @@
 'use client'
 
-import { useRef, useState, type FormEvent, type ReactElement } from 'react'
+import { useState, type FormEvent, type ReactElement } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { ImagePlus, Loader2, Wrench, X } from 'lucide-react'
+import { Loader2, Wrench } from 'lucide-react'
 import { uploadImages } from '@/shared/api'
 import { Button } from '@/shared/ui/button'
 import {
@@ -109,7 +109,6 @@ export function MaintenancePanel({
   })
   const [description, setDescription] = useState('')
   const [files, setFiles] = useState<File[]>([])
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
