@@ -144,7 +144,7 @@ describe('ProfileWidget', () => {
     render(<ProfileWidget />)
 
     const tenantTab = screen.getAllByRole('tab', {
-      name: /đơn thuê đã gửi/i,
+      name: /hồ sơ thuê đã gửi/i,
     })[0]!
     expect(tenantTab).toBeDefined()
     fireEvent.pointerDown(tenantTab, { button: 0, ctrlKey: false })

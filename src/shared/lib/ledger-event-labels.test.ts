@@ -48,10 +48,10 @@ describe('ledgerEventLabel', () => {
   })
 
   it('falls back when the value is empty or unusable', () => {
-    expect(ledgerEventLabel('')).toBe('Sự kiện sổ cái')
-    expect(ledgerEventLabel('   ')).toBe('Sự kiện sổ cái')
-    expect(ledgerEventLabel(null)).toBe('Sự kiện sổ cái')
-    expect(ledgerEventLabel('!!!')).toBe('Sự kiện sổ cái')
+    expect(ledgerEventLabel('')).toBe('Sự kiện lưu trữ')
+    expect(ledgerEventLabel('   ')).toBe('Sự kiện lưu trữ')
+    expect(ledgerEventLabel(null)).toBe('Sự kiện lưu trữ')
+    expect(ledgerEventLabel('!!!')).toBe('Sự kiện lưu trữ')
   })
 })
 

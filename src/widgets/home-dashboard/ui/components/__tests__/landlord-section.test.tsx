@@ -37,8 +37,8 @@ describe('LandlordSection Component - PropTech Blockchain & AI Workflow', () => 
     expect(text).toMatch(/three\.js/i)
     expect(text).toMatch(/floorplan/i)
 
-    // 2. eKYC & Direct in-person visits (no video call)
-    expect(text).toMatch(/ekyc/i)
+    // 2. Identity verification & Direct in-person visits (no video call)
+    expect(text).toMatch(/xác minh danh tính/i)
     expect(text).toMatch(/xem nhà trực tiếp/i)
 
     // 3. VNPT SmartCA, Decree 96/2024 & Hyperledger Fabric
