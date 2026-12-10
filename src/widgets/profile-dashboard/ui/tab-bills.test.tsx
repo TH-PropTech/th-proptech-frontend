@@ -78,7 +78,7 @@ describe('TabBills', () => {
     )
 
     expect(screen.getByText('Tiền thuê nhà tháng 11')).toBeDefined()
-    expect(screen.getByText('15.000.000 VND')).toBeDefined()
+    expect(screen.getByText('15.000.000 ₫')).toBeDefined()
     expect(screen.getByText('Đã thanh toán')).toBeDefined()
   })
 })

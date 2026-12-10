@@ -36,7 +36,7 @@ describe('FabricLedgerEvidenceCard', () => {
       'Đã kết nối'
     )
     expect(screen.getByTestId('fabric-ledger-status')).toHaveTextContent(
-      'confirmed-fabric'
+      'Đã lưu trữ an toàn'
     )
     expect(screen.getByTestId('fabric-block-number').textContent).toBe('#10492')
     expect(screen.getByTestId('fabric-tx-hash')).toBeDefined()

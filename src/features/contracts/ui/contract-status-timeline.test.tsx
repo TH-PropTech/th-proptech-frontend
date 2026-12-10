@@ -10,7 +10,7 @@ import type {
 describe('ContractStatusTimeline', () => {
   it('renders all 4 workflow progression steps', () => {
     render(<ContractStatusTimeline status="draft" />)
-    expect(screen.getByText('Khởi tạo dự thảo')).toBeInTheDocument()
+    expect(screen.getByText('Tạo bản nháp hợp đồng')).toBeInTheDocument()
     expect(screen.getByText('Đặt cọc bảo đảm')).toBeInTheDocument()
     expect(screen.getByText('Ký số VNPT SmartCA')).toBeInTheDocument()
     expect(screen.getByText('Hợp đồng có hiệu lực')).toBeInTheDocument()
