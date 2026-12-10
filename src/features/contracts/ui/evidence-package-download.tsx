@@ -57,7 +57,9 @@ export function EvidencePackageDownload({
         ) : (
           <Download className="h-3.5 w-3.5" />
         )}
-        {isDownloading ? 'Đang tạo gói bằng chứng...' : 'Tải gói bằng chứng'}
+        {isDownloading
+          ? 'Đang tạo hồ sơ hợp đồng...'
+          : 'Tải hồ sơ hợp đồng (ZIP)'}
       </button>
       {error ? (
         <p role="alert" className="text-xs text-[var(--danger)]">

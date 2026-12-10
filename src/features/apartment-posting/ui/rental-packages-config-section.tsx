@@ -197,14 +197,14 @@ export function RentalPackagesConfigSection({
         <div>
           <div className="flex items-center gap-2 text-primary font-semibold text-sm">
             <CalendarDays className="h-4 w-4" />
-            <span>Gói thuê linh hoạt & Chính sách cọc (Tùy chọn)</span>
+            <span>Gói thuê linh hoạt & Chính sách cọc (Không bắt buộc)</span>
           </div>
           <p className="text-xs text-muted mt-1">
             Chủ động thiết lập các gói thời hạn (3, 6, 12, 24 tháng) để tiếp cận
             nhiều đối tượng khách thuê hơn.
           </p>
           <p className="text-xs text-muted mt-1">
-            Luồng thuê: ký hợp đồng số trước, sau đó khách đặt cọc.
+            Quy trình: ký hợp đồng số trước, sau đó khách đặt cọc.
           </p>
           <p
             className="text-xs text-muted mt-1"

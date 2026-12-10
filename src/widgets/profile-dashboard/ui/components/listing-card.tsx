@@ -32,8 +32,8 @@ interface ListingCardProps {
 }
 
 const HISTORY_STATUS_LABEL: Record<LandlordApartmentItem['status'], string> = {
-  pending: 'Chờ kiểm duyệt',
-  available: 'Đang hoạt động',
+  pending: 'Chờ duyệt',
+  available: 'Đang hiển thị',
   rejected: 'Bị từ chối',
   expired: 'Ngừng hiển thị',
   unavailable: 'Ngừng hiển thị',
@@ -54,13 +54,13 @@ export function ListingCard({
       case 'available':
         return (
           <Badge className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold">
-            Đang hoạt động
+            Đang hiển thị
           </Badge>
         )
       case 'pending':
         return (
           <Badge className="bg-amber-500 hover:bg-amber-600 text-white font-semibold">
-            Chờ kiểm duyệt
+            Chờ duyệt
           </Badge>
         )
       case 'rejected':

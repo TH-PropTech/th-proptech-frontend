@@ -155,7 +155,9 @@ describe('PublicServiceCitationPanel', () => {
     await waitFor(() => {
       expect(screen.getByTestId('dvc-checklist-items')).toBeInTheDocument()
     })
-    expect(screen.getByText('Bản hợp đồng đã khóa hash')).toBeInTheDocument()
+    expect(
+      screen.getByText('Bản hợp đồng đã lưu trữ an toàn, không thể chỉnh sửa')
+    ).toBeInTheDocument()
     expect(screen.getByText('Có sẵn')).toBeInTheDocument()
     expect(screen.getByText('Đã có bằng chứng')).toBeInTheDocument()
     expect(screen.getByText('Cần hoàn tất trước khi nộp')).toBeInTheDocument()

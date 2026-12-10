@@ -410,9 +410,7 @@ export function PropertyApprovalsView(): React.ReactElement {
                       {selectedProp.address}
                     </p>
                     <p className="text-muted">
-                      <strong className="text-fg font-medium">
-                        Giá đề xuất:
-                      </strong>{' '}
+                      <strong className="text-fg font-medium">Giá thuê:</strong>{' '}
                       {selectedProp.price}
                     </p>
                     <p className="text-muted">

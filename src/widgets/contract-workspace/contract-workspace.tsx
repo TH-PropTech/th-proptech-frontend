@@ -179,7 +179,7 @@ export function ContractWorkspace({
       case 'DEPOSIT_REQUIRED':
         return 'Vui lòng thanh toán khoản tiền đặt cọc bảo đảm trước khi mở quyền ký hợp đồng.'
       case 'KYC_NOT_VERIFIED':
-        return 'Tài khoản của bạn chưa hoàn tất định danh KYC hoặc hồ sơ chưa được duyệt.'
+        return 'Tài khoản của bạn chưa xác minh danh tính hoặc hồ sơ chưa được duyệt.'
       case 'CONTENT_NOT_LOCKED':
         return 'Nội dung hợp đồng đang trong giai đoạn soạn thảo, chưa chốt khóa phiên bản.'
       case 'ALREADY_SIGNED':

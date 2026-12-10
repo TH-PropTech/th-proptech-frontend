@@ -64,8 +64,8 @@ export function ChangeRequestDialog({
         <DialogHeader>
           <DialogTitle>Yêu cầu chỉnh sửa hợp đồng</DialogTitle>
           <DialogDescription>
-            Bên còn lại phải đồng ý thì nội dung mới được cập nhật. Bạn không
-            sửa trực tiếp được hợp đồng.
+            Chủ nhà hoặc khách thuê (bên được đề nghị) phải đồng ý thì nội dung
+            mới được cập nhật. Bạn không sửa trực tiếp được hợp đồng.
           </DialogDescription>
         </DialogHeader>
 

@@ -1,7 +1,7 @@
 /** Lý do một phương thức ký chưa dùng được (mã từ backend `GET /contracts/:id/signing-methods`). */
 const SIGNING_METHOD_REASONS: Readonly<Record<string, string>> = {
   SMARTCA_KYC_REQUIRED:
-    'Tài khoản chưa có hồ sơ định danh KYC. Hãy hoàn tất KYC để ký bằng SmartCA.',
+    'Tài khoản chưa xác minh danh tính. Hãy hoàn tất xác minh danh tính để ký bằng SmartCA.',
   SMARTCA_KYC_NOT_VERIFIED:
     'Hồ sơ KYC chưa được duyệt hoặc thiếu số CCCD. SmartCA cần KYC đã duyệt.',
   SMARTCA_CERTIFICATE_INVALID:

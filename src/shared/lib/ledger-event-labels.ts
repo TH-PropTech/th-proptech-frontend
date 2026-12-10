@@ -5,12 +5,16 @@
  * of failing, which keeps new backend event families forward compatible.
  */
 
-const EVENT_FALLBACK = 'Sự kiện sổ cái'
+const EVENT_FALLBACK = 'Sự kiện lưu trữ'
 const MAX_GENERIC_LENGTH = 48
 
 const EVENT_LABELS: Record<string, string> = {
   contract_activated: 'Kích hoạt hợp đồng',
   createcontract: 'Kích hoạt hợp đồng',
+  recordcontractevent: 'Ghi nhận sự kiện hợp đồng',
+  recordcontractamendment: 'Ghi nhận phụ lục hợp đồng',
+  contract_termination_agreed: 'Đồng ý chấm dứt hợp đồng',
+  contract_termination_proposal: 'Đề nghị chấm dứt hợp đồng',
   deposit_paid: 'Thanh toán đặt cọc',
   deposit_released: 'Giải ngân tiền cọc',
   deposit_refunded: 'Hoàn trả tiền cọc',

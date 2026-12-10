@@ -49,7 +49,7 @@ const SOURCE_ICONS: Record<
 function itemLabel(id: PublicServiceChecklist['items'][number]['id']): string {
   switch (id) {
     case 'locked-contract-copy':
-      return 'Bản hợp đồng đã khóa hash'
+      return 'Bản hợp đồng đã lưu trữ an toàn, không thể chỉnh sửa'
     case 'signing-evidence':
       return 'Bằng chứng ký số / lưu vết'
     case 'notarization-or-authentication':
@@ -350,7 +350,7 @@ export function PublicServiceCitationPanel({
         {/* Live Contract Checklist Status */}
         <div className="border-t border-[var(--border)] pt-3 space-y-2">
           <span className="text-[11px] font-semibold text-[var(--muted)] uppercase tracking-wide">
-            Đối soát hồ sơ hợp đồng hiện tại
+            Giấy tờ cần chuẩn bị cho tạm trú
           </span>
 
           {checklistState.status === 'loading' && (

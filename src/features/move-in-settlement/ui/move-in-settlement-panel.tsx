@@ -1,5 +1,6 @@
 'use client'
 
+import { formatIsoDateTime } from '@/shared/lib/format-date-time'
 import { useState, type ReactElement } from 'react'
 import { ClipboardList, Loader2 } from 'lucide-react'
 import type {
@@ -178,7 +179,7 @@ export function MoveInSettlementPanel({
             <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] p-3 text-xs">
               <p className="text-[var(--muted)]">
                 Mã giao dịch {paymentRequest.txRef} · hết hạn{' '}
-                {new Date(paymentRequest.expiresAt).toLocaleString('vi-VN')}
+                {formatIsoDateTime(paymentRequest.expiresAt)}
               </p>
               <a
                 href={paymentRequest.deepLink}

@@ -190,7 +190,10 @@ export function TerminationStatusCard({
                 variant="outline"
                 className="text-[11px] font-bold text-[var(--primary)] bg-[var(--surface-muted)]"
               >
-                {getTerminationStatusLabel(request.status)}
+                {getTerminationStatusLabel(
+                  request.status,
+                  request.initiatorRole
+                )}
               </Badge>
             </div>
             <p className="text-[11px] text-[var(--muted)] mt-0.5">
@@ -360,7 +363,7 @@ export function TerminationStatusCard({
             >
               <RotateCcw className="w-4 h-4 mr-1.5" />
               <span>
-                {isPendingAgreement ? 'Thu hồi đề nghị' : 'Thu hồi thông báo'}
+                {isPendingAgreement ? 'Rút lại đề nghị' : 'Rút lại thông báo'}
               </span>
             </Button>
           )}
@@ -403,7 +406,7 @@ export function TerminationStatusCard({
         className="text-xs text-[var(--muted)] border-t border-[var(--border)] pt-3"
       >
         <summary className="cursor-pointer font-medium hover:text-[var(--fg)] select-none">
-          Chi tiết kỹ thuật
+          Thông tin chi tiết
         </summary>
         <div className="mt-2.5 p-3 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)] font-mono text-[11px] space-y-1.5 break-all">
           <div>

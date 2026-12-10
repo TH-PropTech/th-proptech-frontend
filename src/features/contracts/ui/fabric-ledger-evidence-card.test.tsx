@@ -36,7 +36,7 @@ describe('FabricLedgerEvidenceCard', () => {
       'Đã kết nối'
     )
     expect(screen.getByTestId('fabric-ledger-status')).toHaveTextContent(
-      'confirmed-fabric'
+      'Đã lưu trữ an toàn'
     )
     expect(screen.getByTestId('fabric-block-number').textContent).toBe('#10492')
     expect(screen.getByTestId('fabric-tx-hash')).toBeDefined()
@@ -281,7 +281,7 @@ describe('FabricLedgerEvidenceCard tri-state verification', () => {
   it('does not offer the evidence package download on the contract page', () => {
     render(<FabricLedgerEvidenceCard contractId="ctr-1" />)
     expect(
-      screen.queryByRole('button', { name: /Tải gói bằng chứng/ })
+      screen.queryByRole('button', { name: /Tải hồ sơ hợp đồng (ZIP)/ })
     ).toBeNull()
   })
 })

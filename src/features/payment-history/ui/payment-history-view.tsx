@@ -35,7 +35,7 @@ const PROVIDER_OPTIONS = [
   { value: 'momo', label: 'MoMo (sandbox)' },
   { value: 'zalopay', label: 'ZaloPay (sandbox)' },
   { value: 'mocbank', label: 'Ví Mộc' },
-  { value: 'mock-bank', label: 'Mock Bank' },
+  { value: 'mock-bank', label: 'Ngân hàng (thử nghiệm)' },
 ]
 
 const STATUS_OPTIONS = [
@@ -302,7 +302,7 @@ export function PaymentHistoryView(): React.ReactElement {
           Lịch sử thanh toán & đối soát
         </h2>
         <p className="text-xs text-muted mt-1">
-          Mọi giao dịch qua MoMo/ZaloPay/Mock Bank/Ví Mộc trên toàn sàn.
+          Mọi giao dịch qua MoMo/ZaloPay/ngân hàng/Ví Mộc trên toàn sàn.
           &quot;Kiểm tra lại&quot;: cổng thật được hỏi trực tiếp qua API tra
           cứu, Ví Mộc/nội bộ đọc từ hệ thống.
         </p>

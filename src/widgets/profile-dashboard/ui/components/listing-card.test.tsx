@@ -115,7 +115,7 @@ describe('ListingCard', () => {
   it('shows the pending badge and no action buttons while awaiting review', () => {
     renderCard(buildItem({ status: 'pending' }))
 
-    expect(screen.getByText('Chờ kiểm duyệt')).toBeTruthy()
+    expect(screen.getByText('Chờ duyệt')).toBeTruthy()
     // Only the commission info button remains; no edit/renew actions.
     expect(
       screen.getAllByRole('button').map(b => b.getAttribute('aria-label'))

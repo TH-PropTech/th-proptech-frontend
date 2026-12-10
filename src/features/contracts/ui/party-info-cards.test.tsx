@@ -61,7 +61,7 @@ describe('PartyInfoCards', () => {
   it('displays KYC verification and signature badges accurately', () => {
     render(<PartyInfoCards landlord={mockLandlord} tenant={mockTenant} />)
 
-    expect(screen.getByText('Đã xác thực KYC')).toBeInTheDocument()
+    expect(screen.getByText('Đã xác minh danh tính')).toBeInTheDocument()
     expect(screen.getByText('Chưa hoàn tất KYC')).toBeInTheDocument()
 
     expect(screen.getByText('Đã ký xác nhận')).toBeInTheDocument()

@@ -1,3 +1,4 @@
+import { formatIsoDateTime } from '@/shared/lib/format-date-time'
 import { humanizeCode } from '@/features/contracts/lib/contract-labels'
 import { readApiErrorCode } from '@/shared/api'
 import type {
@@ -126,8 +127,7 @@ export const UTILITY_SUGGESTION_NOTES: Record<string, string> = {
 export const formatMoney = (amount: number): string =>
   `${new Intl.NumberFormat('vi-VN').format(amount)} đ`
 
-export const formatDateTime = (value: string): string =>
-  new Date(value).toLocaleString('vi-VN')
+export const formatDateTime = formatIsoDateTime
 
 export const formatDate = (value: string): string =>
   new Date(value).toLocaleDateString('vi-VN')

@@ -29,7 +29,7 @@ const ACTION_LABELS: Record<ContractFlowActionKey, string> = {
   CONSENT_DEPOSIT: 'Đồng ý thỏa thuận cọc',
   PAY_DEPOSIT: 'Thanh toán cọc',
   LOCK_CONTENT: 'Khóa nội dung hợp đồng',
-  LOCK_ARTIFACT: 'Khóa bản PDF hợp đồng',
+  LOCK_ARTIFACT: 'Chốt nội dung hợp đồng',
   COMPLETE_KYC: 'Hoàn tất định danh eKYC',
   SIGN_SMARTCA: 'Ký số VNPT SmartCA',
   SIGN_ECONSENT: 'Ký xác nhận điện tử',

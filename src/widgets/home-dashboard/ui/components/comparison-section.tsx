@@ -39,7 +39,7 @@ export function ComparisonSection(): React.ReactElement {
               {
                 feat: 'Trải nghiệm xem nhà',
                 old: 'Tốn công sức đi lại xem thực tế nhiều nơi, lịch hẹn không đồng bộ.',
-                new: 'Trải nghiệm Mô hình 3D tương tác (Three.js), nộp hồ sơ eKYC CCCD và đặt lịch xem nhà trực tiếp.',
+                new: 'Trải nghiệm Mô hình 3D tương tác (Three.js), xác minh danh tính CCCD và đặt lịch xem nhà trực tiếp.',
               },
               {
                 feat: 'Bảo mật đặt cọc & hợp đồng',

@@ -71,6 +71,7 @@ const REJECTION_REASONS = [
     value: 'INSUFFICIENT_CRITERIA',
     label: 'Chưa đáp ứng đầy đủ tiêu chí thẩm định người thuê',
   },
+  { value: 'TENANT_WITHDRAWN', label: 'Khách thuê đã rút hồ sơ' },
   { value: 'OTHER', label: 'Lý do khác' },
 ] as const
 
@@ -105,7 +106,7 @@ const KYC_BADGES: Record<
   { label: string; className: string; verified: boolean }
 > = {
   verified: {
-    label: 'Đã xác thực eKYC',
+    label: 'Đã xác minh danh tính',
     className: 'bg-success-soft text-success border-success/30',
     verified: true,
   },
@@ -664,8 +665,8 @@ function ApplicationReviewForm({
                           </strong>
                           <p className="text-muted mt-0.5 text-[11px] leading-relaxed">
                             Khi bấm chấp thuận, hệ thống sẽ tự động giữ chỗ căn
-                            hộ, sinh thỏa thuận đặt cọc và khởi tạo dự thảo Hợp
-                            đồng thuê số để hai bên ký kết.
+                            hộ, tạo thỏa thuận đặt cọc và tạo bản nháp Hợp đồng
+                            thuê số để hai bên ký kết.
                           </p>
                         </div>
                       </div>
@@ -694,7 +695,7 @@ function ApplicationReviewForm({
                           htmlFor="approve-note"
                           className="text-xs font-medium"
                         >
-                          Lời nhắn gửi khách thuê (Tùy chọn)
+                          Lời nhắn gửi khách thuê (Không bắt buộc)
                         </Label>
                         <Textarea
                           id="approve-note"
@@ -759,7 +760,7 @@ function ApplicationReviewForm({
                           htmlFor="reject-note"
                           className="text-xs font-medium"
                         >
-                          Ghi chú thêm (Tùy chọn)
+                          Ghi chú thêm (Không bắt buộc)
                         </Label>
                         <Textarea
                           id="reject-note"

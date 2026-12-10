@@ -608,7 +608,7 @@ export function ApplyStepInfo({
                   aria-hidden="true"
                   className="h-3.5 w-3.5 text-primary"
                 />
-                <span>Ghi chú & Thỏa thuận riêng (Tùy chọn)</span>
+                <span>Ghi chú & Thỏa thuận riêng (Không bắt buộc)</span>
               </Label>
               <span className="text-[10px] text-subtle">
                 {(values.notes || '').length}/{notesMaxLength} ký tự

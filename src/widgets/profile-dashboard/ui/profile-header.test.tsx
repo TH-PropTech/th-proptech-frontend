@@ -85,7 +85,7 @@ describe('ProfileHeader', () => {
 
   it('badge KYC không bị xuống dòng giữa chữ', () => {
     render(<ProfileHeader profile={makeProfile()} />)
-    const badge = screen.getByText(/Đã xác minh KYC/).closest('div')
+    const badge = screen.getByText(/Đã xác minh danh tính/).closest('div')
     expect(badge?.className).toContain('whitespace-nowrap')
     expect(badge?.className).toContain('shrink-0')
   })

@@ -155,7 +155,7 @@ export function TabMyListings(): React.ReactElement {
         <div>
           <h2 className="text-xl font-bold text-fg flex items-center gap-2">
             <Building className="h-5 w-5 text-primary animate-pulse" />
-            Danh sách bài đăng của tôi
+            Danh sách tin đăng của tôi
           </h2>
           <p className="text-sm text-muted">
             Quản lý các tin đăng cho thuê căn hộ, theo dõi trạng thái duyệt và

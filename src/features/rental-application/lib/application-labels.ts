@@ -4,6 +4,8 @@ const REASON_LABELS: Record<string, string> = {
   PROPERTY_UNAVAILABLE: 'Căn hộ đã có người thuê/giữ chỗ',
   PET_POLICY_VIOLATION: 'Không phù hợp chính sách thú cưng',
   INSUFFICIENT_CRITERIA: 'Chưa đáp ứng tiêu chí',
+  OCCUPANCY_EXCEEDED: 'Vượt quá số người ở cho phép',
+  TENANT_WITHDRAWN: 'Khách thuê đã rút hồ sơ',
   OTHER: 'Lý do khác',
 }
 

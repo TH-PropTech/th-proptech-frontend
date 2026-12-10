@@ -13,7 +13,7 @@ export function TabTenantApplications(): React.ReactElement {
           <span>Quản lý giao dịch thuê</span>
         </div>
         <h2 className="font-display text-xl font-bold text-fg">
-          Hồ sơ đặt thuê của tôi
+          Hồ sơ thuê của tôi
         </h2>
         <p className="text-xs text-muted">
           Theo dõi trạng thái duyệt từ chủ nhà và truy cập hợp đồng số khi được

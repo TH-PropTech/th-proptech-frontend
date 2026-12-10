@@ -102,7 +102,7 @@ export function MediaStep({ form }: MediaStepProps): React.ReactElement {
                 <ImagePlus className="h-8 w-8" />
               </div>
               <p className="text-sm font-semibold text-fg">
-                Click để chọn ảnh từ máy tính hoặc kéo thả vào đây
+                Bấm để chọn ảnh từ máy tính hoặc kéo thả vào đây
               </p>
               <p className="text-xs text-muted">
                 Hỗ trợ định dạng JPG, PNG, WEBP tối đa {MAX_IMAGE_MB}MB/ảnh, mỗi

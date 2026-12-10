@@ -51,9 +51,11 @@ const TEMPLATE_LABELS: Record<string, string> = {
 }
 
 const LEDGER_STATUS_LABELS: Record<string, string> = {
+  'not-requested': 'Chưa yêu cầu ghi nhận',
   pending: 'Đang chờ',
   processing: 'Đang xử lý',
   confirmed: 'Đã xác nhận',
+  'confirmed-fabric': 'Đã lưu trữ an toàn',
   'failed-retryable': 'Lỗi, đang thử lại',
   'failed-terminal': 'Thất bại',
 }

@@ -244,7 +244,7 @@ export function DetailsStep({ form }: DetailsStepProps): React.ReactElement {
         </div>
         <p className="text-xs text-muted-foreground">
           Hồ sơ thuê và yêu cầu thêm người ở không vượt quá số này. Để trống thì
-          theo cấu hình luồng thuê của bạn.
+          nếu không giới hạn số người ở.
         </p>
         {errors.maxOccupants && (
           <p className="text-xs text-destructive">

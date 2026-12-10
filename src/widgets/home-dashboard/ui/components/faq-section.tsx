@@ -33,7 +33,7 @@ export function FaqSection(): React.ReactElement {
             },
             {
               q: 'Quy trình đặt lịch xem nhà trực tiếp diễn ra như thế nào?',
-              a: 'Sau khi trải nghiệm mô hình 3D và tìm được căn hộ ưng ý, bạn nộp hồ sơ thuê kèm xác thực eKYC CCCD và chọn ngày giờ thuận tiện. Hệ thống sẽ tự động gửi thông báo tới chủ nhà để thẩm định và phê duyệt lịch hẹn xem căn hộ trực tiếp.',
+              a: 'Sau khi trải nghiệm mô hình 3D và tìm được căn hộ ưng ý, bạn nộp hồ sơ thuê kèm xác minh danh tính CCCD và chọn ngày giờ thuận tiện. Hệ thống sẽ tự động gửi thông báo tới chủ nhà để thẩm định và phê duyệt lịch hẹn xem căn hộ trực tiếp.',
             },
             {
               q: 'Khách thuê có phải trả phí môi giới hay phí dịch vụ nền tảng không?',

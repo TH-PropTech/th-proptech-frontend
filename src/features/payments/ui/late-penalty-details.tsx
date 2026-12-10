@@ -107,7 +107,7 @@ export function WaivePenaltyControl({
         variant="secondary"
         onClick={() => setOpen(true)}
       >
-        Miễn khoản phạt
+        Miễn lãi chậm trả
       </Button>
     )
   }

@@ -163,7 +163,7 @@ export function PaymentSchedulePanel({
           </p>
         </div>
         <span className="rounded-full bg-warning/10 px-2.5 py-1 text-[11px] font-semibold text-warning">
-          Mô phỏng sandbox
+          Thử nghiệm
         </span>
       </header>
 

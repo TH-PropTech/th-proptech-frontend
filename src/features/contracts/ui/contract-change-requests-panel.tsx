@@ -259,7 +259,11 @@ export function ContractChangeRequestsPanel({
                 đề nghị
               </span>
               <Badge variant="outline">
-                {CHANGE_REQUEST_STATUS_LABELS[item.status]}
+                {item.status === 'pending-counterparty'
+                  ? item.requestedRole === 'tenant'
+                    ? 'Chờ chủ nhà phản hồi'
+                    : 'Chờ khách thuê phản hồi'
+                  : CHANGE_REQUEST_STATUS_LABELS[item.status]}
               </Badge>
             </div>
             <ul className="space-y-1">

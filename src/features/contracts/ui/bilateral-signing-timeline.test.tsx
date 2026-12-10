@@ -243,7 +243,7 @@ describe('BilateralSigningTimeline', () => {
     expect(screen.queryByText('—')).not.toBeInTheDocument()
   })
 
-  it('shows serial and transaction for a SmartCA signature and a fallback when the time is missing', () => {
+  it('shows valid digital signature label for a SmartCA signature and a fallback when the time is missing', () => {
     render(
       <BilateralSigningTimeline
         tenant={{
@@ -262,7 +262,8 @@ describe('BilateralSigningTimeline', () => {
     expect(screen.getByTestId('signing-method-label')).toHaveTextContent(
       'VNPT SmartCA'
     )
-    expect(screen.getByText('SERIAL-001')).toBeInTheDocument()
+    expect(screen.getByText('Chữ ký số hợp lệ')).toBeInTheDocument()
+    expect(screen.queryByText('SERIAL-001')).not.toBeInTheDocument()
     expect(screen.getByText('Đã ghi nhận')).toBeInTheDocument()
   })
 })

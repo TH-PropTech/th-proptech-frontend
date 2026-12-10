@@ -146,7 +146,7 @@ export function BlockchainVerifyBadge({
 
           <div className="p-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--border)]">
             <span className="text-[11px] uppercase font-bold text-[var(--muted)] block">
-              Trạng thái lưu vết
+              Trạng thái ghi nhận
             </span>
             <span className="font-medium text-[var(--primary)] text-[11px] uppercase">
               {ledger?.status || 'Chưa ghi nhận'}

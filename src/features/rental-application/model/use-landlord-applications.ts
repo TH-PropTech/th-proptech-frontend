@@ -65,7 +65,7 @@ export function useLandlordApplications() {
       const isAccepted = updatedApp.status === 'accepted'
       toast.success(
         isAccepted
-          ? 'Đã chấp thuận hồ sơ thuê! Hệ thống đã khởi tạo dự thảo hợp đồng.'
+          ? 'Đã chấp thuận hồ sơ thuê! Hệ thống đã tạo bản nháp hợp đồng.'
           : 'Đã từ chối hồ sơ thuê.'
       )
       queryClient.invalidateQueries({

@@ -15,6 +15,7 @@ import type {
   ContractFlowView,
   ContractStatus,
 } from '../api/contracts-api'
+import { getContractStatusLabel } from '../lib/contract-labels'
 
 export interface ContractStatusTimelineProps {
   status: ContractStatus
@@ -88,7 +89,7 @@ export function ContractStatusTimeline({
 
   const draftStep: TimelineStep = {
     id: 'step-draft',
-    title: 'Khởi tạo dự thảo',
+    title: 'Tạo bản nháp hợp đồng',
     description: 'Soạn thảo và chốt nội dung pháp lý',
     state: isDraft ? 'current' : 'completed',
     icon: FileText,
@@ -138,7 +139,7 @@ export function ContractStatusTimeline({
 
   const ledgerStep: TimelineStep = {
     id: 'step-ledger',
-    title: 'Lưu vết & Kích hoạt',
+    title: 'Hợp đồng có hiệu lực',
     description: isTerminated
       ? 'Hợp đồng đã chấm dứt'
       : isFullySignedPendingDeposit
@@ -178,7 +179,7 @@ export function ContractStatusTimeline({
         </h4>
         <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--primary)]">
           <Clock className="w-3.5 h-3.5" />
-          <span className="uppercase">{status}</span>
+          <span className="uppercase">{getContractStatusLabel(status)}</span>
         </div>
       </div>
 
