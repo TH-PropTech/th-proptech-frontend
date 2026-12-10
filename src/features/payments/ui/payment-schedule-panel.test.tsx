@@ -26,7 +26,11 @@ describe('PaymentSchedulePanel', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.providers.mockResolvedValue([
-      { provider: 'mock-bank', label: 'Mock Bank (sandbox)', simulation: true },
+      {
+        provider: 'mock-bank',
+        label: 'Ngân hàng (thử nghiệm)',
+        simulation: true,
+      },
     ])
   })
 
@@ -38,7 +42,7 @@ describe('PaymentSchedulePanel', () => {
     await waitFor(() =>
       expect(screen.getByText(/Chưa có kỳ thanh toán/i)).toBeTruthy()
     )
-    expect(screen.getByText(/Chế độ thử nghiệm/i)).toBeTruthy()
+    expect(screen.getByText(/Thử nghiệm/i)).toBeTruthy()
   })
 
   it('refreshes the schedule when returning to the tab', async () => {
@@ -207,7 +211,7 @@ describe('PaymentSchedulePanel', () => {
       expect(breakdown.textContent).toContain('5.000.000 đ × 10%/năm × 20 ngày')
       expect(screen.getByRole('button', { name: 'Thanh toán' })).toBeTruthy()
       expect(
-        screen.queryByRole('button', { name: 'Miễn khoản phạt' })
+        screen.queryByRole('button', { name: 'Miễn lãi chậm trả' })
       ).toBeNull()
     })
 
@@ -219,7 +223,7 @@ describe('PaymentSchedulePanel', () => {
       )
 
       fireEvent.click(
-        await screen.findByRole('button', { name: 'Miễn khoản phạt' })
+        await screen.findByRole('button', { name: 'Miễn lãi chậm trả' })
       )
       expect(screen.queryByRole('button', { name: 'Thanh toán' })).toBeNull()
       const confirm = screen.getByRole('button', { name: 'Xác nhận miễn' })
@@ -247,7 +251,7 @@ describe('PaymentSchedulePanel', () => {
       )
 
       fireEvent.click(
-        await screen.findByRole('button', { name: 'Miễn khoản phạt' })
+        await screen.findByRole('button', { name: 'Miễn lãi chậm trả' })
       )
       fireEvent.change(screen.getByLabelText('Lý do miễn'), {
         target: { value: 'ok' },
@@ -279,7 +283,7 @@ describe('PaymentSchedulePanel', () => {
       await screen.findByText('Tiền thuê tháng 01/2030')
       expect(screen.queryByText(/Landlord platform commission/)).toBeNull()
       expect(
-        screen.queryByRole('button', { name: 'Miễn khoản phạt' })
+        screen.queryByRole('button', { name: 'Miễn lãi chậm trả' })
       ).toBeNull()
     })
 

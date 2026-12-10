@@ -664,7 +664,7 @@ export function ContractDocumentViewer({
                   className="h-4 w-4 text-[var(--primary)]"
                   aria-hidden="true"
                 />
-                Chi tiết kỹ thuật và căn cứ pháp lý
+                Thông tin chi tiết và căn cứ pháp lý
               </span>
               <ChevronDown
                 className="h-4 w-4 text-[var(--muted)] transition-transform group-open:rotate-180"
@@ -891,7 +891,8 @@ export function ContractDocumentViewer({
                   </div>
                   {parties?.landlord?.kycStatus === 'verified' && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--success)]">
-                      <ShieldCheck className="w-3.5 h-3.5" /> Đã xác thực eKYC
+                      <ShieldCheck className="w-3.5 h-3.5" /> Đã xác minh danh
+                      tính
                     </span>
                   )}
                 </div>
@@ -934,7 +935,8 @@ export function ContractDocumentViewer({
                   </div>
                   {parties?.tenant?.kycStatus === 'verified' && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--success)]">
-                      <ShieldCheck className="w-3.5 h-3.5" /> Đã xác thực eKYC
+                      <ShieldCheck className="w-3.5 h-3.5" /> Đã xác minh danh
+                      tính
                     </span>
                   )}
                 </div>

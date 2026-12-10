@@ -131,16 +131,9 @@ function SignedDetails({
         )}
       </DetailRow>
       {party.certificateSerial ? (
-        <DetailRow label="Serial chứng thư:">
-          <span className="font-mono text-[10px]">
-            {party.certificateSerial}
-          </span>
-        </DetailRow>
-      ) : null}
-      {party.providerTransactionId ? (
-        <DetailRow label="Mã giao dịch:">
-          <span className="font-mono text-[10px]">
-            {truncateHash(party.providerTransactionId)}
+        <DetailRow label="Chữ ký số:">
+          <span className="text-[11px] font-medium text-[var(--success)]">
+            Chữ ký số hợp lệ
           </span>
         </DetailRow>
       ) : null}
@@ -270,7 +263,7 @@ export function BilateralSigningTimeline({
             <div className="space-y-1 text-[11px] text-[var(--muted)] pt-1 border-t border-[var(--border)]">
               {tenant.maskedCccd && (
                 <div className="flex items-center justify-between">
-                  <span>CCCD / KYC:</span>
+                  <span>CCCD:</span>
                   <span className="font-mono text-[var(--fg)]">
                     {tenant.maskedCccd}
                   </span>
@@ -347,7 +340,7 @@ export function BilateralSigningTimeline({
             <div className="space-y-1 text-[11px] text-[var(--muted)] pt-1 border-t border-[var(--border)]">
               {landlord.maskedCccd && (
                 <div className="flex items-center justify-between">
-                  <span>CCCD / KYC:</span>
+                  <span>CCCD:</span>
                   <span className="font-mono text-[var(--fg)]">
                     {landlord.maskedCccd}
                   </span>

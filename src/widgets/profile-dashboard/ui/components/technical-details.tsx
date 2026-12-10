@@ -15,7 +15,7 @@ interface TechnicalDetailsProps {
  * đóng mặc định kèm nút sao chép. Bảng chính chỉ hiện chuỗi rút gọn.
  */
 export function TechnicalDetails({
-  label = 'Chi tiết kỹ thuật',
+  label = 'Thông tin chi tiết',
   value,
   className = '',
 }: TechnicalDetailsProps): React.ReactElement {

@@ -186,64 +186,25 @@ export function MaintenancePanel({
               className={FIELD_CLASS}
             />
           </label>
-          <div className="space-y-1.5 text-xs">
-            <label
-              htmlFor="maintenance-images-input"
-              className="block font-medium text-[var(--fg)]"
-            >
-              Ảnh hiện trạng (tối đa {MAINTENANCE_MAX_IMAGES})
-            </label>
-            <input
-              ref={fileInputRef}
-              id="maintenance-images-input"
-              type="file"
-              accept="image/jpeg,image/png"
-              multiple
-              onChange={event => {
-                setFiles(Array.from(event.target.files ?? []))
-                event.target.value = ''
-              }}
-              className="sr-only"
-            />
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="secondary"
-                size="sm"
-                className="min-h-10 gap-1.5"
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <ImagePlus className="h-4 w-4" aria-hidden="true" />
-                <span>Thêm ảnh</span>
-              </Button>
+          <div className="text-xs">
+            Ảnh hiện trạng (tối đa {MAINTENANCE_MAX_IMAGES})
+            <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-md border border-[var(--border)] px-3 py-2">
+              <span className="font-semibold">Chọn ảnh</span>
               <span className="text-[var(--muted)]">
                 {files.length > 0
                   ? `Đã chọn ${files.length} ảnh`
-                  : 'Chưa chọn ảnh nào'}
+                  : 'Chưa chọn ảnh'}
               </span>
-            </div>
-            {files.length > 0 ? (
-              <ul className="flex flex-wrap gap-1.5 pt-1">
-                {files.map((file, index) => (
-                  <li
-                    key={`${file.name}-${index}`}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] text-[var(--fg)]"
-                  >
-                    <span className="max-w-[160px] truncate">{file.name}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFiles(prev => prev.filter((_, i) => i !== index))
-                      }
-                      aria-label={`Xóa ${file.name}`}
-                      className="rounded-full p-0.5 text-[var(--muted)] hover:text-[var(--danger)]"
-                    >
-                      <X className="h-3 w-3" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+              <input
+                type="file"
+                accept="image/jpeg,image/png"
+                multiple
+                className="sr-only"
+                onChange={event =>
+                  setFiles(Array.from(event.target.files ?? []))
+                }
+              />
+            </label>
           </div>
           {files.length > MAINTENANCE_MAX_IMAGES ? (
             <p className="text-xs text-[var(--danger)]">

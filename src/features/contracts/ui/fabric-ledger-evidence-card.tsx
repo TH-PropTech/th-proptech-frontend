@@ -18,6 +18,7 @@ import {
   resolveIntegrityState,
   type VerificationLayerState,
 } from '../lib/ledger-evidence-view'
+import { getLedgerStatusLabel } from '../lib/contract-labels'
 import { HelpTip } from './help-tip'
 import {
   IntegrityLayersResult,
@@ -62,7 +63,6 @@ function formatDate(dateStr?: string | null): string {
       day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
-      second: '2-digit',
     })
   } catch {
     return dateStr
@@ -221,7 +221,7 @@ export function FabricLedgerEvidenceCard({
           data-testid="fabric-ledger-status"
           className="font-mono font-bold text-[var(--fg)]"
         >
-          {status}
+          {status ? getLedgerStatusLabel(status) : 'Không xác định'}
         </span>
       </div>
 
@@ -338,8 +338,8 @@ export function FabricLedgerEvidenceCard({
               onClick={handleCopyHash}
               data-testid="copy-hash-btn"
               className="p-1.5 rounded bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--surface-muted)] text-[var(--muted)] hover:text-[var(--fg)] shrink-0 transition-colors"
-              title="Sao chép mã băm"
-              aria-label="Sao chép mã băm"
+              title="Sao chép mã xác thực"
+              aria-label="Sao chép mã xác thực"
             >
               {copiedHash ? (
                 <Check className="w-3.5 h-3.5 text-[var(--success)]" />

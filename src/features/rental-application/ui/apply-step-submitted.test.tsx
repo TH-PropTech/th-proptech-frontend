@@ -43,7 +43,7 @@ describe('ApplyStepSubmitted Component', () => {
     )
 
     expect(
-      screen.getByText('Hồ sơ đặt thuê đã được gửi thành công')
+      screen.getByText('Hồ sơ thuê đã được gửi thành công')
     ).toBeInTheDocument()
     expect(screen.getByText('#HS-998877')).toBeInTheDocument()
     expect(screen.getByText('Đang chờ chủ nhà phản hồi')).toBeInTheDocument()

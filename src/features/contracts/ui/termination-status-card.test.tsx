@@ -87,7 +87,7 @@ describe('TerminationStatusCard', () => {
 
     expect(screen.getByTestId('termination-status-card')).toBeInTheDocument()
     expect(screen.getByText('Thỏa thuận chấm dứt')).toBeInTheDocument()
-    expect(screen.getByText('Chờ bên còn lại phản hồi')).toBeInTheDocument()
+    expect(screen.getByText('Chờ chủ nhà phản hồi')).toBeInTheDocument()
     expect(screen.getByText('Khách thuê')).toBeInTheDocument()
     expect(screen.getByText('01/12/2026')).toBeInTheDocument()
     expect(screen.getByTestId('termination-reason-text')).toHaveTextContent(
@@ -147,7 +147,7 @@ describe('TerminationStatusCard', () => {
       )
 
       const withdrawBtn = screen.getByTestId('termination-cancel-btn')
-      expect(withdrawBtn).toHaveTextContent('Thu hồi thông báo')
+      expect(withdrawBtn).toHaveTextContent('Rút lại thông báo')
       fireEvent.click(withdrawBtn)
       expect(onCancel).toHaveBeenCalledWith('req-unilateral-1')
     })
@@ -207,7 +207,7 @@ describe('TerminationStatusCard', () => {
       )
 
       expect(screen.getByTestId('termination-cancel-btn')).toHaveTextContent(
-        'Thu hồi đề nghị'
+        'Rút lại đề nghị'
       )
     })
   })

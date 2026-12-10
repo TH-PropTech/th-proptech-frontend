@@ -72,7 +72,7 @@ export function TransactionTimeline({
             Dòng thời gian giao dịch
           </h2>
           <p className="mt-1 text-xs text-muted">
-            Chỉ hiển thị sự kiện đã làm sạch cho participant.
+            Chỉ hiển thị sự kiện đã làm sạch cho các bên.
           </p>
         </div>
         <Button

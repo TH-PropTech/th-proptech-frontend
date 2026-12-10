@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactElement } from 'react'
 import { ClipboardList, Loader2, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
+import { formatDateTime } from '@/shared/lib/format-date-time'
 import {
   MeterPhotoField,
   getMissingMeterPhotoErrors,
@@ -60,6 +61,9 @@ const dayStart = (iso: string): string =>
 const todayEnd = (): string =>
   `${toLocalInput(new Date().toISOString()).slice(0, 10)}T23:59`
 
+const isNonNegative = (value: string): boolean =>
+  value.trim() !== '' && Number(value) >= 0
+
 export function MoveOutHandoverForm({
   busy,
   initial,
@@ -95,11 +99,28 @@ export function MoveOutHandoverForm({
       current.map((item, i) => (i === index ? { ...item, ...patch } : item))
     )
 
+  const [formError, setFormError] = useState<string | null>(null)
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault()
     const missing = getMissingMeterPhotoErrors(photos)
     setPhotoErrors(missing)
-    if (Object.keys(missing).length > 0) return
+    const incomplete =
+      !handedBackAt ||
+      METER_FIELDS.some(field => !isNonNegative(meters[field.key])) ||
+      items.some(item => !item.name.trim() || !isNonNegative(item.quantity))
+    const outOfRange =
+      Boolean(handedBackAt) &&
+      ((moveInHandedOverAt && handedBackAt < dayStart(moveInHandedOverAt)) ||
+        handedBackAt > todayEnd())
+    setFormError(
+      incomplete
+        ? 'Vui lòng điền đủ các mục bắt buộc và nhập số hợp lệ.'
+        : outOfRange
+          ? 'Thời gian trả nhà phải sau lúc nhận nhà và không được ở tương lai.'
+          : null
+    )
+    if (incomplete || outOfRange || Object.keys(missing).length > 0) return
     const trimmedNotes = notes.trim()
     onSubmit({
       handedBackAt: new Date(handedBackAt).toISOString(),
@@ -119,6 +140,7 @@ export function MoveOutHandoverForm({
 
   return (
     <form
+      noValidate
       onSubmit={handleSubmit}
       aria-label="Biên bản trả nhà"
       className="grid gap-3 sm:grid-cols-2"
@@ -126,7 +148,6 @@ export function MoveOutHandoverForm({
       <label className="text-xs sm:col-span-2">
         Thời gian trả nhà
         <input
-          required
           type="datetime-local"
           min={moveInHandedOverAt ? dayStart(moveInHandedOverAt) : undefined}
           max={todayEnd()}
@@ -134,6 +155,11 @@ export function MoveOutHandoverForm({
           onChange={event => setHandedBackAt(event.target.value)}
           className={FIELD_CLASS}
         />
+        {handedBackAt ? (
+          <span className="text-[var(--muted)]">
+            Đã chọn: {formatDateTime(handedBackAt)}
+          </span>
+        ) : null}
       </label>
       {METER_FIELDS.map(field => (
         <label key={field.key} className="text-xs">
@@ -184,7 +210,7 @@ export function MoveOutHandoverForm({
         </legend>
         {items.length === 0 ? (
           <p className="text-xs text-[var(--muted)]">
-            Chưa có dòng nào. Thêm từng món đối chiếu với biên bản nhận nhà.
+            Chưa có thiết bị nào. Thêm từng món đối chiếu với biên bản nhận nhà.
           </p>
         ) : null}
         {items.map((item, index) => (
@@ -274,7 +300,7 @@ export function MoveOutHandoverForm({
           }
         >
           <Plus className="h-4 w-4" />
-          Thêm tài sản
+          Thêm thiết bị
         </Button>
       </fieldset>
       <label className="text-xs sm:col-span-2">
@@ -287,13 +313,18 @@ export function MoveOutHandoverForm({
         />
       </label>
       <UtilitySettlementNote rates={utilityRates} />
+      {formError ? (
+        <p role="alert" className="text-xs text-[var(--danger)] sm:col-span-2">
+          {formError}
+        </p>
+      ) : null}
       <Button type="submit" disabled={busy} className="min-h-11 sm:col-span-2">
         {busy ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : (
           <ClipboardList className="h-4 w-4" />
         )}
-        {initial ? 'Sửa biên bản trả nhà' : 'Ghi biên bản trả nhà'}
+        {initial ? 'Sửa biên bản trả nhà' : 'Lưu biên bản trả nhà'}
       </Button>
     </form>
   )

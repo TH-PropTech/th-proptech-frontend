@@ -34,7 +34,7 @@ interface ApartmentPostingFormProps {
 const STEPS = [
   { id: 1, name: 'Vị trí & Dự án' },
   { id: 2, name: 'Thông tin mô tả' },
-  { id: 3, name: 'Hình ảnh & VR' },
+  { id: 3, name: 'Hình ảnh' },
   { id: 4, name: 'Xác nhận & Gửi' },
 ]
 
@@ -154,7 +154,7 @@ export function ApartmentPostingForm({
     if (fieldsToValidate.length > 0) {
       const isValid = await trigger(fieldsToValidate)
       if (!isValid) {
-        toast.error('Vui lòng hoàn thành chính xác các trường bắt buộc (*)')
+        toast.error('Vui lòng điền đủ các mục có dấu (*)')
         return
       }
     }
@@ -178,7 +178,7 @@ export function ApartmentPostingForm({
     }
     setIsSubmitting(true)
     const toastId = toast.loading(
-      mode === 'edit' ? 'Đang cập nhật bài đăng...' : 'Đang tạo bài đăng mới...'
+      mode === 'edit' ? 'Đang cập nhật tin đăng...' : 'Đang tạo tin đăng mới...'
     )
 
     try {
@@ -318,9 +318,7 @@ export function ApartmentPostingForm({
               onBack={handlePrev}
               isSubmitting={isSubmitting}
               submitButtonText={
-                mode === 'edit'
-                  ? 'Nộp lại & Yêu cầu duyệt'
-                  : 'Gửi bài đăng chờ duyệt'
+                mode === 'edit' ? 'Nộp lại & Yêu cầu duyệt' : 'Gửi tin để duyệt'
               }
             />
           )}

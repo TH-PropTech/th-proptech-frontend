@@ -258,7 +258,7 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
                           : b.dueDate}
                       </TableCell>
                       <TableCell className="p-4 font-bold text-fg text-sm border-none">
-                        {b.amount.toLocaleString('vi-VN')} VND
+                        {b.amount.toLocaleString('vi-VN')} ₫
                       </TableCell>
                       <TableCell className="p-4 border-none">
                         <Badge
@@ -289,7 +289,7 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
                             {b.txHash && (
                               <TechnicalDetails
                                 value={b.txHash}
-                                label="Mã băm lưu vết"
+                                label="Mã xác thực lưu vết"
                               />
                             )}
                           </div>

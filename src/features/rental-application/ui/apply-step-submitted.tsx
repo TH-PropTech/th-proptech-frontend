@@ -246,7 +246,7 @@ export function ApplyStepSubmitted({
             ? 'Hợp đồng thuê đã sẵn sàng để xem và ký'
             : application.status === 'accepted'
               ? 'Hồ sơ thuê đã được chấp thuận'
-              : 'Hồ sơ đặt thuê đã được gửi thành công'}
+              : 'Hồ sơ thuê đã được gửi thành công'}
         </h2>
         <p className="mx-auto mt-1.5 max-w-lg text-xs leading-relaxed text-muted">
           {isContractReady

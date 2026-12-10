@@ -53,7 +53,7 @@ async function fillAndSubmit(): Promise<void> {
   fireEvent.change(inputs[2] as HTMLInputElement, { target: { value: '30' } })
   fireEvent.change(inputs[3] as HTMLInputElement, { target: { value: '2' } })
   await attachMeterPhotos()
-  fireEvent.click(screen.getByRole('button', { name: 'Ghi biên bản trả nhà' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Lưu biên bản trả nhà' }))
 }
 
 const renderSection = (
@@ -152,7 +152,7 @@ describe('MoveOutHandoverSection', () => {
       })
       await screen.findByAltText(attachedAlt)
       fireEvent.click(
-        screen.getByRole('button', { name: 'Ghi biên bản trả nhà' })
+        screen.getByRole('button', { name: 'Lưu biên bản trả nhà' })
       )
       expect(api.recordMoveOutHandover).not.toHaveBeenCalled()
       expect(screen.getByRole('alert').textContent).toBe(message)

@@ -101,7 +101,7 @@ describe('LandlordReceiptsPanel', () => {
     )
 
     await waitFor(() =>
-      expect(screen.getByText('5.000.000 đ')).toBeInTheDocument()
+      expect(screen.getByText('5.000.000 ₫')).toBeInTheDocument()
     )
   })
 

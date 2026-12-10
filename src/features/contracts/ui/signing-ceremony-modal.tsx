@@ -196,7 +196,7 @@ export function SigningCeremonyModal({
                   </div>
                   <p className="text-[11px] text-[var(--muted)] leading-relaxed">
                     Quy trình ký kết tuân thủ nghị định về giao dịch điện tử
-                    trong chế độ thử nghiệm.
+                    trong môi trường thử nghiệm công nghệ bất động sản.
                   </p>
                   <ul className="space-y-1.5 pl-1 text-[11px]">
                     <li className="flex items-start gap-1.5">
@@ -216,7 +216,8 @@ export function SigningCeremonyModal({
                     <li className="flex items-start gap-1.5">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[var(--success)] shrink-0 mt-0.5" />
                       <span>
-                        Hồ sơ định danh KYC của bạn đã được kiểm duyệt hợp lệ.
+                        Hồ sơ xác minh danh tính của bạn đã được kiểm duyệt hợp
+                        lệ.
                       </span>
                     </li>
                   </ul>

@@ -16,7 +16,7 @@ import {
 
 const BENEFITS = [
   'Đăng tin căn hộ nhanh chóng, tích hợp Mô hình 3D tương tác (Interactive 3D Walkthrough) & Công cụ thiết kế layout căn hộ (Floorplan 3D Editor / Design Requests) qua Three.js',
-  'Khách trải nghiệm xem trước căn hộ qua Mô hình 3D tương tác, đặt lịch hẹn xem nhà trực tiếp và nộp Hồ sơ đăng ký thuê (Rental Application) kèm eKYC CCCD',
+  'Khách trải nghiệm xem trước căn hộ qua Mô hình 3D tương tác, đặt lịch hẹn xem nhà trực tiếp và nộp Hồ sơ thuê kèm xác minh danh tính CCCD',
   'Chủ nhà thẩm định và phê duyệt hồ sơ trên hệ thống, tạo hợp đồng điện tử chuẩn Nghị định 96/2024/NĐ-CP và ký số VNPT SmartCA',
   'Lưu vết tính toàn vẹn và chống sửa đổi trên Blockchain (Hyperledger Fabric), nhận tiền cọc an toàn và giải ngân tự động minh bạch về ví cá nhân (Non-custodial Wallet) hoặc ngân hàng',
 ]
@@ -32,7 +32,7 @@ const STEPS = [
     step: '2',
     icon: CalendarCheck,
     title: '2. Thẩm định hồ sơ & Duyệt lịch hẹn',
-    desc: 'Khách thuê xem trước mô hình 3D, đặt lịch hẹn xem nhà trực tiếp và gửi Hồ sơ thuê kèm eKYC CCCD để chủ nhà thẩm định, phê duyệt trước khi tạo hợp đồng.',
+    desc: 'Khách thuê xem trước mô hình 3D, đặt lịch hẹn xem nhà trực tiếp và gửi Hồ sơ thuê kèm xác minh danh tính CCCD để chủ nhà thẩm định, phê duyệt trước khi tạo hợp đồng.',
   },
   {
     step: '3',

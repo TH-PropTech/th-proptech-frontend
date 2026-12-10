@@ -1,5 +1,6 @@
 'use client'
 
+import { formatIsoDateTime } from '@/shared/lib/format-date-time'
 import { useState, type FormEvent, type ReactElement } from 'react'
 import { AlertTriangle, CheckCircle2, Clock, FileDown } from 'lucide-react'
 import { toast } from 'sonner'
@@ -28,8 +29,7 @@ export interface HandoverRecordViewProps {
   utilityRates?: UtilityRatesView | undefined
 }
 
-const formatDateTime = (value: string): string =>
-  new Date(value).toLocaleString('vi-VN')
+const formatDateTime = formatIsoDateTime
 
 const confirmationLabel = (confirmed: boolean): string =>
   confirmed ? 'Đã xác nhận' : 'Chưa xác nhận'
@@ -133,7 +133,7 @@ export function HandoverRecordView({
           Danh mục thiết bị, nội thất
         </p>
         {items.length === 0 ? (
-          <p className="text-[var(--muted)]">Không có dòng nào.</p>
+          <p className="text-[var(--muted)]">Chưa có thiết bị nào.</p>
         ) : (
           <ul className="mt-1 space-y-1">
             {items.map((item, index) => (
@@ -263,7 +263,7 @@ export function HandoverRecordView({
       ) : null}
       <details>
         <summary className="cursor-pointer text-[var(--muted)]">
-          Chi tiết kỹ thuật
+          Thông tin chi tiết
         </summary>
         <p className="mt-1 break-all font-mono text-[var(--muted)]">
           Mã xác thực nội dung biên bản: {handover.handoverHash}

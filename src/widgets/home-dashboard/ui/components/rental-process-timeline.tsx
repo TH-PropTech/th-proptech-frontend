@@ -36,7 +36,7 @@ export function RentalProcessTimeline(): React.ReactElement {
             {
               step: '02',
               title: 'Trải nghiệm 3D & Xem nhà trực tiếp',
-              desc: 'Khách thuê trải nghiệm xem trước không gian qua Mô hình 3D tương tác (Three.js), nộp hồ sơ thuê kèm eKYC CCCD và đặt lịch hẹn xem căn hộ trực tiếp.',
+              desc: 'Khách thuê trải nghiệm xem trước không gian qua Mô hình 3D tương tác (Three.js), nộp hồ sơ thuê kèm xác minh danh tính CCCD và đặt lịch hẹn xem căn hộ trực tiếp.',
               icon: 'M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5',
             },
             {
@@ -47,7 +47,7 @@ export function RentalProcessTimeline(): React.ReactElement {
             },
             {
               step: '04',
-              title: 'Lưu vết Blockchain & Giải ngân',
+              title: 'Xác nhận hiệu lực & Giải ngân',
               desc: 'Hợp đồng và giao dịch thanh toán được lưu vết chống sửa đổi trên Blockchain (Hyperledger Fabric), đảm bảo tính toàn vẹn và giải ngân minh bạch về ví hoặc ngân hàng.',
               icon: 'M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.751h0A11.956 11.956 0 0012 2.714z',
             },

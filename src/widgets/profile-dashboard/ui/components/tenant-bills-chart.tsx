@@ -140,7 +140,7 @@ export function TenantBillsChart({
               fill={color}
               className="hover:opacity-90 transition-opacity cursor-pointer"
             >
-              <title>{`${item.label}: ${item.amount.toLocaleString('vi-VN')} VND`}</title>
+              <title>{`${item.label}: ${item.amount.toLocaleString('vi-VN')} ₫`}</title>
             </rect>
             <text
               x={x + barWidth / 2}

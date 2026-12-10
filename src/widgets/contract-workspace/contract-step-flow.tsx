@@ -90,7 +90,7 @@ export function getStepNotes(
 
 function getNextLabel(step: ContractRouteStep, disabled: boolean): string {
   if (!disabled) return 'Tiếp tục'
-  if (step === 'document') return 'Khóa bản PDF để tiếp tục'
+  if (step === 'document') return 'Chốt nội dung hợp đồng để tiếp tục'
   if (step === 'deposit') return 'Hoàn tất đặt cọc để tiếp tục'
   if (step === 'signing') return 'Chờ đủ hai chữ ký'
   return 'Chờ ghi nhận lưu vết hợp đồng'
@@ -178,7 +178,7 @@ function ContractStepFlowView({
     signedByLandlord: data.parties.landlord.hasSigned,
     serverFlow: data.flow,
   })
-  const steps = getContractFlowSteps(data.flow)
+  const steps = getContractFlowSteps(data.flow, workspace.signerRole)
   const hasStep = steps.some(item => item.key === step)
   const stepState = getContractStepState(step, activeStep, steps)
   const isGuarded =

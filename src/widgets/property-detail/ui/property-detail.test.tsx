@@ -207,7 +207,7 @@ describe('PropertyDetail backend resource identity', () => {
       ...property,
       id: 'apt-2',
       rentalAvailabilityStatus: 'available',
-      rentalAvailabilityLabel: 'Đang trống',
+      rentalAvailabilityLabel: 'Còn trống',
     })
     view.rerender(<PropertyDetail />)
 

@@ -519,7 +519,7 @@ export function AssignmentManager({
 
           <div>
             <label className="block text-[11px] font-semibold text-muted mb-1">
-              Mã gói thuê (Tùy chọn)
+              Mã gói thuê (Không bắt buộc)
             </label>
             <input
               type="text"

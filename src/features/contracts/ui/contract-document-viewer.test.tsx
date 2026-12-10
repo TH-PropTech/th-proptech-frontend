@@ -357,7 +357,7 @@ describe('ContractDocumentViewer', () => {
     expect(screen.getByText('079******123')).toBeInTheDocument()
     expect(screen.getAllByText('Trần Thị Thuê Nhà')).toHaveLength(2)
     expect(screen.getByText('080******456')).toBeInTheDocument()
-    expect(screen.getAllByText(/Đã xác thực eKYC/i)).toHaveLength(2)
+    expect(screen.getAllByText(/Đã xác minh danh tính/i)).toHaveLength(2)
 
     // Signatures
     expect(screen.getByText(/Đại diện bên cho thuê/i)).toBeInTheDocument()

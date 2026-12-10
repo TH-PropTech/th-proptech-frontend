@@ -150,7 +150,7 @@ export function TabBlockchain({
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                       <TechnicalDetails
                         value={log.hash}
-                        label="Chi tiết kỹ thuật mã xác nhận"
+                        label="Thông tin chi tiết mã xác nhận"
                       />
                       <Badge
                         variant="outline"

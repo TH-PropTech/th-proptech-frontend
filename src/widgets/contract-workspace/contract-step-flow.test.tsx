@@ -327,7 +327,7 @@ describe('ContractStepFlow independent verification', () => {
     configureHook({ data: signedBy(true, true) })
     render(<ContractStepFlow contractId="contract-1" step="deposit" />)
     expect(
-      screen.getByRole('button', { name: /tải gói bằng chứng/i })
+      screen.getByRole('button', { name: /tải hồ sơ hợp đồng/i })
     ).toBeInTheDocument()
   })
 
@@ -335,7 +335,7 @@ describe('ContractStepFlow independent verification', () => {
     configureHook({ data: signedBy(true, false) })
     render(<ContractStepFlow contractId="contract-1" step="deposit" />)
     expect(
-      screen.queryByRole('button', { name: /tải gói bằng chứng/i })
+      screen.queryByRole('button', { name: /tải hồ sơ hợp đồng/i })
     ).toBeNull()
   })
 

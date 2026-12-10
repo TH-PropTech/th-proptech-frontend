@@ -33,7 +33,7 @@ export const CONTRACT_FLOW_STEPS = [
   {
     key: 'ledger',
     label: 'Kích hoạt',
-    shortLabel: 'Xác nhận Fabric',
+    shortLabel: 'Hợp đồng có hiệu lực',
     pathSegment: 'ledger',
   },
 ] as const satisfies readonly ContractFlowStepDefinition[]
@@ -74,7 +74,8 @@ export function isContractRouteStep(value: string): value is ContractRouteStep {
 
 /** Thứ tự bước lấy từ `flow` của server khi có, ngược lại theo luồng ký trước. */
 export function getContractFlowSteps(
-  serverFlow?: ContractFlowView | null
+  serverFlow?: ContractFlowView | null,
+  viewerRole?: 'tenant' | 'landlord' | null
 ): readonly ContractFlowStepDefinition[] {
   const order: readonly ContractRouteStep[] = serverFlow
     ? serverFlow.stages.map(stage => stage.key)
@@ -84,7 +85,10 @@ export function getContractFlowSteps(
     if (!definition) {
       throw new Error(`Unknown contract flow step: ${stepKey}`)
     }
-    return definition
+    // Chủ nhà là bên giao nhà, không phải bên nhận.
+    return definition.key === 'move-in' && viewerRole === 'landlord'
+      ? { ...definition, label: 'Bàn giao nhà', shortLabel: 'Bàn giao nhà' }
+      : definition
   })
 }
 

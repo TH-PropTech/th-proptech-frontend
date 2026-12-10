@@ -64,9 +64,9 @@ export function ContractDisputeCard({
           bước trả phòng.
         </li>
         <li>
-          Tranh chấp khác: TH-PropTech không phân xử. Tải gói bằng chứng (hợp
-          đồng đã ký, thanh toán, bàn giao, bảo trì, có mã băm để đối chiếu với
-          bản lưu vết) để gửi hòa giải ở cơ sở, UBND phường hoặc Tòa án.
+          Tranh chấp khác: TH-PropTech không phân xử. Tải hồ sơ hợp đồng (ZIP)
+          (hợp đồng đã ký, thanh toán, bàn giao, bảo trì, có mã xác thực để đối
+          chiếu) để gửi hòa giải ở cơ sở, UBND phường hoặc Tòa án.
         </li>
       </ul>
 

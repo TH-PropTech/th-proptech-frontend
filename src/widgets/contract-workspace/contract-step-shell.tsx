@@ -92,7 +92,7 @@ export function ContractStepShell({
             className="mb-2 inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-[var(--muted)] transition-colors hover:text-[var(--primary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Về không gian hợp đồng
+            Về danh sách hợp đồng
           </Link>
           <h1 className="text-lg font-bold tracking-tight">
             {currentStep?.label ?? 'Hợp đồng'}

@@ -63,11 +63,11 @@ describe('ApartmentCard availability projection', () => {
         apt={{
           ...baseApartment,
           rentalAvailabilityStatus: 'available',
-          rentalAvailabilityLabel: 'Đang trống',
+          rentalAvailabilityLabel: 'Còn trống',
         }}
       />
     )
 
-    expect(screen.getByRole('status')).toHaveTextContent('Đang trống')
+    expect(screen.getByRole('status')).toHaveTextContent('Còn trống')
   })
 })

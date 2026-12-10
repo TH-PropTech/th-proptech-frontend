@@ -640,7 +640,7 @@ describe('ContractWorkspace', () => {
       )
     })
 
-    it('đưa mã kỹ thuật vào khối "Chi tiết kỹ thuật" đóng sẵn, phần chính không rò rỉ từ cấm', async () => {
+    it('đưa mã kỹ thuật vào khối "Thông tin chi tiết" đóng sẵn, phần chính không rò rỉ từ cấm', async () => {
       render(
         <ContractWorkspace contractId="c-100" currentUserId="user-tenant" />
       )

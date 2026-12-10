@@ -126,7 +126,7 @@ export function PartyInfoCards({
             {isKycVerified ? (
               <>
                 <CheckCircle2 className="w-3 h-3 text-[var(--success)]" />
-                <span>Đã xác thực KYC</span>
+                <span>Đã xác minh danh tính</span>
               </>
             ) : (
               <>

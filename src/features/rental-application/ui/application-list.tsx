@@ -160,7 +160,7 @@ export function ApplicationList(): React.ReactElement {
                     aria-hidden="true"
                     className="h-3.5 w-3.5 text-primary"
                   />
-                  Vào ở: <strong className="text-fg">{formattedDate}</strong>
+                  Dọn vào: <strong className="text-fg">{formattedDate}</strong>
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Users

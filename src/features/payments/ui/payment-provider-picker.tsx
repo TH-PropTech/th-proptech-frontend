@@ -25,7 +25,7 @@ import {
 } from '../api/payments-api'
 
 const FALLBACK_PROVIDERS: PaymentProviderOption[] = [
-  { provider: 'mock-bank', label: 'Mock Bank (Thử nghiệm)', simulation: true },
+  { provider: 'mock-bank', label: 'Ngân hàng (thử nghiệm)', simulation: true },
 ]
 
 const formatProviderLabel = (label: string): string =>
