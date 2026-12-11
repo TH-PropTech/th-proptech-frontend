@@ -121,9 +121,14 @@ export function ReceivingStatusPanel(): React.ReactElement {
         label: 'Chưa liên kết ví',
         className: 'border-border text-muted',
       }
-    } else if (accounts.some(a => a.state !== 'active') || issues.length > 0) {
+    } else if (accounts.some(a => a.state !== 'active')) {
       health = {
         label: 'Cần chú ý',
+        className: 'border-warning/30 bg-warning/10 text-warning',
+      }
+    } else if (issues.length > 0) {
+      health = {
+        label: 'Có giao dịch cần kiểm tra',
         className: 'border-warning/30 bg-warning/10 text-warning',
       }
     } else {

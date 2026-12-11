@@ -275,8 +275,14 @@ export function PropertyApprovalsView(): React.ReactElement {
             >
               <div className="p-5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold font-display px-2.5 py-0.5 rounded bg-fg/5 text-muted uppercase">
-                    {prop.id}
+                  <span
+                    title={prop.id}
+                    className="text-[10px] font-bold font-display px-2.5 py-0.5 rounded bg-fg/5 text-muted uppercase"
+                  >
+                    #
+                    {prop.id.length > 8
+                      ? prop.id.slice(-8).toUpperCase()
+                      : prop.id}
                   </span>
                   <span
                     className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
@@ -372,8 +378,14 @@ export function PropertyApprovalsView(): React.ReactElement {
               {/* Header */}
               <div className="px-6 py-4 border-b border-line bg-surface-muted/30 flex justify-between items-center">
                 <div>
-                  <span className="text-[10px] font-bold text-primary font-display">
-                    {selectedProp.id}
+                  <span
+                    title={selectedProp.id}
+                    className="text-[10px] font-bold text-primary font-display"
+                  >
+                    #
+                    {selectedProp.id.length > 8
+                      ? selectedProp.id.slice(-8).toUpperCase()
+                      : selectedProp.id}
                   </span>
                   <h2 className="text-sm font-bold text-fg font-marketing mt-0.5">
                     {selectedProp.title}

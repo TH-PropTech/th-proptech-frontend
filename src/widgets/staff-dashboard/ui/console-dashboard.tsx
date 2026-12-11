@@ -124,6 +124,24 @@ const VIEWS_WITH_OWN_TITLE = new Set([
  * Bảng điều khiển dùng chung cho quản trị viên (`/admin`) và nhân viên (`/staff`): cùng một menu trái, nhân viên
  * chỉ thấy các mục vận hành chưa bị admin ẩn.
  */
+function formatStaffDisplayName(
+  name?: string | null,
+  isAdmin?: boolean
+): string {
+  const trimmed = name?.trim()
+  if (!trimmed) {
+    return isAdmin ? 'Quản trị viên' : 'Nhân viên vận hành'
+  }
+  const normalized = trimmed.toLowerCase()
+  if (normalized === 'nhanvien' || normalized === 'staff') {
+    return 'Nhân viên vận hành'
+  }
+  if (normalized === 'admin') {
+    return 'Quản trị viên'
+  }
+  return trimmed
+}
+
 export function ConsoleDashboard({
   initialUser,
 }: ConsoleDashboardProps): React.ReactElement {
@@ -307,8 +325,7 @@ export function ConsoleDashboard({
               </div>
               <div className="overflow-hidden">
                 <span className="text-xs font-bold text-fg block font-body leading-none truncate group-hover:text-primary transition-colors">
-                  {initialUser.name ||
-                    (isAdmin ? 'Quản trị viên' : 'Nhân viên')}
+                  {formatStaffDisplayName(initialUser.name, isAdmin)}
                 </span>
                 <span className="text-[10px] text-muted block mt-0.5 truncate">
                   {initialUser.email}
@@ -369,11 +386,11 @@ export function ConsoleDashboard({
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {isAdmin ? (
               <span className="text-[10px] font-bold text-accent-3 bg-accent-3/15 px-2.5 py-1 rounded-full border border-accent-3/30 shrink-0 whitespace-nowrap">
-                <span className="hidden sm:inline">Role: </span>Quản trị viên
+                <span className="hidden sm:inline">Vai trò: </span>Quản trị viên
               </span>
             ) : (
               <span className="text-[10px] font-bold text-accent bg-accent/15 px-2.5 py-1 rounded-full border border-accent/30 shrink-0 whitespace-nowrap">
-                <span className="hidden sm:inline">Role: </span>Nhân viên vận
+                <span className="hidden sm:inline">Vai trò: </span>Nhân viên vận
                 hành
               </span>
             )}
