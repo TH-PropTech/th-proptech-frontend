@@ -47,6 +47,40 @@ describe('ApiClient.getBlob', () => {
   })
 })
 
+describe('ApiClient.getWithTotal', () => {
+  function jsonResponse(headers: Record<string, string>): Response {
+    return new Response(JSON.stringify({ success: true, data: [1, 2] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json', ...headers },
+    })
+  }
+
+  it('returns the data together with the X-Total-Count header', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(jsonResponse({ 'X-Total-Count': '38' }))
+    )
+    const client = new ApiClient({ baseUrl: 'http://localhost:3001/api/v1' })
+
+    await expect(client.getWithTotal('/apartments')).resolves.toEqual({
+      data: [1, 2],
+      total: 38,
+    })
+  })
+
+  it('returns a null total when the header is missing or malformed', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({}))
+      .mockResolvedValueOnce(jsonResponse({ 'X-Total-Count': 'abc' }))
+    vi.stubGlobal('fetch', fetchMock)
+    const client = new ApiClient({ baseUrl: 'http://localhost:3001/api/v1' })
+
+    expect((await client.getWithTotal('/apartments')).total).toBeNull()
+    expect((await client.getWithTotal('/apartments')).total).toBeNull()
+  })
+})
+
 describe('ApiClient.put', () => {
   it('supports idempotent participant mutations', async () => {
     const fetchMock = vi.fn().mockResolvedValue(

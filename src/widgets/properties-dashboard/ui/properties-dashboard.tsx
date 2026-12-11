@@ -12,7 +12,8 @@ import { CompareModal } from './components/compare-modal'
 import { LandlordActionBar } from './components/landlord-action-bar'
 import { SavedSearchControl } from './components/saved-search-control'
 import type { SavedSearchFilters } from '@/features/saved-searches'
-import { getRentalAvailabilityPresentation } from '@/entities/properties'
+import type { ApartmentItem } from '@/entities/properties'
+import { PropertiesPagination } from './components/properties-pagination'
 import { toast } from 'sonner'
 
 export function PropertiesDashboard(): React.ReactElement {
@@ -65,9 +66,15 @@ export function PropertiesDashboard(): React.ReactElement {
     setHasMediaOnly,
     resetFilters,
     activeFiltersCount,
-    filteredApartments: matchedApartments,
+    filteredApartments,
     apartmentsError,
     isLoadingApartments,
+    page,
+    setPage,
+    totalPages,
+    totalCount,
+    onlyAvailable,
+    setOnlyAvailable,
     locationLabel,
     priceLabel,
     areaLabel,
@@ -79,29 +86,27 @@ export function PropertiesDashboard(): React.ReactElement {
     triggerSearch,
   } = usePropertiesFilters()
 
-  const [onlyAvailable, setOnlyAvailable] = React.useState(false)
-  const filteredApartments = React.useMemo(
-    () =>
-      onlyAvailable
-        ? matchedApartments.filter(
-            apt => getRentalAvailabilityPresentation(apt).status === 'available'
-          )
-        : matchedApartments,
-    [onlyAvailable, matchedApartments]
-  )
+  const resultsRef = React.useRef<HTMLElement>(null)
+  const handlePageChange = (nextPage: number): void => {
+    setPage(nextPage)
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
 
   const [isLocationModalOpen, setIsLocationModalOpen] = React.useState(false)
   const [isPriceModalOpen, setIsPriceModalOpen] = React.useState(false)
   const [isAreaModalOpen, setIsAreaOpen] = React.useState(false)
   const [isAdvancedDrawerOpen, setIsAdvancedDrawerOpen] = React.useState(false)
 
-  // Compare states
-  const [compareIds, setCompareIds] = React.useState<string[]>([])
+  // Compare states: keep the chosen apartments themselves, because the list
+  // only holds the current page and the selection must survive page changes.
+  const [compareApartments, setCompareApartments] = React.useState<
+    ApartmentItem[]
+  >([])
   const [showCompareModal, setShowCompareModal] = React.useState(false)
-
-  const compareApartments = React.useMemo(() => {
-    return filteredApartments.filter(apt => compareIds.includes(apt.id))
-  }, [compareIds, filteredApartments])
+  const compareIds = React.useMemo(
+    () => compareApartments.map(apt => apt.id),
+    [compareApartments]
+  )
 
   const savedSearchFilters = React.useMemo<SavedSearchFilters>(
     () => ({
@@ -134,17 +139,16 @@ export function PropertiesDashboard(): React.ReactElement {
     ]
   )
 
-  const handleToggleCompare = (id: string): void => {
-    setCompareIds(prev => {
-      if (prev.includes(id)) {
-        return prev.filter(item => item !== id)
-      } else {
-        if (prev.length >= 4) {
-          toast.warning('Chỉ có thể chọn tối đa 4 căn hộ để so sánh.')
-          return prev
-        }
-        return [...prev, id]
+  const handleToggleCompare = (apt: ApartmentItem): void => {
+    setCompareApartments(prev => {
+      if (prev.some(item => item.id === apt.id)) {
+        return prev.filter(item => item.id !== apt.id)
       }
+      if (prev.length >= 4) {
+        toast.warning('Chỉ có thể chọn tối đa 4 căn hộ để so sánh.')
+        return prev
+      }
+      return [...prev, apt]
     })
   }
 
@@ -214,7 +218,10 @@ export function PropertiesDashboard(): React.ReactElement {
           <SavedSearchControl filters={savedSearchFilters} />
         </>
 
-        <section className="mx-auto max-w-6xl px-6 py-12 md:px-10">
+        <section
+          ref={resultsRef}
+          className="mx-auto max-w-6xl scroll-mt-24 px-6 py-12 md:px-10"
+        >
           <div className="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div className="space-y-2">
               <span className="font-display text-xs font-bold uppercase tracking-widest text-primary">
@@ -225,7 +232,7 @@ export function PropertiesDashboard(): React.ReactElement {
                   ? onlyAvailable
                     ? 'Căn hộ còn trống'
                     : 'Căn hộ cho thuê'
-                  : `${onlyAvailable ? 'Căn hộ còn trống' : 'Căn hộ cho thuê'} (${filteredApartments.length})`}
+                  : `${onlyAvailable ? 'Căn hộ còn trống' : 'Căn hộ cho thuê'} (${totalCount})`}
               </h2>
             </div>
             <div className="flex items-center gap-3">
@@ -287,18 +294,25 @@ export function PropertiesDashboard(): React.ReactElement {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-              {filteredApartments.map(apt => (
-                <ApartmentCard
-                  key={apt.id}
-                  apt={apt}
-                  showCompareCheckbox={true}
-                  isSelected={compareIds.includes(apt.id)}
-                  onToggleCompare={() => handleToggleCompare(apt.id)}
-                  disableCompare={compareIds.length >= 4}
-                />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                {filteredApartments.map(apt => (
+                  <ApartmentCard
+                    key={apt.id}
+                    apt={apt}
+                    showCompareCheckbox={true}
+                    isSelected={compareIds.includes(apt.id)}
+                    onToggleCompare={() => handleToggleCompare(apt)}
+                    disableCompare={compareIds.length >= 4}
+                  />
+                ))}
+              </div>
+              <PropertiesPagination
+                page={page}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            </>
           )}
         </section>
       </main>
@@ -358,7 +372,7 @@ export function PropertiesDashboard(): React.ReactElement {
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <button
-              onClick={() => setCompareIds([])}
+              onClick={() => setCompareApartments([])}
               className="px-4 py-2 border border-border-strong rounded-xl text-xs font-bold text-fg/85 hover:text-danger hover:bg-surface-muted transition-all cursor-pointer"
             >
               Xóa chọn

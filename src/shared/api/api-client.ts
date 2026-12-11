@@ -116,10 +116,35 @@ export class ApiClient {
     }
   }
 
+  /**
+   * GET a list endpoint that reports its unpaginated size in `X-Total-Count`.
+   * `total` is null when the header is missing or not a plain integer.
+   */
+  async getWithTotal<TData>(
+    path: string,
+    options: RequestOptions = {}
+  ): Promise<{ data: TData; total: number | null }> {
+    const { data, response } = await this.requestWithResponse<TData>(path, {
+      ...options,
+      method: 'GET',
+    })
+    const rawTotal = response.headers.get('X-Total-Count')
+    const total =
+      rawTotal !== null && /^\d+$/.test(rawTotal) ? Number(rawTotal) : null
+    return { data, total }
+  }
+
   private async request<TData>(
     path: string,
     options: RequestOptions
   ): Promise<TData> {
+    return (await this.requestWithResponse<TData>(path, options)).data
+  }
+
+  private async requestWithResponse<TData>(
+    path: string,
+    options: RequestOptions
+  ): Promise<{ data: TData; response: Response }> {
     const { body, ...requestInit } = options
     const token = this.getAccessToken?.()
     const headers = new Headers(options.headers)
@@ -221,7 +246,7 @@ export class ApiClient {
       )
     }
 
-    return payload.data
+    return { data: payload.data, response }
   }
 }
 

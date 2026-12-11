@@ -88,24 +88,6 @@ export function matchApartmentKeyword(
   return fields.some(f => f && removeVietnameseTones(f).includes(kw))
 }
 
-function normalizeCity(city?: string): string {
-  if (!city) return ''
-  const norm = city.toLowerCase()
-  if (
-    norm.includes('hồ chí minh') ||
-    norm.includes('tp.hcm') ||
-    norm.includes('tphcm') ||
-    norm.includes('hcm') ||
-    norm.includes('sài gòn')
-  ) {
-    return 'hcm'
-  }
-  if (norm.includes('hà nội') || norm.includes('hn')) {
-    return 'hn'
-  }
-  return norm
-}
-
 export function resolveProvinceFromCity(
   city?: string | null
 ): { name: string; code: number } | null {
@@ -752,28 +734,69 @@ const AMENITY_MAP_TO_DB: Record<string, string> = {
   park: 'Công viên',
 }
 
-function amenityMatchesKey(dbAmenity: string, key: string): boolean {
-  const normAmenity = removeVietnameseTones(dbAmenity)
-  switch (key) {
-    case 'pool':
-      return normAmenity.includes('be boi') || normAmenity.includes('ho boi')
-    case 'gym':
-      return normAmenity.includes('gym')
-    case 'parking':
-      return normAmenity.includes('do xe') || normAmenity.includes('parking')
-    case 'elevator':
-      return (
-        normAmenity.includes('thang may') || normAmenity.includes('elevator')
-      )
-    case 'security':
-      return normAmenity.includes('bao ve') || normAmenity.includes('security')
-    case 'pets':
-      return normAmenity.includes('thu cung') || normAmenity.includes('pet')
-    case 'park':
-      return normAmenity.includes('cong vien') || normAmenity.includes('park')
-    default:
-      return normAmenity.includes(removeVietnameseTones(key))
+export const PROPERTIES_PAGE_SIZE = 12
+
+interface ListingFilterValues {
+  keyword: string
+  city: string
+  district: string
+  ward: string
+  street: string
+  project: string
+  minPrice: number | ''
+  maxPrice: number | ''
+  minArea: number | ''
+  maxArea: number | ''
+  bedrooms: number | 'all'
+  bathrooms: number | 'all'
+  direction: string
+  balconyDirection: string
+  furniture: string
+  moveInTime: string
+  electricity: string
+  water: string
+  internet: string
+  isVerified: boolean
+  hasMedia: boolean
+  amenities: string[]
+  onlyAvailable: boolean
+}
+
+/** Query string for GET /apartments (without page/limit). */
+function buildListingQuery(f: ListingFilterValues): string {
+  const queryParams = new URLSearchParams()
+  queryParams.append('format', 'web')
+  if (f.keyword) queryParams.append('search', f.keyword)
+  if (f.city) queryParams.append('city', f.city)
+  if (f.district && !isAllDistrict(f.district))
+    queryParams.append('district', f.district)
+  if (f.ward) queryParams.append('ward', f.ward)
+  if (f.street) queryParams.append('street', f.street)
+  if (f.project) queryParams.append('projectName', f.project)
+  if (f.minPrice !== '') queryParams.append('minPrice', String(f.minPrice))
+  if (f.maxPrice !== '') queryParams.append('maxPrice', String(f.maxPrice))
+  if (f.minArea !== '') queryParams.append('minArea', String(f.minArea))
+  if (f.maxArea !== '') queryParams.append('maxArea', String(f.maxArea))
+
+  if (f.bedrooms !== 'all') queryParams.append('bedrooms', String(f.bedrooms))
+  if (f.bathrooms !== 'all')
+    queryParams.append('bathrooms', String(f.bathrooms))
+  if (f.direction !== 'all') queryParams.append('direction', f.direction)
+  if (f.balconyDirection !== 'all')
+    queryParams.append('balconyDirection', f.balconyDirection)
+  if (f.furniture !== 'all') queryParams.append('furniture', f.furniture)
+  if (f.moveInTime !== 'all') queryParams.append('moveInTime', f.moveInTime)
+  if (f.electricity !== 'all') queryParams.append('electricity', f.electricity)
+  if (f.water !== 'all') queryParams.append('water', f.water)
+  if (f.internet !== 'all') queryParams.append('internet', f.internet)
+  if (f.isVerified) queryParams.append('isVerified', 'true')
+  if (f.hasMedia) queryParams.append('hasMedia', 'true')
+  if (f.onlyAvailable) queryParams.append('onlyAvailable', 'true')
+  if (f.amenities.length > 0) {
+    const dbAmenities = f.amenities.map(a => AMENITY_MAP_TO_DB[a] || a)
+    queryParams.append('amenities', dbAmenities.join(','))
   }
+  return queryParams.toString()
 }
 
 export function usePropertiesFilters() {
@@ -969,8 +992,72 @@ export function usePropertiesFilters() {
     }
   }, [searchKeyword])
 
-  // State for fetched apartments
+  const [onlyAvailable, setOnlyAvailable] = React.useState(false)
+  const [page, setPage] = React.useState(1)
+
+  // Applied filters drive the visible list; draft filters only drive the
+  // advanced drawer's result counter.
+  const listingQuery = buildListingQuery({
+    keyword: debouncedKeyword,
+    city: appliedCity,
+    district: appliedDistrict,
+    ward: appliedWard,
+    street: appliedStreet,
+    project: appliedProject,
+    minPrice,
+    maxPrice,
+    minArea,
+    maxArea,
+    bedrooms: appliedBedroomsFilter,
+    bathrooms: appliedBathroomsFilter,
+    direction: appliedDirectionFilter,
+    balconyDirection: appliedBalconyDirectionFilter,
+    furniture: appliedFurnitureFilter,
+    moveInTime: appliedMoveInTimeFilter,
+    electricity: appliedElectricityPriceFilter,
+    water: appliedWaterPriceFilter,
+    internet: appliedInternetPriceFilter,
+    isVerified: appliedIsVerifiedOnly,
+    hasMedia: appliedHasMediaOnly,
+    amenities: appliedAmenities,
+    onlyAvailable,
+  })
+  const draftQuery = buildListingQuery({
+    keyword: searchKeyword,
+    city: selectedCity,
+    district: selectedDistrict,
+    ward: selectedWard,
+    street: selectedStreet,
+    project: selectedProject,
+    minPrice,
+    maxPrice,
+    minArea,
+    maxArea,
+    bedrooms: bedroomsFilter,
+    bathrooms: bathroomsFilter,
+    direction: directionFilter,
+    balconyDirection: balconyDirectionFilter,
+    furniture: furnitureFilter,
+    moveInTime: moveInTimeFilter,
+    electricity: electricityPriceFilter,
+    water: waterPriceFilter,
+    internet: internetPriceFilter,
+    isVerified: isVerifiedOnly,
+    hasMedia: hasMediaOnly,
+    amenities: selectedAmenities,
+    onlyAvailable,
+  })
+
+  // Any filter change starts again from the first page.
+  const [prevListingQuery, setPrevListingQuery] = React.useState(listingQuery)
+  if (prevListingQuery !== listingQuery) {
+    setPrevListingQuery(listingQuery)
+    setPage(1)
+  }
+
+  // State for fetched apartments (one server page at a time)
   const [apartments, setApartments] = React.useState<ApartmentItem[]>([])
+  const [totalCount, setTotalCount] = React.useState(0)
   const [isLoadingApartments, setIsLoadingApartments] =
     React.useState<boolean>(true)
   const [apartmentsError, setApartmentsError] = React.useState<Error | null>(
@@ -981,56 +1068,23 @@ export function usePropertiesFilters() {
     let active = true
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsLoadingApartments(true)
-    const queryParams = new URLSearchParams()
-    queryParams.append('format', 'web')
-    if (debouncedKeyword) queryParams.append('search', debouncedKeyword)
-    if (appliedCity) queryParams.append('city', appliedCity)
-    if (appliedDistrict && !isAllDistrict(appliedDistrict))
-      queryParams.append('district', appliedDistrict)
-    if (appliedWard) queryParams.append('ward', appliedWard)
-    if (appliedStreet) queryParams.append('street', appliedStreet)
-    if (appliedProject) queryParams.append('projectName', appliedProject)
-    if (minPrice !== '') queryParams.append('minPrice', String(minPrice))
-    if (maxPrice !== '') queryParams.append('maxPrice', String(maxPrice))
-    if (minArea !== '') queryParams.append('minArea', String(minArea))
-    if (maxArea !== '') queryParams.append('maxArea', String(maxArea))
-
-    // Advanced filters
-    if (appliedBedroomsFilter !== 'all')
-      queryParams.append('bedrooms', String(appliedBedroomsFilter))
-    if (appliedBathroomsFilter !== 'all')
-      queryParams.append('bathrooms', String(appliedBathroomsFilter))
-    if (appliedDirectionFilter !== 'all')
-      queryParams.append('direction', appliedDirectionFilter)
-    if (appliedBalconyDirectionFilter !== 'all')
-      queryParams.append('balconyDirection', appliedBalconyDirectionFilter)
-    if (appliedFurnitureFilter !== 'all')
-      queryParams.append('furniture', appliedFurnitureFilter)
-    if (appliedMoveInTimeFilter !== 'all')
-      queryParams.append('moveInTime', appliedMoveInTimeFilter)
-    if (appliedElectricityPriceFilter !== 'all')
-      queryParams.append('electricity', appliedElectricityPriceFilter)
-    if (appliedWaterPriceFilter !== 'all')
-      queryParams.append('water', appliedWaterPriceFilter)
-    if (appliedInternetPriceFilter !== 'all')
-      queryParams.append('internet', appliedInternetPriceFilter)
-    if (appliedIsVerifiedOnly) queryParams.append('isVerified', 'true')
-    if (appliedHasMediaOnly) queryParams.append('hasMedia', 'true')
-    if (appliedAmenities.length > 0) {
-      const dbAmenities = appliedAmenities.map(a => AMENITY_MAP_TO_DB[a] || a)
-      queryParams.append('amenities', dbAmenities.join(','))
-    }
 
     apiClient
-      .get<ApartmentItem[]>(`/apartments?${queryParams.toString()}`)
-      .then(data => {
-        if (active) {
-          if (data && Array.isArray(data)) {
-            setApartments(data)
-            setApartmentsError(null)
-          } else {
-            throw new Error('Apartment API returned an invalid response')
-          }
+      .getWithTotal<ApartmentItem[]>(
+        `/apartments?${listingQuery}&page=${page}&limit=${PROPERTIES_PAGE_SIZE}`
+      )
+      .then(({ data, total }) => {
+        if (!active) return
+        if (!data || !Array.isArray(data)) {
+          throw new Error('Apartment API returned an invalid response')
+        }
+        const resolvedTotal = total ?? data.length
+        setApartments(data)
+        setTotalCount(resolvedTotal)
+        setApartmentsError(null)
+        // The last page can disappear (listing removed): fall back to the new last page.
+        if (data.length === 0 && page > 1) {
+          setPage(Math.max(1, Math.ceil(resolvedTotal / PROPERTIES_PAGE_SIZE)))
         }
       })
       .catch(err => {
@@ -1043,6 +1097,7 @@ export function usePropertiesFilters() {
         if (active) {
           setApartmentsError(normalizedError)
           setApartments([])
+          setTotalCount(0)
         }
       })
       .finally(() => {
@@ -1053,226 +1108,40 @@ export function usePropertiesFilters() {
     return () => {
       active = false
     }
-  }, [
-    debouncedKeyword,
-    appliedCity,
-    appliedDistrict,
-    appliedWard,
-    appliedStreet,
-    appliedProject,
-    minPrice,
-    maxPrice,
-    minArea,
-    maxArea,
-    appliedBedroomsFilter,
-    appliedBathroomsFilter,
-    appliedDirectionFilter,
-    appliedBalconyDirectionFilter,
-    appliedFurnitureFilter,
-    appliedMoveInTimeFilter,
-    appliedElectricityPriceFilter,
-    appliedWaterPriceFilter,
-    appliedInternetPriceFilter,
-    appliedIsVerifiedOnly,
-    appliedHasMediaOnly,
-    appliedAmenities,
-  ])
+  }, [listingQuery, page])
 
-  // Filter apartments
-  const filteredApartments = React.useMemo(() => {
-    return apartments.filter(apt => {
-      if (
-        appliedBedroomsFilter !== 'all' &&
-        !matchBedrooms(apt.bedrooms, appliedBedroomsFilter)
-      )
-        return false
-      if (
-        appliedBathroomsFilter !== 'all' &&
-        apt.bathrooms !== Number(appliedBathroomsFilter)
-      )
-        return false
+  // The backend applies every filter, so the page it returns is shown as is.
+  const filteredApartments = apartments
+  const totalPages = Math.max(1, Math.ceil(totalCount / PROPERTIES_PAGE_SIZE))
 
-      if (
-        appliedDirectionFilter !== 'all' &&
-        apt.direction !== appliedDirectionFilter
-      )
-        return false
-      if (
-        appliedBalconyDirectionFilter !== 'all' &&
-        apt.balconyDirection !== appliedBalconyDirectionFilter
-      )
-        return false
+  // Result counter inside the advanced drawer: ask the server for the draft filters.
+  const [draftTotal, setDraftTotal] = React.useState<number | null>(null)
+  const draftDiffersFromApplied = draftQuery !== listingQuery
 
-      if (
-        appliedFurnitureFilter !== 'all' &&
-        !removeVietnameseTones(apt.furniture).includes(
-          removeVietnameseTones(appliedFurnitureFilter)
+  React.useEffect(() => {
+    if (!draftDiffersFromApplied) return
+    let active = true
+    const timer = setTimeout(() => {
+      apiClient
+        .getWithTotal<ApartmentItem[]>(
+          `/apartments?${draftQuery}&page=1&limit=1`
         )
-      )
-        return false
-      if (
-        appliedMoveInTimeFilter !== 'all' &&
-        apt.moveInTime !== appliedMoveInTimeFilter
-      )
-        return false
+        .then(({ data, total }) => {
+          if (active) setDraftTotal(total ?? data.length)
+        })
+        .catch(() => {
+          if (active) setDraftTotal(null)
+        })
+    }, 400)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [draftDiffersFromApplied, draftQuery])
 
-      if (
-        appliedElectricityPriceFilter !== 'all' &&
-        apt.electricityPriceType !== appliedElectricityPriceFilter
-      )
-        return false
-      if (
-        appliedWaterPriceFilter !== 'all' &&
-        apt.waterPriceType !== appliedWaterPriceFilter
-      )
-        return false
-      if (
-        appliedInternetPriceFilter !== 'all' &&
-        apt.internetPriceType !== appliedInternetPriceFilter
-      )
-        return false
-
-      if (appliedIsVerifiedOnly && !apt.isVerified) return false
-      if (appliedHasMediaOnly && !apt.hasMedia) return false
-
-      if (appliedAmenities.length > 0) {
-        const hasAll = appliedAmenities.every(
-          amenity =>
-            apt.amenities.includes(amenity) ||
-            apt.amenities.some(a => amenityMatchesKey(a, amenity))
-        )
-        if (!hasAll) return false
-      }
-
-      return true
-    })
-  }, [
-    appliedBedroomsFilter,
-    appliedBathroomsFilter,
-    appliedDirectionFilter,
-    appliedBalconyDirectionFilter,
-    appliedFurnitureFilter,
-    appliedMoveInTimeFilter,
-    appliedElectricityPriceFilter,
-    appliedWaterPriceFilter,
-    appliedInternetPriceFilter,
-    appliedIsVerifiedOnly,
-    appliedHasMediaOnly,
-    appliedAmenities,
-    apartments,
-  ])
-
-  // Draft Filter apartments (used only to calculate count inside advanced drawer)
-  const draftFilteredApartments = React.useMemo(() => {
-    return apartments.filter(apt => {
-      if (searchKeyword.trim()) {
-        if (!matchApartmentKeyword(apt, searchKeyword)) return false
-      }
-
-      if (
-        selectedCity &&
-        normalizeCity(apt.city) !== normalizeCity(selectedCity)
-      )
-        return false
-      if (
-        selectedDistrict &&
-        !isAllDistrict(selectedDistrict) &&
-        !matchDistrict(apt.district, selectedDistrict)
-      )
-        return false
-      if (selectedWard && apt.ward !== selectedWard) return false
-      if (selectedStreet && apt.street !== selectedStreet) return false
-      if (selectedProject && apt.projectName !== selectedProject) return false
-
-      if (minPrice !== '' && apt.priceNum < Number(minPrice)) return false
-      if (maxPrice !== '' && apt.priceNum > Number(maxPrice)) return false
-
-      if (minArea !== '' && apt.areaNum < Number(minArea)) return false
-      if (maxArea !== '' && apt.areaNum > Number(maxArea)) return false
-
-      if (
-        bedroomsFilter !== 'all' &&
-        !matchBedrooms(apt.bedrooms, bedroomsFilter)
-      )
-        return false
-      if (
-        bathroomsFilter !== 'all' &&
-        apt.bathrooms !== Number(bathroomsFilter)
-      )
-        return false
-
-      if (directionFilter !== 'all' && apt.direction !== directionFilter)
-        return false
-      if (
-        balconyDirectionFilter !== 'all' &&
-        apt.balconyDirection !== balconyDirectionFilter
-      )
-        return false
-
-      if (
-        furnitureFilter !== 'all' &&
-        !removeVietnameseTones(apt.furniture).includes(
-          removeVietnameseTones(furnitureFilter)
-        )
-      )
-        return false
-      if (moveInTimeFilter !== 'all' && apt.moveInTime !== moveInTimeFilter)
-        return false
-
-      if (
-        electricityPriceFilter !== 'all' &&
-        apt.electricityPriceType !== electricityPriceFilter
-      )
-        return false
-      if (waterPriceFilter !== 'all' && apt.waterPriceType !== waterPriceFilter)
-        return false
-      if (
-        internetPriceFilter !== 'all' &&
-        apt.internetPriceType !== internetPriceFilter
-      )
-        return false
-
-      if (isVerifiedOnly && !apt.isVerified) return false
-      if (hasMediaOnly && !apt.hasMedia) return false
-
-      if (selectedAmenities.length > 0) {
-        const hasAll = selectedAmenities.every(
-          amenity =>
-            apt.amenities.includes(amenity) ||
-            apt.amenities.some(a => amenityMatchesKey(a, amenity))
-        )
-        if (!hasAll) return false
-      }
-
-      return true
-    })
-  }, [
-    apartments,
-    searchKeyword,
-    selectedCity,
-    selectedDistrict,
-    selectedWard,
-    selectedStreet,
-    selectedProject,
-    minPrice,
-    maxPrice,
-    minArea,
-    maxArea,
-    bedroomsFilter,
-    bathroomsFilter,
-    directionFilter,
-    balconyDirectionFilter,
-    furnitureFilter,
-    moveInTimeFilter,
-    electricityPriceFilter,
-    waterPriceFilter,
-    internetPriceFilter,
-    isVerifiedOnly,
-    hasMediaOnly,
-    selectedAmenities,
-  ])
-
-  const draftCount = draftFilteredApartments.length
+  const draftCount = draftDiffersFromApplied
+    ? (draftTotal ?? totalCount)
+    : totalCount
 
   const locationLabel = React.useMemo(() => {
     const parts = []
@@ -1448,6 +1317,14 @@ export function usePropertiesFilters() {
     filteredApartments,
     apartmentsError,
     isLoadingApartments,
+    // Server-side pagination
+    page,
+    setPage,
+    pageSize: PROPERTIES_PAGE_SIZE,
+    totalPages,
+    totalCount,
+    onlyAvailable,
+    setOnlyAvailable,
     locationLabel,
     priceLabel,
     areaLabel,
