@@ -9,6 +9,7 @@ import { Button } from '@/shared/ui/button'
 import { useFavorites } from '@/shared/lib/use-favorites'
 import { WelcomeModal } from '@/features/auth/ui/auth-modals'
 import { AuthRequiredModal } from '@/widgets/community-dashboard/ui/components/auth-required-modal'
+import { MessagesHeaderButton } from '@/features/direct-messaging'
 import { NotificationBell } from './components/notification-bell'
 import { Menu, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -187,6 +188,8 @@ export function HomeHeader(): React.ReactElement {
               </svg>
             </button>
           )}
+
+          {user && <MessagesHeaderButton isLightHeader={isLightHeader} />}
 
           {user && <NotificationBell isLightHeader={isLightHeader} />}
 

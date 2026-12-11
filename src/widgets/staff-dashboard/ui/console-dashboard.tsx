@@ -11,6 +11,7 @@ import { AdminWalletsView } from '@/features/admin-wallets'
 import { StaffDesignRequestsView } from '@/features/design-requests'
 import { StaffListingEditRequestsView } from '@/features/listing-edit-requests'
 import { AdminContractRecords } from '@/features/contracts'
+import { MessagesHeaderButton } from '@/features/direct-messaging'
 import { HomeView } from './views/home-view'
 import { OverviewView } from './views/overview-view'
 import { PropertyApprovalsView } from './views/property-approvals-view'
@@ -384,6 +385,7 @@ export function ConsoleDashboard({
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+            <MessagesHeaderButton isLightHeader />
             {isAdmin ? (
               <span className="text-[10px] font-bold text-accent-3 bg-accent-3/15 px-2.5 py-1 rounded-full border border-accent-3/30 shrink-0 whitespace-nowrap">
                 <span className="hidden sm:inline">Vai trò: </span>Quản trị viên
