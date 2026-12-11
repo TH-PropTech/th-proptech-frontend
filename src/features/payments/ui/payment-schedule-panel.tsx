@@ -237,8 +237,8 @@ export function PaymentSchedulePanel({
       {lastPaymentRef ? (
         <div className="space-y-2 text-xs text-info">
           <p>
-            Đã tạo payment intent {lastPaymentRef}; chờ callback sandbox xác
-            nhận.
+            Đã tạo yêu cầu thanh toán {lastPaymentRef}; đang chờ cổng thanh toán
+            (chế độ thử nghiệm) xác nhận.
           </p>
           {lastPaymentUrl ? (
             <a

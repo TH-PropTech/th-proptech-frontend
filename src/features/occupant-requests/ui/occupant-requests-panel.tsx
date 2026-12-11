@@ -36,8 +36,10 @@ const FIELD_CLASS =
 
 function RequestSummary({
   request,
+  role,
 }: {
   request: OccupantRequest
+  role: 'tenant' | 'landlord'
 }): ReactElement {
   const fee =
     request.agreedSurcharge ??
@@ -70,7 +72,9 @@ function RequestSummary({
         Phụ phí hằng tháng: <strong>{formatMoney(fee)}</strong>
         {request.status === 'pending-tenant' &&
         request.counterSurcharge !== null
-          ? ` (Khách thuê đề xuất ${formatMoney(request.proposedSurcharge)}, bạn đề xuất lại ${formatMoney(request.counterSurcharge)})`
+          ? role === 'landlord'
+            ? ` (Khách thuê đề xuất ${formatMoney(request.proposedSurcharge)}, bạn đề xuất lại ${formatMoney(request.counterSurcharge)})`
+            : ` (Chủ nhà đề xuất lại, bạn đề xuất ${formatMoney(request.proposedSurcharge)})`
           : ''}
       </p>
       {request.decisionReason ? (
@@ -204,7 +208,7 @@ export function OccupantRequestsPanel({
 
       {open ? (
         <div className="space-y-3">
-          <RequestSummary request={open} />
+          <RequestSummary request={open} role={role} />
           {role === 'landlord' && open.status === 'pending-landlord' ? (
             <div className="space-y-2">
               <div className="flex flex-wrap gap-2">
@@ -357,7 +361,7 @@ export function OccupantRequestsPanel({
           </summary>
           <div className="space-y-2">
             {history.map(item => (
-              <RequestSummary key={item._id} request={item} />
+              <RequestSummary key={item._id} request={item} role={role} />
             ))}
           </div>
         </details>

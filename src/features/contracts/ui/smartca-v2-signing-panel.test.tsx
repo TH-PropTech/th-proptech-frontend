@@ -213,13 +213,11 @@ describe('SmartCaV2SigningPanel', () => {
       render(<SmartCaV2SigningPanel contractId="contract-1" disabled={false} />)
       const radios = (await screen.findAllByRole('radio')) as HTMLInputElement[]
       expect(radios.filter(radio => radio.checked)).toHaveLength(1)
-      expect(
-        screen.getByLabelText(/Chứng thư tích hợp \(eSeal\)/)
-      ).toBeChecked()
+      expect(screen.getByLabelText(/Chữ ký số tổ chức/)).toBeChecked()
 
       fireEvent.click(screen.getByLabelText(/Chứng thư thường \(SmartCA\)/))
       expect(await screen.findByRole('alert')).toHaveTextContent(
-        'Hãy chọn chứng thư tích hợp'
+        'Hãy chọn chứng thư chữ ký số tổ chức'
       )
       await fillAndSubmit()
       expect(submitSmartCaV2Sign).not.toHaveBeenCalled()

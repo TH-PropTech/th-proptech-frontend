@@ -98,4 +98,11 @@ describe('MaintenancePanel', () => {
       expect(api.resolveMaintenanceRequest).toHaveBeenCalledWith('c1', 'm1')
     )
   })
+
+  it('renders a styled upload control instead of a visible native file input', async () => {
+    renderPanel()
+    expect(await screen.findByText('Chọn ảnh')).toBeInTheDocument()
+    const fileInput = screen.getByLabelText(/Chọn ảnh/i)
+    expect(fileInput).toHaveClass('sr-only')
+  })
 })

@@ -74,9 +74,7 @@ describe('ApplyStepSubmitted Component', () => {
     expect(
       screen.getByText(/Điều 12: Hiệu lực thi hành & chữ ký số/i)
     ).toBeInTheDocument()
-    expect(
-      screen.getByText(/Ghi nhận sổ cái Hyperledger Fabric/i)
-    ).toBeInTheDocument()
+    expect(screen.getByText('Lưu vết chống sửa đổi:')).toBeInTheDocument()
   })
 
   it('allows copying full application ID to clipboard', async () => {

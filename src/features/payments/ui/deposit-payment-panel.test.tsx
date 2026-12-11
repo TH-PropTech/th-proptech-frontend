@@ -258,7 +258,9 @@ describe('DepositPaymentPanel', () => {
     )
 
     expect(
-      screen.getByText(/Đang chờ Bên thuê hoàn tất nộp tiền đặt cọc/i)
+      screen.getByText(
+        /Đang chờ khách thuê hoàn tất nộp tiền đặt cọc để kích hoạt hiệu lực hợp đồng/i
+      )
     ).toBeInTheDocument()
     expect(
       screen.queryByLabelText('Thanh toán cọc ngay')
@@ -422,7 +424,7 @@ describe('DepositPaymentPanel', () => {
         />
       )
       fireEvent.click(
-        await screen.findByRole('radio', { name: 'Ví Mộc (sandbox)' })
+        await screen.findByRole('radio', { name: 'Ví Mộc (Thử nghiệm)' })
       )
       fireEvent.click(screen.getByLabelText('Thanh toán cọc ngay'))
 

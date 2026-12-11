@@ -266,6 +266,21 @@ describe('ContractWorkspace', () => {
     )
   })
 
+  it('does not leak sandbox, Fabric Ledger, eSeal, benchmark, or VND outside technical details', async () => {
+    render(<ContractWorkspace contractId="c-100" currentUserId="user-tenant" />)
+
+    const workspace = await screen.findByTestId('contract-workspace')
+    const clone = workspace.cloneNode(true) as HTMLElement
+    clone
+      .querySelectorAll('[data-testid="contract-technical-details"]')
+      .forEach(node => node.remove())
+
+    expect(clone.textContent).not.toMatch(
+      /sandbox|callback|Fabric Ledger|eSeal|benchmark|SmartCA TH|Choose Files|\bVND\b/i
+    )
+    expect(workspace).toHaveClass('pb-24')
+  })
+
   it('keeps the right rail sticky on desktop and releases it in reading mode', async () => {
     render(<ContractWorkspace contractId="c-100" currentUserId="user-tenant" />)
 

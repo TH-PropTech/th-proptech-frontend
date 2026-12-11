@@ -316,6 +316,7 @@ export function AiAssistantPanel(): React.ReactElement {
       {/* Toggle Button */}
       {!isOpen && (
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
           className="group flex items-end justify-center rounded-3xl bg-transparent transition-transform duration-200 hover:scale-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]"
           title="Mở Trợ lý ảo TH-PropTech"

@@ -32,8 +32,8 @@ import {
 } from '../api/payment-history-api'
 
 const PROVIDER_OPTIONS = [
-  { value: 'momo', label: 'MoMo (sandbox)' },
-  { value: 'zalopay', label: 'ZaloPay (sandbox)' },
+  { value: 'momo', label: 'MoMo (Thử nghiệm)' },
+  { value: 'zalopay', label: 'ZaloPay (Thử nghiệm)' },
   { value: 'mocbank', label: 'Ví Mộc' },
   { value: 'mock-bank', label: 'Ngân hàng (thử nghiệm)' },
 ]

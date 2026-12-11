@@ -36,7 +36,7 @@ describe('formatSmartCaCertificateLabel', () => {
         serviceType: 'ESEAL',
         subject: 'CN=Nguyen Van A',
       })
-    ).toMatch(/^Chứng thư tích hợp \(eSeal\) · Nguyen Van A/)
+    ).toMatch(/^Chữ ký số tổ chức · Nguyen Van A/)
   })
 })
 
@@ -54,7 +54,7 @@ describe('choosing between certificates', () => {
 
   it('chỉ phản đối chứng thư thường khi có chứng thư tích hợp', () => {
     expect(certificateChoiceProblem([ordinary, integrated], 'ORD')).toContain(
-      'chứng thư tích hợp'
+      'chứng thư chữ ký số tổ chức'
     )
     expect(certificateChoiceProblem([ordinary, integrated], 'INT')).toBeNull()
     expect(certificateChoiceProblem([ordinary], 'ORD')).toBeNull()

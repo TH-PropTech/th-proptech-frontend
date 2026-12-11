@@ -4,7 +4,7 @@ import type { SmartCaCertificate } from '../api/contracts-api'
 const INTEGRATED_SERVICE_TYPE = 'ESEAL'
 
 export const INTEGRATED_CERTIFICATE_REQUIRED_MESSAGE =
-  'Hãy chọn chứng thư tích hợp (eSeal) của TH PropTech để ký.'
+  'Hãy chọn chứng thư chữ ký số tổ chức của TH PropTech để ký.'
 
 export function isIntegratedCertificate(
   certificate: SmartCaCertificate
@@ -58,7 +58,7 @@ export function formatSmartCaCertificateLabel(
       : ''
   // Two certificates of one person share a name, so the kind is what tells them apart.
   const kind = certificate.serviceType
-    ? `${isIntegratedCertificate(certificate) ? 'Chứng thư tích hợp (eSeal)' : 'Chứng thư thường (SmartCA)'} · `
+    ? `${isIntegratedCertificate(certificate) ? 'Chữ ký số tổ chức' : 'Chứng thư thường (SmartCA)'} · `
     : ''
   return `${kind}${name} · …${tail}${expiryText}`
 }

@@ -79,7 +79,7 @@ describe('PaymentProviderPicker', () => {
 
     expect(onChange).toHaveBeenCalledWith('momo')
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Ví Mộc (sandbox)' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Ví Mộc (Thử nghiệm)' }))
 
     expect(onChange).toHaveBeenCalledWith('mocbank')
   })
@@ -99,7 +99,7 @@ describe('PaymentProviderPicker', () => {
     expect(mockBankVisual).toHaveAttribute('aria-hidden', 'true')
     expect(mockBankVisual).toHaveClass('bg-[var(--primary-soft)]')
     expect(
-      screen.getByRole('radio', { name: 'Mock Bank (sandbox)' })
+      screen.getByRole('radio', { name: 'Mock Bank (Thử nghiệm)' })
     ).toBeInTheDocument()
     expect(
       screen.queryByRole('radio', { name: /MB Mock Bank/i })

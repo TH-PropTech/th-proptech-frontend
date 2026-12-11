@@ -25,7 +25,6 @@ import { AnalyticsExplainModal } from './components/analytics-explain-modal'
 import { apiClient } from '@/shared/api/api-client'
 import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
-import { cn } from '@/shared/lib/utils'
 import {
   Compass,
   CheckCircle2,
@@ -257,7 +256,7 @@ export function PropertyDetail(): React.ReactElement {
     <div className="min-h-screen bg-bg text-fg selection:bg-primary/20 selection:text-primary relative">
       <HomeHeader />
 
-      <main className={cn('w-full', shouldShowRentalCta && 'pb-24 lg:pb-0')}>
+      <main className="w-full pb-24">
         {/* Premium Banner Hero Section (Warm Cream Design with Topography Overlay) */}
         <PropertyDetailHero property={property} />
 

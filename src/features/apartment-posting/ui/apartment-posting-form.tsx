@@ -197,7 +197,7 @@ export function ApartmentPostingForm({
       } else {
         const created = await createApartment(values)
         toast.success(
-          'Đăng bài thành công! Bài đăng đang chờ Staff kiểm duyệt.',
+          'Đăng bài thành công! Bài đăng đang chờ Ban quản trị kiểm duyệt.',
           { id: toastId }
         )
         const brief = designBrief.trim()
