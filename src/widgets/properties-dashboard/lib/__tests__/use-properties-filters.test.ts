@@ -23,7 +23,7 @@ vi.mock('next/navigation', () => ({
 
 vi.mock('@/shared/api/api-client', () => ({
   apiClient: {
-    get: vi.fn(),
+    getWithTotal: vi.fn(),
   },
 }))
 
@@ -31,7 +31,10 @@ describe('usePropertiesFilters - Query Parameters & Normalization Suite (5 Dimen
   beforeEach(() => {
     mockSearchParams = new URLSearchParams()
     vi.clearAllMocks()
-    vi.mocked(apiClient.get).mockResolvedValue([makeApartment()])
+    vi.mocked(apiClient.getWithTotal).mockResolvedValue({
+      data: [makeApartment()],
+      total: 1,
+    })
   })
 
   // Dimension 1: Happy Path
@@ -64,10 +67,68 @@ describe('usePropertiesFilters - Query Parameters & Normalization Suite (5 Dimen
       )
 
       // Server-side filters are forwarded to the backend query string
-      const requestedPath = String(vi.mocked(apiClient.get).mock.calls[0]?.[0])
+      const requestedPath = String(
+        vi.mocked(apiClient.getWithTotal).mock.calls[0]?.[0]
+      )
       expect(requestedPath).toContain('minPrice=10')
       expect(requestedPath).toContain('maxPrice=20')
       expect(requestedPath).toContain('bedrooms=2')
+      expect(requestedPath).toContain('page=1')
+      expect(requestedPath).toContain('limit=12')
+    })
+  })
+
+  describe('Server-side pagination', () => {
+    it('exposes the server total and page count from X-Total-Count', async () => {
+      vi.mocked(apiClient.getWithTotal).mockResolvedValue({
+        data: [makeApartment()],
+        total: 38,
+      })
+
+      const { result } = renderHook(() => usePropertiesFilters())
+      await waitFor(() => expect(result.current.totalCount).toBe(38))
+
+      expect(result.current.pageSize).toBe(12)
+      expect(result.current.totalPages).toBe(4)
+      expect(result.current.page).toBe(1)
+    })
+
+    it('requests the chosen page and returns to page 1 when a filter changes', async () => {
+      vi.mocked(apiClient.getWithTotal).mockResolvedValue({
+        data: [makeApartment()],
+        total: 38,
+      })
+      const { result } = renderHook(() => usePropertiesFilters())
+      await waitFor(() => expect(result.current.totalCount).toBe(38))
+
+      act(() => result.current.setPage(3))
+      await waitFor(() => {
+        const paths = vi
+          .mocked(apiClient.getWithTotal)
+          .mock.calls.map(call => String(call[0]))
+        expect(paths.some(p => p.includes('page=3&limit=12'))).toBe(true)
+      })
+
+      act(() => result.current.setOnlyAvailable(true))
+      await waitFor(() => expect(result.current.page).toBe(1))
+      await waitFor(() => {
+        const lastPath = String(
+          vi.mocked(apiClient.getWithTotal).mock.calls.at(-1)?.[0]
+        )
+        expect(lastPath).toContain('onlyAvailable=true')
+        expect(lastPath).toContain('page=1&limit=12')
+      })
+    })
+
+    it('falls back to the page length when the total header is missing', async () => {
+      vi.mocked(apiClient.getWithTotal).mockResolvedValue({
+        data: [makeApartment(), makeApartment({ id: 'second' })],
+        total: null,
+      })
+
+      const { result } = renderHook(() => usePropertiesFilters())
+      await waitFor(() => expect(result.current.totalCount).toBe(2))
+      expect(result.current.totalPages).toBe(1)
     })
   })
 
@@ -226,7 +287,9 @@ describe('usePropertiesFilters - Query Parameters & Normalization Suite (5 Dimen
       const errorSpy = vi
         .spyOn(console, 'error')
         .mockImplementation(() => undefined)
-      vi.mocked(apiClient.get).mockRejectedValue(new Error('Network down'))
+      vi.mocked(apiClient.getWithTotal).mockRejectedValue(
+        new Error('Network down')
+      )
       const { result } = renderHook(() => usePropertiesFilters())
 
       await waitFor(() => {
