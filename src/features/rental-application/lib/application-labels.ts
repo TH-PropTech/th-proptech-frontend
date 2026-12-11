@@ -29,7 +29,8 @@ const STALE_MESSAGE =
 const FALLBACK_ERROR = 'Xử lý hồ sơ thất bại'
 
 export function getApplicationReasonLabel(code: string): string {
-  return REASON_LABELS[code] ?? humanizeCode(code)
+  const normalized = code.trim().toUpperCase().replace(/\s+/g, '_')
+  return REASON_LABELS[code] ?? REASON_LABELS[normalized] ?? humanizeCode(code)
 }
 
 function hasCode(err: unknown, code: string): boolean {

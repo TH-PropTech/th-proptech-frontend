@@ -210,7 +210,7 @@ describe('staff view', () => {
       screen.getByText(
         (_, el) =>
           el?.textContent?.replace(/\s+/g, ' ').trim() ===
-          'Role: Nhân viên vận hành'
+          'Vai trò: Nhân viên vận hành'
       )
     ).toBeVisible()
   })
@@ -333,7 +333,8 @@ describe('admin view', () => {
     expect(
       screen.getByText(
         (_, el) =>
-          el?.textContent?.replace(/\s+/g, ' ').trim() === 'Role: Quản trị viên'
+          el?.textContent?.replace(/\s+/g, ' ').trim() ===
+          'Vai trò: Quản trị viên'
       )
     ).toBeVisible()
   })

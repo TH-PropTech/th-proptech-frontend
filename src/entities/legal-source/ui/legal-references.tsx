@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { ExternalLink, Scale } from 'lucide-react'
+import { ChevronDown, ExternalLink, Scale } from 'lucide-react'
 import {
   getPublicLegalSources,
   type PublicLegalSource,
@@ -50,11 +50,17 @@ export function LegalReferences({
   return (
     <details
       data-testid="legal-references"
-      className="rounded-lg border border-border bg-surface-muted p-3 text-sm"
+      className="group rounded-lg border border-border bg-surface-muted p-3 text-sm"
     >
-      <summary className="flex cursor-pointer items-center gap-2 font-medium text-fg">
-        <Scale className="h-4 w-4 text-info" aria-hidden="true" />
-        {title}
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-medium text-fg [&::-webkit-details-marker]:hidden">
+        <span className="flex items-center gap-2">
+          <Scale className="h-4 w-4 text-info" aria-hidden="true" />
+          {title}
+        </span>
+        <ChevronDown
+          className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180"
+          aria-hidden="true"
+        />
       </summary>
       <div className="mt-2 space-y-3">
         {note ? <p className="text-muted">{note}</p> : null}

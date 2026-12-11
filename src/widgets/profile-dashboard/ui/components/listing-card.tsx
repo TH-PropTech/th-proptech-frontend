@@ -69,14 +69,19 @@ export function ListingCard({
             Bị từ chối
           </Badge>
         )
+      case 'expired':
       case 'unavailable':
         return (
-          <Badge className="bg-zinc-500 hover:bg-zinc-600 text-white font-semibold">
+          <Badge className="bg-zinc-500 hover:bg-zinc-600 text-white font-semibold whitespace-nowrap">
             Ngừng hiển thị
           </Badge>
         )
       default:
-        return null
+        return (
+          <Badge className="bg-zinc-500 hover:bg-zinc-600 text-white font-semibold whitespace-nowrap">
+            {HISTORY_STATUS_LABEL[item.status] ?? 'Đang cập nhật'}
+          </Badge>
+        )
     }
   }
 
@@ -108,11 +113,11 @@ export function ListingCard({
       <CardContent className="p-5 flex flex-col flex-1 justify-between gap-4">
         {/* Info */}
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-col gap-1">
             <span className="text-[10px] uppercase font-bold text-primary tracking-wider">
               {item.category}
             </span>
-            <span className="text-sm font-bold text-primary">
+            <span className="text-sm font-bold text-primary whitespace-nowrap">
               {formattedPrice}
             </span>
           </div>

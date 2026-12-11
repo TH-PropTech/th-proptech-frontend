@@ -4,6 +4,7 @@ import {
   fixedDepositError,
   MAX_DEPOSIT_MONTHS,
   MAX_MONTHLY_RENT_VND,
+  MIN_MONTHLY_RENT_VND,
   rentError,
 } from './rent-limits'
 
@@ -29,9 +30,14 @@ const rentalPackageShape = z.object({
   monthlyRent: z
     .number()
     .gt(0, 'Giá thuê gói phải lớn hơn 0')
-    .refine(rent => rentError(rent) === null, {
-      message: rentError(MAX_MONTHLY_RENT_VND + 1) ?? 'Giá thuê quá cao',
-    }),
+    .min(
+      MIN_MONTHLY_RENT_VND,
+      rentError(MIN_MONTHLY_RENT_VND - 1) ?? 'Giá thuê quá thấp'
+    )
+    .max(
+      MAX_MONTHLY_RENT_VND,
+      rentError(MAX_MONTHLY_RENT_VND + 1) ?? 'Giá thuê quá cao'
+    ),
   depositPolicy: z.discriminatedUnion('type', [
     z.object({
       type: z.literal('MONTHS_OF_RENT'),
@@ -187,6 +193,10 @@ export const apartmentPostingSchema = z.object({
   priceMonthly: z
     .number()
     .gt(0, 'Giá thuê phải lớn hơn 0')
+    .min(
+      MIN_MONTHLY_RENT_VND / 1_000_000,
+      rentError(MIN_MONTHLY_RENT_VND - 1) ?? 'Giá thuê quá thấp'
+    )
     .max(
       MAX_MONTHLY_RENT_VND / 1_000_000,
       rentError(MAX_MONTHLY_RENT_VND + 1) ?? 'Giá thuê quá cao'

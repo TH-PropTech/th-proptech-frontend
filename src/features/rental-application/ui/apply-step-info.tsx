@@ -229,7 +229,8 @@ export function ApplyStepInfo({
   const [calendarOpen, setCalendarOpen] = React.useState(false)
 
   const moveInDateLabel =
-    step1Config?.moveInDateLabel?.trim() || 'Ngày dự kiến vào ở'
+    step1Config?.moveInDateLabel?.trim().replace(/\s*\*+$/, '') ||
+    'Ngày dự kiến vào ở'
   const minOccupants = step1Config?.minOccupants ?? 1
   const { max: maxOccupants, fromApartment: limitedByApartment } =
     resolveOccupantLimit(step1Config?.maxOccupants, apartmentMaxOccupants, 10)

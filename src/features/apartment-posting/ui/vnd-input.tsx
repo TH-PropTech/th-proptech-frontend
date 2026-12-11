@@ -19,6 +19,7 @@ type VndInputProps = Omit<
 export function VndInput({
   valueVnd,
   onValueChange,
+  onKeyDown,
   ...props
 }: VndInputProps): React.ReactElement {
   return (
@@ -28,6 +29,13 @@ export function VndInput({
       inputMode="numeric"
       autoComplete="off"
       value={valueVnd > 0 ? VND.format(valueVnd) : ''}
+      onKeyDown={e => {
+        if (e.key === '-' || e.key === '+' || e.key === 'e' || e.key === 'E') {
+          e.preventDefault()
+          return
+        }
+        onKeyDown?.(e)
+      }}
       onChange={e =>
         onValueChange(
           Number(e.target.value.replace(/\D/g, '').slice(0, MAX_DIGITS)) || 0

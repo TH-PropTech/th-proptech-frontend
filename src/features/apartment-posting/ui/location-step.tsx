@@ -18,7 +18,12 @@ interface LocationStepProps {
 }
 
 export function LocationStep({ form }: LocationStepProps): React.ReactElement {
-  const { register, watch, setValue } = form
+  const {
+    register,
+    watch,
+    setValue,
+    formState: { errors },
+  } = form
 
   const city = watch('city')
   const ward = watch('ward')
@@ -61,7 +66,9 @@ export function LocationStep({ form }: LocationStepProps): React.ReactElement {
           >
             <SelectTrigger
               id="city"
-              className="bg-background/50 backdrop-blur-sm border-border"
+              className={`bg-background/50 backdrop-blur-sm ${
+                errors.city ? 'border-destructive' : 'border-border'
+              }`}
             >
               <SelectValue placeholder="Chọn Tỉnh / Thành phố" />
             </SelectTrigger>
@@ -73,6 +80,11 @@ export function LocationStep({ form }: LocationStepProps): React.ReactElement {
               ))}
             </SelectContent>
           </Select>
+          {errors.city ? (
+            <p role="alert" className="text-xs text-destructive">
+              {errors.city.message || 'Vui lòng chọn Tỉnh/Thành phố'}
+            </p>
+          ) : null}
         </div>
 
         {/* Phường/Xã */}
@@ -87,7 +99,9 @@ export function LocationStep({ form }: LocationStepProps): React.ReactElement {
           >
             <SelectTrigger
               id="ward"
-              className="bg-background/50 backdrop-blur-sm border-border"
+              className={`bg-background/50 backdrop-blur-sm ${
+                errors.ward ? 'border-destructive' : 'border-border'
+              }`}
             >
               <SelectValue
                 placeholder={
@@ -103,6 +117,11 @@ export function LocationStep({ form }: LocationStepProps): React.ReactElement {
               ))}
             </SelectContent>
           </Select>
+          {errors.ward ? (
+            <p role="alert" className="text-xs text-destructive">
+              {errors.ward.message || 'Vui lòng chọn Phường/Xã'}
+            </p>
+          ) : null}
         </div>
       </div>
 
@@ -113,10 +132,17 @@ export function LocationStep({ form }: LocationStepProps): React.ReactElement {
           <Input
             id="street"
             placeholder="Nhập tên đường, số nhà..."
-            className="bg-background/50 backdrop-blur-sm border-border"
+            className={`bg-background/50 backdrop-blur-sm ${
+              errors.street ? 'border-destructive' : 'border-border'
+            }`}
             list="streets-list"
             {...register('street', { required: true })}
           />
+          {errors.street ? (
+            <p role="alert" className="text-xs text-destructive">
+              {errors.street.message || 'Vui lòng nhập Tên đường/phố'}
+            </p>
+          ) : null}
           <datalist id="streets-list">
             {mockStreets.map(s => (
               <option key={s} value={s} />
