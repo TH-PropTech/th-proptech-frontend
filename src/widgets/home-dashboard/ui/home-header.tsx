@@ -10,8 +10,9 @@ import { useFavorites } from '@/shared/lib/use-favorites'
 import { WelcomeModal } from '@/features/auth/ui/auth-modals'
 import { AuthRequiredModal } from '@/widgets/community-dashboard/ui/components/auth-required-modal'
 import { MessagesHeaderButton } from '@/features/direct-messaging'
+import { AccountMenu } from './components/account-menu'
 import { NotificationBell } from './components/notification-bell'
-import { Menu, X } from 'lucide-react'
+import { Heart, Menu, X } from 'lucide-react'
 import { toast } from 'sonner'
 
 interface UserStored {
@@ -95,15 +96,24 @@ export function HomeHeader(): React.ReactElement {
     }
   }
 
+  const handleLogout = (): void => {
+    localStorage.removeItem('accessToken')
+    localStorage.removeItem('user')
+    localStorage.setItem('showLogoutToast', 'true')
+    setUser(null)
+    setIsMobileMenuOpen(false)
+    window.location.href = '/'
+  }
+
   return (
     <header
       className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${
         isLightHeader
           ? 'border-b border-border bg-surface/95 py-3 shadow-sm backdrop-blur-md'
-          : 'bg-gradient-to-b from-black/40 to-transparent py-5 text-white'
+          : 'bg-gradient-to-b from-black/55 via-black/20 to-transparent py-5 text-white'
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 md:px-10">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 md:px-10 lg:gap-6">
         <Link
           href="/"
           onClick={() => handleTabClick('/')}
@@ -113,7 +123,7 @@ export function HomeHeader(): React.ReactElement {
         </Link>
 
         <nav
-          className="hidden items-center gap-6 text-sm font-semibold lg:flex"
+          className="hidden shrink-0 items-center gap-5 text-sm font-semibold lg:flex xl:gap-7"
           aria-label="Điều hướng chính"
         >
           {navItems.map(item => {
@@ -126,14 +136,14 @@ export function HomeHeader(): React.ReactElement {
                 key={item.href}
                 href={item.href as Route}
                 onClick={() => handleTabClick(item.href)}
-                className={`transition-all duration-200 relative py-1 ${
+                className={`relative whitespace-nowrap py-1 transition-all duration-200 ${
                   isActive
                     ? isLightHeader
                       ? 'text-primary font-bold border-b-2 border-primary'
                       : 'text-white font-bold border-b-2 border-white'
                     : isLightHeader
                       ? 'text-muted hover:text-primary'
-                      : 'text-white/75 hover:text-white'
+                      : 'text-white/85 drop-shadow-sm hover:text-white'
                 }`}
               >
                 {item.name}
@@ -142,17 +152,18 @@ export function HomeHeader(): React.ReactElement {
           })}
         </nav>
 
-        <div className="flex min-w-0 items-center gap-1.5 sm:gap-4">
+        <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2.5">
           {user ? (
             <Link
               href={'/properties/favorites' as Route}
               onClick={() => handleTabClick('/properties/favorites')}
-              className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all hover:scale-105 active:scale-95 relative ${
+              className={`hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-all hover:scale-105 active:scale-95 relative ${
                 isLightHeader
                   ? 'border-border bg-white text-primary hover:bg-surface-muted'
                   : 'border-white/25 bg-black/20 text-white hover:bg-black/40'
               }`}
               title="Danh sách yêu thích"
+              aria-label="Danh sách yêu thích"
             >
               <svg
                 className="h-5 w-5 fill-current"
@@ -170,13 +181,15 @@ export function HomeHeader(): React.ReactElement {
             </Link>
           ) : (
             <button
+              type="button"
               onClick={() => setShowAuthModal(true)}
-              className={`flex h-11 w-11 items-center justify-center rounded-full border transition-all hover:scale-105 active:scale-95 relative ${
+              className={`hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition-all hover:scale-105 active:scale-95 relative ${
                 isLightHeader
                   ? 'border-border bg-white text-primary hover:bg-surface-muted'
                   : 'border-white/25 bg-black/20 text-white hover:bg-black/40'
               }`}
               title="Danh sách yêu thích"
+              aria-label="Danh sách yêu thích"
             >
               <svg
                 className="h-5 w-5 fill-current"
@@ -193,64 +206,21 @@ export function HomeHeader(): React.ReactElement {
 
           {user && <NotificationBell isLightHeader={isLightHeader} />}
 
+          <span
+            aria-hidden="true"
+            className={`hidden sm:block h-5 w-px mx-0.5 ${
+              isLightHeader ? 'bg-border' : 'bg-white/25'
+            }`}
+          />
+
           {user ? (
-            <div className="hidden items-center gap-1.5 sm:flex sm:gap-3">
-              <Link
-                href={'/profile' as Route}
-                onClick={() => handleTabClick('/profile')}
-                className={`flex items-center gap-2 text-sm font-bold ${
-                  isLightHeader
-                    ? 'text-fg hover:text-primary'
-                    : 'text-white hover:text-white/85'
-                }`}
-                title="Hồ sơ thuê nhà"
-              >
-                <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all hover:scale-105 active:scale-95 relative ${
-                    isLightHeader
-                      ? 'border-border bg-white text-primary hover:bg-surface-muted'
-                      : 'border-white/25 bg-black/20 text-white hover:bg-black/40'
-                  }`}
-                >
-                  <svg
-                    className="h-5 w-5 fill-none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"
-                    />
-                  </svg>
-                  {hasKycWarning && (
-                    <span className="absolute right-0.5 top-0.5 flex h-2.5 w-2.5 rounded-full bg-danger ring-2 ring-white" />
-                  )}
-                </div>
-                <span className="hidden md:inline-block">
-                  {user.name?.trim()
-                    ? `Chào, ${user.name.trim()}`
-                    : 'Xin chào!'}
-                </span>
-              </Link>
-              <Button
-                onClick={() => {
-                  localStorage.removeItem('accessToken')
-                  localStorage.removeItem('user')
-                  localStorage.setItem('showLogoutToast', 'true')
-                  setUser(null)
-                  window.location.href = '/'
-                }}
-                className={`h-[44px] shrink-0 whitespace-nowrap rounded-full px-3 py-2.5 text-xs font-bold shadow-sm transition-all sm:px-5 sm:text-sm hover:-translate-y-0.5 active:translate-y-0 ${
-                  isLightHeader
-                    ? 'bg-surface-muted text-muted hover:bg-surface-muted/80'
-                    : 'bg-white/10 text-white border border-white/15 hover:bg-white/20'
-                }`}
-              >
-                Đăng xuất
-              </Button>
-            </div>
+            <AccountMenu
+              user={user}
+              isLightHeader={isLightHeader}
+              hasKycWarning={Boolean(hasKycWarning)}
+              onNavigate={handleTabClick}
+              onLogout={handleLogout}
+            />
           ) : (
             <Link
               href={'/login' as Route}
@@ -294,7 +264,11 @@ export function HomeHeader(): React.ReactElement {
 
       {/* Mobile Drawer Menu */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 top-[64px] z-50 flex flex-col justify-between bg-white dark:bg-zinc-950 p-6 shadow-2xl lg:hidden overflow-y-auto animate-in fade-in slide-in-from-top-4 duration-200">
+        <div
+          className={`fixed inset-0 ${
+            isLightHeader ? 'top-[68px]' : 'top-[84px]'
+          } z-50 flex flex-col justify-between bg-surface p-6 shadow-2xl lg:hidden overflow-y-auto animate-in fade-in slide-in-from-top-4 duration-200`}
+        >
           <nav className="flex flex-col gap-2" aria-label="Điều hướng di động">
             {navItems.map(item => {
               const isActive =
@@ -323,6 +297,41 @@ export function HomeHeader(): React.ReactElement {
                 </Link>
               )
             })}
+
+            {user ? (
+              <Link
+                href={'/properties/favorites' as Route}
+                onClick={() => {
+                  setIsMobileMenuOpen(false)
+                  handleTabClick('/properties/favorites')
+                }}
+                className="flex items-center justify-between rounded-xl px-4 py-3.5 text-base font-semibold text-fg transition-colors hover:bg-surface-muted sm:hidden"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Heart className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>Căn hộ yêu thích</span>
+                </span>
+                {favorites.length > 0 && (
+                  <span className="rounded-full bg-danger px-2 py-0.5 text-xs font-bold text-white">
+                    {favorites.length}
+                  </span>
+                )}
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMobileMenuOpen(false)
+                  setShowAuthModal(true)
+                }}
+                className="flex items-center justify-between rounded-xl px-4 py-3.5 text-left text-base font-semibold text-fg transition-colors hover:bg-surface-muted sm:hidden"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Heart className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <span>Căn hộ yêu thích</span>
+                </span>
+              </button>
+            )}
           </nav>
           <div className="mt-6 pt-6 border-t border-border flex flex-col gap-3">
             {user ? (
@@ -353,14 +362,7 @@ export function HomeHeader(): React.ReactElement {
                   <span>Hồ sơ cá nhân ({user.name?.trim() ?? ''})</span>
                 </Link>
                 <Button
-                  onClick={() => {
-                    localStorage.removeItem('accessToken')
-                    localStorage.removeItem('user')
-                    localStorage.setItem('showLogoutToast', 'true')
-                    setUser(null)
-                    setIsMobileMenuOpen(false)
-                    window.location.href = '/'
-                  }}
+                  onClick={handleLogout}
                   className="h-11 w-full rounded-xl bg-surface-muted text-muted font-bold hover:bg-danger-soft hover:text-danger"
                 >
                   Đăng xuất

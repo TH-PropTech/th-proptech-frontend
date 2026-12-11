@@ -74,7 +74,7 @@ export function NotificationBell({
   }
 
   return (
-    <div className="relative" ref={containerRef}>
+    <div className="relative shrink-0" ref={containerRef}>
       <button
         ref={buttonRef}
         type="button"
