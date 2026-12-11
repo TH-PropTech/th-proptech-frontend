@@ -1,24 +1,19 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import { usePathname } from 'next/navigation'
-import { ArrowLeft, MessageCircle, X } from 'lucide-react'
+import { ArrowLeft, X } from 'lucide-react'
 import { useConversations } from '../model/use-conversations'
 import { useCurrentUserId } from '../model/use-current-user-id'
 import {
   closeChat,
-  openChat,
   showConversation,
   useChatLauncherState,
 } from '../model/chat-launcher-store'
-import type { ConversationSummary } from '../api/chat-api'
 import { ChatThread } from './chat-thread'
 import { RoleBadge, initialOf } from './role-badge'
 
-const BADGE_MAX = 99
-const PREVIEW_MS = 6000
 const HIDDEN_ROUTE = /^\/(login|register|forgot-password|messages)(\/|$)/
-const CONTRACT_ROUTE = /^\/contracts(\/|$)/
 
 function Avatar({ name }: { name: string }): ReactElement {
   return (
@@ -31,113 +26,19 @@ function Avatar({ name }: { name: string }): ReactElement {
   )
 }
 
-function latestUnread(
-  conversations: ConversationSummary[]
-): ConversationSummary | null {
-  return (
-    conversations
-      .filter(item => item.unreadCount > 0 && item.lastMessage)
-      .sort((a, b) =>
-        (b.lastMessage?.createdAt ?? '').localeCompare(
-          a.lastMessage?.createdAt ?? ''
-        )
-      )[0] ?? null
-  )
-}
-
 /**
- * Bong bóng chat nổi (góc phải, trên nút trợ lý): chấm đỏ + số tin chưa đọc,
- * thẻ xem nhanh khi có tin mới lúc đang thu gọn, bấm mở khung chat nhỏ.
+ * Khung chat nhỏ nổi (góc dưới phải) khi người dùng mở từ header hoặc nút "Nhắn chủ nhà".
  */
 export function ChatLauncher(): ReactElement | null {
   const pathname = usePathname() ?? ''
   const currentUserId = useCurrentUserId()
-  const hidden = HIDDEN_ROUTE.test(pathname) || currentUserId === null
   const { open, conversationId } = useChatLauncherState()
+  const hidden = !open || HIDDEN_ROUTE.test(pathname) || currentUserId === null
   const { data } = useConversations(!hidden)
   const conversations = data ?? []
-  const unread = conversations.reduce((sum, item) => sum + item.unreadCount, 0)
   const active = conversations.find(item => item.id === conversationId) ?? null
 
-  const [preview, setPreview] = useState<ConversationSummary | null>(null)
-  const previousUnread = useRef<number | null>(null)
-  useEffect(() => {
-    if (data === undefined) return
-    const before = previousUnread.current
-    previousUnread.current = unread
-    if (before === null || unread <= before || open) return
-    setPreview(latestUnread(data))
-  }, [data, unread, open])
-  useEffect(() => {
-    if (!preview) return
-    const timer = window.setTimeout(() => setPreview(null), PREVIEW_MS)
-    return () => window.clearTimeout(timer)
-  }, [preview])
   if (hidden) return null
-  const shownPreview = open ? null : preview
-
-  const bubbleOffset = CONTRACT_ROUTE.test(pathname)
-    ? 'bottom-44 sm:bottom-32'
-    : 'bottom-28 sm:bottom-32'
-
-  if (!open) {
-    return (
-      <div
-        className={`fixed right-5 z-50 flex flex-col items-end gap-2 sm:right-9 ${bubbleOffset}`}
-      >
-        {shownPreview?.lastMessage ? (
-          <div
-            role="status"
-            className="flex w-64 max-w-[calc(100vw-2rem)] items-start gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 text-left shadow-lg"
-          >
-            <button
-              type="button"
-              aria-label={`Mở tin nhắn của ${shownPreview.otherUserName}`}
-              className="flex min-w-0 flex-1 items-start gap-2 text-left"
-              onClick={() => openChat(shownPreview.id)}
-            >
-              <Avatar name={shownPreview.otherUserName} />
-              <span className="min-w-0">
-                <span className="block truncate text-xs font-bold text-[var(--fg)]">
-                  {shownPreview.otherUserName}
-                </span>
-                <span className="line-clamp-2 break-words text-xs text-[var(--muted)]">
-                  {shownPreview.lastMessage.content}
-                </span>
-              </span>
-            </button>
-            <button
-              type="button"
-              aria-label="Ẩn thông báo tin nhắn"
-              onClick={() => setPreview(null)}
-            >
-              <X
-                className="h-3.5 w-3.5 text-[var(--muted)]"
-                aria-hidden="true"
-              />
-            </button>
-          </div>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => openChat(null)}
-          title="Tin nhắn"
-          aria-label={unread > 0 ? `Tin nhắn, ${unread} chưa đọc` : 'Tin nhắn'}
-          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[var(--primary)] text-white shadow-lg transition-transform hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] focus-visible:ring-offset-2"
-        >
-          <MessageCircle className="h-6 w-6" aria-hidden="true" />
-          {unread > 0 ? (
-            <span
-              aria-hidden="true"
-              className="absolute -right-1 -top-1 flex min-h-5 min-w-5 items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[11px] font-bold text-white ring-2 ring-white"
-            >
-              {unread > BADGE_MAX ? `${BADGE_MAX}+` : unread}
-            </span>
-          ) : null}
-        </button>
-      </div>
-    )
-  }
 
   return (
     <div
