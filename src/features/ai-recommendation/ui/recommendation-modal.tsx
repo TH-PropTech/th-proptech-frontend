@@ -29,32 +29,28 @@ import {
   DollarSign,
   User,
   ExternalLink,
+  MapPin,
 } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import type { Route } from 'next'
 
 interface RecommendationModalProps {
   isOpen: boolean
   onClose: () => void
   recommendation?: UseRecommendationReturn
+  /** API phản hồi yêu cầu đăng nhập; ẩn nút thích/không thích khi là khách. */
+  isAuthenticated?: boolean
 }
 
-const DISTRICTS = [
-  'Quận 1',
-  'Quận 2',
-  'Quận 3',
-  'Quận 7',
-  'Quận 10',
-  'Bình Thạnh',
-  'Phú Nhuận',
-  'Tân Bình',
-  'Thủ Đức',
-]
+const SELECT_CLASS =
+  'w-full bg-white border border-[#E3D8D0] focus:ring-[#9F3F2A] focus:border-[#9F3F2A] rounded-xl p-2.5 text-sm outline-none transition-colors'
 
 export function RecommendationModal({
   isOpen,
   onClose,
   recommendation,
+  isAuthenticated = false,
 }: RecommendationModalProps): React.ReactElement {
   const localRec = useRecommendation()
   const rec = recommendation || localRec
@@ -65,6 +61,9 @@ export function RecommendationModal({
     isLoading,
     error,
     likedIds,
+    locations,
+    locationsLoaded,
+    loadLocations,
     updateSurvey,
     nextStep,
     prevStep,
@@ -72,6 +71,15 @@ export function RecommendationModal({
     submitSurvey,
     handleFeedback,
   } = rec
+
+  const wards = React.useMemo(
+    () => locations.find(l => l.city === survey.preferred_city)?.wards ?? [],
+    [locations, survey.preferred_city]
+  )
+
+  React.useEffect(() => {
+    if (isOpen && !locationsLoaded) void loadLocations()
+  }, [isOpen, locationsLoaded, loadLocations])
 
   // Format currency helpers
   const formatVnd = (num: number) => {
@@ -90,7 +98,7 @@ export function RecommendationModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="max-w-2xl bg-[#FFFDF9] border-[#E3D8D0] p-6 text-fg overflow-hidden sm:rounded-3xl shadow-2xl">
+      <DialogContent className="max-w-3xl max-h-[92vh] flex flex-col bg-[#FFFDF9] border-[#E3D8D0] p-4 sm:p-6 text-fg overflow-hidden sm:rounded-3xl shadow-2xl">
         <DialogHeader className="border-b border-[#E3D8D0]/60 pb-4">
           <DialogTitle className="flex items-center gap-2 font-display text-xl font-bold text-[#9F3F2A]">
             <Sparkles className="w-5 h-5 text-[#E9A23B] fill-[#E9A23B]/20 animate-pulse" />
@@ -102,8 +110,8 @@ export function RecommendationModal({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="relative py-4 min-h-[360px] flex flex-col justify-between">
-          <div className="transition-all duration-300 ease-in-out">
+        <div className="relative py-4 min-h-0 flex-1 flex flex-col justify-between">
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1 transition-all duration-300 ease-in-out">
             {/* STEP 1: DEMOGRAPHICS & FINANCE */}
             {step === 1 && (
               <div className="space-y-6 animate-fadeIn">
@@ -193,29 +201,75 @@ export function RecommendationModal({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* District Selection */}
+                  {/* City Selection (địa chỉ 2 cấp mới) */}
                   <div className="space-y-2">
-                    <Label htmlFor="district" className="font-bold text-sm">
-                      Khu vực mong muốn (TP.HCM)
+                    <Label
+                      htmlFor="city"
+                      className="font-bold flex items-center gap-1.5 text-sm"
+                    >
+                      <MapPin className="w-4 h-4 text-[#9F3F2A]" />
+                      Tỉnh/Thành phố
+                    </Label>
+                    {locations.length > 0 ? (
+                      <select
+                        id="city"
+                        value={survey.preferred_city}
+                        onChange={e =>
+                          updateSurvey({
+                            preferred_city: e.target.value,
+                            preferred_district: '',
+                          })
+                        }
+                        className={SELECT_CLASS}
+                      >
+                        {locations.map(loc => (
+                          <option key={loc.city} value={loc.city}>
+                            {loc.city} ({loc.count} căn)
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <Input
+                        id="city"
+                        placeholder={
+                          locationsLoaded
+                            ? 'VD: Thành phố Hồ Chí Minh'
+                            : 'Đang tải khu vực...'
+                        }
+                        value={survey.preferred_city}
+                        onChange={e =>
+                          updateSurvey({ preferred_city: e.target.value })
+                        }
+                        className="bg-white border-[#E3D8D0] rounded-xl"
+                      />
+                    )}
+                  </div>
+
+                  {/* Ward Selection */}
+                  <div className="space-y-2">
+                    <Label htmlFor="ward" className="font-bold text-sm">
+                      Phường/Xã
                     </Label>
                     <select
-                      id="district"
+                      id="ward"
                       value={survey.preferred_district}
                       onChange={e =>
                         updateSurvey({ preferred_district: e.target.value })
                       }
-                      className="w-full bg-white border border-[#E3D8D0] focus:ring-[#9F3F2A] focus:border-[#9F3F2A] rounded-xl p-2.5 text-sm outline-none transition-colors"
+                      disabled={wards.length === 0}
+                      className={`${SELECT_CLASS} disabled:opacity-60`}
                     >
-                      {DISTRICTS.map(d => (
-                        <option key={d} value={d}>
-                          {d}
+                      <option value="">Bất kỳ phường nào</option>
+                      {wards.map(w => (
+                        <option key={w.name} value={w.name}>
+                          {w.name} ({w.count} căn)
                         </option>
                       ))}
                     </select>
                   </div>
 
                   {/* Bedrooms count */}
-                  <div className="space-y-2">
+                  <div className="space-y-2 sm:col-span-2">
                     <Label className="font-bold text-sm">Số phòng ngủ</Label>
                     <div className="grid grid-cols-3 gap-2">
                       {[1, 2, 3].map(num => (
@@ -327,7 +381,7 @@ export function RecommendationModal({
 
             {/* STEP 4: RECOMMENDATION RESULTS */}
             {step === 4 && (
-              <div className="space-y-4 max-h-[50vh] overflow-y-auto pr-1 animate-fadeIn">
+              <div className="space-y-4 animate-fadeIn">
                 <div className="flex items-center justify-between border-b border-[#E3D8D0]/50 pb-2">
                   <h4 className="font-display font-bold text-base text-fg">
                     Kết quả đề xuất tốt nhất dành cho bạn
@@ -352,47 +406,67 @@ export function RecommendationModal({
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-6">
-                    {results.map(apt => (
+                  <div className="space-y-4">
+                    {results.map((apt, index) => (
                       <div
                         key={apt.id}
-                        className="bg-white border border-[#E3D8D0] rounded-2xl p-4 flex flex-col md:flex-row gap-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group animate-slideIn"
+                        className="bg-white border border-[#E3D8D0] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group animate-slideIn"
                       >
-                        {/* Match score ring absolute or relative */}
-                        <div className="flex flex-col items-center justify-between border-b md:border-b-0 md:border-r border-[#E3D8D0]/60 pb-3 md:pb-0 md:pr-4">
-                          <MatchScoreRing score={apt.match_score} />
-                          <span className="text-[10px] text-[#8A7968] font-bold uppercase mt-2 font-display">
-                            Trùng khớp
-                          </span>
-                        </div>
-
-                        {/* Middle info */}
-                        <div className="flex-1 space-y-3">
-                          <div>
-                            <span className="text-[10px] font-mono font-bold tracking-widest text-[#9F3F2A] uppercase">
-                              {apt.district} • {apt.rooms} Phòng ngủ
-                            </span>
-                            <h5 className="font-display font-bold text-base text-fg mt-0.5 line-clamp-1 group-hover:text-[#9F3F2A] transition-colors">
-                              {apt.name}
-                            </h5>
-                            <span className="font-display font-extrabold text-[#9F3F2A] text-lg">
-                              {formatVnd(apt.rent_price)}
-                              <span className="text-xs text-[#8A7968] font-normal">
-                                {' '}
-                                / tháng
-                              </span>
+                        <div className="flex flex-col sm:flex-row">
+                          {/* Ảnh căn hộ */}
+                          <div className="relative h-40 sm:h-auto sm:min-h-[148px] sm:w-44 shrink-0 bg-[#faf7f2]">
+                            {apt.image_url ? (
+                              <Image
+                                src={apt.image_url}
+                                alt={apt.name}
+                                fill
+                                sizes="(max-width: 640px) 100vw, 176px"
+                                className="object-cover"
+                                unoptimized
+                              />
+                            ) : (
+                              <div className="absolute inset-0 flex items-center justify-center">
+                                <Building className="w-10 h-10 text-[#E3D8D0] stroke-[1.5]" />
+                              </div>
+                            )}
+                            <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                              #{index + 1}
                             </span>
                           </div>
 
-                          {/* Reasons list */}
-                          <div className="space-y-1">
-                            <span className="text-[10px] font-bold uppercase text-[#8A7968]">
-                              Lý do đề xuất:
-                            </span>
+                          {/* Thông tin chính */}
+                          <div className="flex-1 min-w-0 p-4 space-y-3">
+                            <div className="flex items-start gap-3">
+                              <div className="flex-1 min-w-0 space-y-0.5">
+                                <span className="flex items-center gap-1 text-[10px] font-mono font-bold tracking-wider text-[#9F3F2A] uppercase">
+                                  <MapPin className="w-3 h-3 shrink-0" />
+                                  <span className="truncate">
+                                    {apt.district} • {apt.rooms} PN
+                                  </span>
+                                </span>
+                                <h5 className="font-display font-bold text-base text-fg line-clamp-2 group-hover:text-[#9F3F2A] transition-colors">
+                                  {apt.name}
+                                </h5>
+                                <span className="block font-display font-extrabold text-[#9F3F2A] text-lg">
+                                  {formatVnd(apt.rent_price)}
+                                  <span className="text-xs text-[#8A7968] font-normal">
+                                    {' '}
+                                    / tháng
+                                  </span>
+                                </span>
+                              </div>
+                              <div className="shrink-0 flex flex-col items-center">
+                                <MatchScoreRing score={apt.match_score} />
+                                <span className="text-[10px] text-[#8A7968] font-bold uppercase font-display">
+                                  Trùng khớp
+                                </span>
+                              </div>
+                            </div>
+
                             <ul className="space-y-0.5">
-                              {apt.reasons.map((reason, index) => (
+                              {apt.reasons.map((reason, i) => (
                                 <li
-                                  key={index}
+                                  key={i}
                                   className="text-xs text-fg/80 flex items-start gap-1 font-body"
                                 >
                                   <span className="text-[#6B8E4E] font-bold shrink-0">
@@ -405,44 +479,46 @@ export function RecommendationModal({
                           </div>
                         </div>
 
-                        {/* Pillars match bars & actions */}
-                        <div className="w-full md:w-48 flex flex-col justify-between gap-4 border-t md:border-t-0 md:border-l border-[#E3D8D0]/60 pt-3 md:pt-0 md:pl-4">
+                        {/* Trụ cột & hành động */}
+                        <div className="border-t border-[#E3D8D0]/60 p-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
                           <ContributionBars contributions={apt.contributions} />
 
-                          <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E3D8D0]/30">
-                            {/* Feedback buttons */}
-                            <div className="flex gap-1">
-                              <Button
-                                size="icon"
-                                variant="outline"
-                                className={`w-8 h-8 rounded-full ${
-                                  likedIds[apt.id] === 'like'
-                                    ? 'bg-[#6B8E4E] border-[#6B8E4E] text-white hover:bg-[#6B8E4E]'
-                                    : 'border-[#E3D8D0] text-[#8A7968] hover:bg-[#E3D8D0]/10'
-                                }`}
-                                onClick={() => handleFeedback(apt.id, 'like')}
-                                disabled={likedIds[apt.id] !== undefined}
-                              >
-                                <ThumbsUp className="w-3.5 h-3.5" />
-                              </Button>
-                              <Button
-                                size="icon"
-                                variant="outline"
-                                className={`w-8 h-8 rounded-full ${
-                                  likedIds[apt.id] === 'dislike'
-                                    ? 'bg-[#9F3F2A] border-[#9F3F2A] text-white hover:bg-[#9F3F2A]'
-                                    : 'border-[#E3D8D0] text-[#8A7968] hover:bg-[#E3D8D0]/10'
-                                }`}
-                                onClick={() =>
-                                  handleFeedback(apt.id, 'dislike')
-                                }
-                                disabled={likedIds[apt.id] !== undefined}
-                              >
-                                <ThumbsDown className="w-3.5 h-3.5" />
-                              </Button>
-                            </div>
+                          <div className="flex items-center justify-between sm:justify-end gap-2">
+                            {isAuthenticated && (
+                              <div className="flex gap-1">
+                                <Button
+                                  size="icon"
+                                  variant="outline"
+                                  aria-label="Thích căn hộ này"
+                                  className={`w-8 h-8 rounded-full ${
+                                    likedIds[apt.id] === 'like'
+                                      ? 'bg-[#6B8E4E] border-[#6B8E4E] text-white hover:bg-[#6B8E4E]'
+                                      : 'border-[#E3D8D0] text-[#8A7968] hover:bg-[#E3D8D0]/10'
+                                  }`}
+                                  onClick={() => handleFeedback(apt.id, 'like')}
+                                  disabled={likedIds[apt.id] !== undefined}
+                                >
+                                  <ThumbsUp className="w-3.5 h-3.5" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="outline"
+                                  aria-label="Không thích căn hộ này"
+                                  className={`w-8 h-8 rounded-full ${
+                                    likedIds[apt.id] === 'dislike'
+                                      ? 'bg-[#9F3F2A] border-[#9F3F2A] text-white hover:bg-[#9F3F2A]'
+                                      : 'border-[#E3D8D0] text-[#8A7968] hover:bg-[#E3D8D0]/10'
+                                  }`}
+                                  onClick={() =>
+                                    handleFeedback(apt.id, 'dislike')
+                                  }
+                                  disabled={likedIds[apt.id] !== undefined}
+                                >
+                                  <ThumbsDown className="w-3.5 h-3.5" />
+                                </Button>
+                              </div>
+                            )}
 
-                            {/* Details Link */}
                             <Link
                               href={`/properties/${apt.id}` as Route}
                               onClick={onClose}
@@ -467,7 +543,7 @@ export function RecommendationModal({
           </div>
 
           {/* ACTIONS NAVIGATION BAR */}
-          <div className="mt-8 border-t border-[#E3D8D0]/60 pt-4 flex items-center justify-between">
+          <div className="mt-4 shrink-0 border-t border-[#E3D8D0]/60 pt-4 flex items-center justify-between">
             {step < 4 ? (
               <>
                 <Button

@@ -1,5 +1,9 @@
 import { apiClient } from '@/shared/api'
-import type { SurveyState, RecommendationResult } from '../model/types'
+import type {
+  SurveyState,
+  RecommendationResult,
+  RecommendationLocation,
+} from '../model/types'
 
 export const recommendationApi = {
   getRecommendations: async (
@@ -11,11 +15,16 @@ export const recommendationApi = {
     )
   },
 
+  getLocations: async (): Promise<RecommendationLocation[]> => {
+    return apiClient.get<RecommendationLocation[]>('/recommendations/locations')
+  },
+
   sendFeedback: async (feedback: {
     apartment_id: string | number
     age: number
     income: number
     preferred_district: string
+    preferred_city: string
     rooms: number
     has_gym: boolean
     has_parking: boolean

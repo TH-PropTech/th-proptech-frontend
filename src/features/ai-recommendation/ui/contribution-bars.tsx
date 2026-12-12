@@ -45,8 +45,8 @@ export function ContributionBars({
   ]
 
   return (
-    <div className="space-y-3">
-      <h5 className="text-xs font-bold uppercase tracking-wider text-[#8A7968] mb-2 font-display">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+      <h5 className="col-span-2 text-xs font-bold uppercase tracking-wider text-[#8A7968] font-display">
         Trụ cột phù hợp
       </h5>
       {pillars.map(p => {
