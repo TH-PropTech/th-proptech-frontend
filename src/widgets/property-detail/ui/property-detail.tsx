@@ -83,9 +83,11 @@ function OwnerQualitySection({
       </p>
     )
   return (
-    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[3fr_2fr]">
+    <div className="space-y-4 rounded-2xl border border-border bg-surface p-4">
       <QualityScoreCard result={quality.data} />
-      <ImprovementChecklist checklist={quality.data.checklist} />
+      {quality.data.checklist.length > 0 && (
+        <ImprovementChecklist checklist={quality.data.checklist} />
+      )}
     </div>
   )
 }
@@ -546,9 +548,6 @@ export function PropertyDetail(): React.ReactElement {
             />
           )}
 
-          <h3 className="font-marketing text-xl font-bold text-fg text-left">
-            Đánh giá
-          </h3>
           <OwnerQualitySection
             apartmentId={apartmentResourceId}
             enabled={Boolean(

@@ -30,7 +30,7 @@ export function QualityScoreCard({
   result: QualityScoreResult
 }): React.ReactElement {
   return (
-    <section className="rounded-3xl border border-border bg-surface p-4">
+    <section>
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs text-muted">Chất lượng tin đăng</p>

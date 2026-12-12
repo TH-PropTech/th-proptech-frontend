@@ -44,7 +44,7 @@ export function CostBreakdownPanel({
     : buildEstimatedCost(monthlyRent)
 
   return (
-    <div className="space-y-3 rounded-3xl border border-border bg-white p-4 shadow-sm">
+    <div className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 text-left">
         <div className="min-w-0 space-y-0.5">
           <h3 className="flex items-center gap-2 font-marketing text-lg font-bold text-fg">
@@ -85,7 +85,7 @@ export function CostBreakdownPanel({
         )}
       </div>
 
-      <div className="space-y-3 rounded-2xl border border-border bg-surface-muted/20 p-4">
+      <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
         <div className="flex h-3 w-full overflow-hidden rounded-full border border-border bg-white">
           {cost.segments.map(segment => (
             <div
