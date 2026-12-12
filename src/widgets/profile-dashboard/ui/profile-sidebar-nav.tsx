@@ -96,12 +96,16 @@ export function ProfileSidebarNav({
             label: 'Ví & Nhận tiền',
             icon: Wallet,
           },
-          {
-            id: 'maintenance',
-            label:
-              role === 'tenant' ? 'Báo cáo sự cố & Bảo trì' : 'Quản lý sự cố',
-            icon: Wrench,
-          },
+          ...(role === 'landlord'
+            ? [
+                {
+                  id: 'maintenance' as TabKey,
+                  label: 'Quản lý sự cố',
+                  icon: Wrench,
+                  landlordOnly: true,
+                },
+              ]
+            : []),
         ],
       },
       {

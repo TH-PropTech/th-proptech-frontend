@@ -7,6 +7,11 @@ import {
   type ContractItem,
   type ContractStatus,
 } from '@/features/contracts'
+import {
+  getPaymentsByContract,
+  type PaymentItem,
+  type PaymentType,
+} from '@/features/payments/api/payments-api'
 import type { Property, RentalBill, ProfileDataStatus } from './types'
 
 export interface TenantPortfolio {
@@ -99,6 +104,32 @@ export function contractToBills(c: ContractItem): RentalBill[] {
   return bills
 }
 
+const PAYMENT_TITLES: Record<PaymentType, string> = {
+  deposit: 'Tiền đặt cọc giữ chỗ căn hộ',
+  rent: 'Tiền thuê nhà định kỳ',
+  penalty: 'Lãi chậm trả tiền thuê',
+  'deposit-topup': 'Bổ sung tiền đặt cọc',
+  'platform-fee': 'Phí dịch vụ nền tảng',
+}
+
+/** Hóa đơn thật từ `/payments?contractId=`; `waived` (được miễn) không tính là khoản phải trả. */
+export function paymentsToBills(
+  payments: PaymentItem[],
+  contractCode: string
+): RentalBill[] {
+  return payments
+    .filter(p => p.status !== 'waived')
+    .map(p => ({
+      id: `PAY-${p.type}-${p._id}`,
+      title: p.description || PAYMENT_TITLES[p.type],
+      dueDate: p.dueDate,
+      amount: p.amount,
+      status: p.status === 'paid' ? ('paid' as const) : ('unpaid' as const),
+      contractCode,
+      ...(p.txHash ? { txHash: p.txHash } : {}),
+    }))
+}
+
 export function pickActiveContract(
   contracts: ContractItem[]
 ): ContractItem | null {
@@ -144,6 +175,15 @@ export function useTenantPortfolio(enabled: boolean): TenantPortfolio {
     enabled: live,
   })
 
+  const activeContractId = contractsData
+    ? (pickActiveContract(contractsData)?._id ?? null)
+    : null
+  const { data: paymentsData } = useQuery({
+    queryKey: ['contract-payments', activeContractId],
+    queryFn: () => getPaymentsByContract(activeContractId as string),
+    enabled: live && activeContractId !== null,
+  })
+
   const retry = React.useCallback(() => {
     void refetch()
   }, [refetch])
@@ -173,7 +213,12 @@ export function useTenantPortfolio(enabled: boolean): TenantPortfolio {
     const contracts = contractsData
     const activeContract = pickActiveContract(contracts)
     const properties = contracts.map(contractToProperty)
-    const bills = activeContract ? contractToBills(activeContract) : []
+    // Ưu tiên hóa đơn thật; chưa có hóa đơn nào thì suy từ hợp đồng.
+    const bills = !activeContract
+      ? []
+      : paymentsData && paymentsData.length > 0
+        ? paymentsToBills(paymentsData, activeContract.contractCode)
+        : contractToBills(activeContract)
 
     return {
       contracts,
@@ -186,5 +231,5 @@ export function useTenantPortfolio(enabled: boolean): TenantPortfolio {
       status: 'ready',
       retry,
     }
-  }, [live, contractsData, isLoading, isError, retry])
+  }, [live, contractsData, paymentsData, isLoading, isError, retry])
 }
