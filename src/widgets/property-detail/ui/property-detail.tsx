@@ -84,10 +84,8 @@ function OwnerQualitySection({
     )
   return (
     <div className="space-y-4 rounded-2xl border border-border bg-surface p-4">
-      <QualityScoreCard result={quality.data} />
-      {quality.data.checklist.length > 0 && (
-        <ImprovementChecklist checklist={quality.data.checklist} />
-      )}
+      <QualityScoreCard result={quality.data} compact />
+      <ImprovementChecklist checklist={quality.data.checklist} compact />
     </div>
   )
 }
@@ -532,6 +530,15 @@ export function PropertyDetail(): React.ReactElement {
                 />
               </div>
             )}
+
+            {/* Chất lượng tin đăng: chỉ chủ căn hộ thấy */}
+            <OwnerQualitySection
+              apartmentId={apartmentResourceId}
+              enabled={Boolean(
+                viewer?.roles?.includes('landlord') &&
+                property.landlord?.id === (viewer.id ?? viewer._id)
+              )}
+            />
           </div>
         </section>
 
@@ -548,13 +555,6 @@ export function PropertyDetail(): React.ReactElement {
             />
           )}
 
-          <OwnerQualitySection
-            apartmentId={apartmentResourceId}
-            enabled={Boolean(
-              viewer?.roles?.includes('landlord') &&
-              property.landlord?.id === (viewer.id ?? viewer._id)
-            )}
-          />
           <PropertyReviews apartmentId={apartmentResourceId} />
         </section>
       </main>
