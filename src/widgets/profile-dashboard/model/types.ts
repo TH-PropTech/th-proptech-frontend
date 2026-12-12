@@ -34,6 +34,7 @@ export interface UseProfileReturn {
   role: 'tenant' | 'landlord'
   activeTab:
     | 'progress'
+    | 'appointments'
     | 'bills'
     | 'wallet'
     | 'blockchain'
@@ -46,6 +47,7 @@ export interface UseProfileReturn {
   setActiveTab: React.Dispatch<
     React.SetStateAction<
       | 'progress'
+      | 'appointments'
       | 'bills'
       | 'wallet'
       | 'blockchain'
@@ -152,6 +154,13 @@ export interface UseProfileReturn {
   retryBills?: () => void
   activeProperty: Property
   appointments: Appointment[]
+  appointmentStatusCounts: AppointmentStatusCounts
+  appointmentFilter: 'all' | Appointment['status']
+  setAppointmentFilter: React.Dispatch<
+    React.SetStateAction<'all' | Appointment['status']>
+  >
+  appointmentsLoading: boolean
+  refreshAppointments: () => Promise<void>
   handleConnectWallet: () => void
   handleUploadCccd: (imageBase64?: string) => Promise<void> | void
   refreshKycStatus: () => Promise<void>
@@ -222,14 +231,28 @@ export interface TenantInfo {
   paymentStatus: string
 }
 
+export interface AppointmentStatusCounts {
+  pending: number
+  confirmed: number
+  rejected: number
+  cancelled: number
+  completed: number
+}
+
 export interface Appointment {
   id: string
   guestName: string
   phone: string
+  landlordName?: string | null
+  landlordPhone?: string | null
   propertyId: string
   propertyName: string
   date: string
   time: string
+  visitAt?: string | undefined
+  method?: 'onsite' | 'video' | undefined
+  note?: string | null
+  rejectedReason?: string | null
   status: 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'completed'
 }
 

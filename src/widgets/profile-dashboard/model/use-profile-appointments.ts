@@ -1,25 +1,45 @@
 import * as React from 'react'
 import { toast } from 'sonner'
 import { apiClient } from '@/shared/api/api-client'
-import { Appointment } from './types'
+import { Appointment, AppointmentStatusCounts } from './types'
+
+export type AppointmentFilterStatus = 'all' | Appointment['status']
 
 interface BookingItem {
   _id?: string
   id?: string
-  tenantName?: string
-  tenantPhone?: string
+  tenantName?: string | null
+  tenantPhone?: string | null
+  landlordName?: string | null
+  landlordPhone?: string | null
   apartmentId?: string
   apartmentTitle?: string
   visitAt?: string
-  status?: 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'completed'
+  method?: 'onsite' | 'video'
+  note?: string | null
+  rejectedReason?: string | null
+  status?: Appointment['status']
 }
 
 interface BookingResponse {
   items?: BookingItem[]
+  statusCounts?: AppointmentStatusCounts
+}
+
+const EMPTY_COUNTS: AppointmentStatusCounts = {
+  pending: 0,
+  confirmed: 0,
+  rejected: 0,
+  cancelled: 0,
+  completed: 0,
 }
 
 export function useProfileAppointments(role: 'tenant' | 'landlord' = 'tenant') {
   const [appointments, setAppointments] = React.useState<Appointment[]>([])
+  const [statusCounts, setStatusCounts] =
+    React.useState<AppointmentStatusCounts>(EMPTY_COUNTS)
+  const [statusFilter, setStatusFilter] =
+    React.useState<AppointmentFilterStatus>('all')
   const [loading, setLoading] = React.useState(false)
 
   const fetchAppointments = React.useCallback(async () => {
@@ -27,22 +47,28 @@ export function useProfileAppointments(role: 'tenant' | 'landlord' = 'tenant') {
       typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null
     if (!token) {
       setAppointments([])
+      setStatusCounts(EMPTY_COUNTS)
       return
     }
 
     setLoading(true)
     try {
-      const path =
-        role === 'landlord'
-          ? '/bookings/landlord?limit=100'
-          : '/bookings/my?limit=100'
-      const response = await apiClient.get<BookingResponse>(path)
+      const base = role === 'landlord' ? '/bookings/landlord' : '/bookings/my'
+      const params = new URLSearchParams({ limit: '100' })
+      if (statusFilter !== 'all') {
+        params.set('status', statusFilter)
+      }
+      const response = await apiClient.get<BookingResponse>(
+        `${base}?${params.toString()}`
+      )
       const items = response?.items || []
 
-      const mapped = items.map((b: BookingItem) => ({
+      const mapped: Appointment[] = items.map((b: BookingItem) => ({
         id: b._id || b.id || '',
         guestName: b.tenantName || 'Ẩn danh',
-        phone: b.tenantPhone || 'Không có',
+        phone: b.tenantPhone || 'Chưa cập nhật',
+        landlordName: b.landlordName ?? null,
+        landlordPhone: b.landlordPhone ?? null,
         propertyId: b.apartmentId || '',
         propertyName: b.apartmentTitle || 'Căn hộ',
         date: b.visitAt ? new Date(b.visitAt).toLocaleDateString('vi-VN') : '',
@@ -52,16 +78,30 @@ export function useProfileAppointments(role: 'tenant' | 'landlord' = 'tenant') {
               minute: '2-digit',
             })
           : '',
+        visitAt: b.visitAt,
+        method: b.method,
+        note: b.note ?? null,
+        rejectedReason: b.rejectedReason ?? null,
         status: b.status || 'pending',
       }))
       setAppointments(mapped)
+
+      if (response?.statusCounts) {
+        setStatusCounts(response.statusCounts)
+      } else {
+        const computed: AppointmentStatusCounts = { ...EMPTY_COUNTS }
+        for (const item of mapped) {
+          computed[item.status] += 1
+        }
+        setStatusCounts(computed)
+      }
     } catch (err) {
       console.error('Failed to fetch appointments:', err)
       setAppointments([])
     } finally {
       setLoading(false)
     }
-  }, [role])
+  }, [role, statusFilter])
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
@@ -81,7 +121,7 @@ export function useProfileAppointments(role: 'tenant' | 'landlord' = 'tenant') {
     try {
       await apiClient.patch(`/bookings/${id}/status`, { status: 'confirmed' })
       toast.success('Đã xác nhận lịch hẹn xem nhà!')
-      fetchAppointments()
+      await fetchAppointments()
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Không thể xác nhận lịch hẹn'
@@ -106,7 +146,7 @@ export function useProfileAppointments(role: 'tenant' | 'landlord' = 'tenant') {
         rejectedReason: reason,
       })
       toast.info('Đã từ chối lịch hẹn xem nhà.')
-      fetchAppointments()
+      await fetchAppointments()
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Không thể từ chối lịch hẹn'
@@ -125,7 +165,7 @@ export function useProfileAppointments(role: 'tenant' | 'landlord' = 'tenant') {
     try {
       await apiClient.patch(`/bookings/${id}/cancel`, {})
       toast.success('Đã hủy lịch hẹn xem nhà thành công!')
-      fetchAppointments()
+      await fetchAppointments()
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Không thể hủy lịch hẹn'
@@ -144,7 +184,7 @@ export function useProfileAppointments(role: 'tenant' | 'landlord' = 'tenant') {
     try {
       await apiClient.patch(`/bookings/${id}/status`, { status: 'completed' })
       toast.success('Đã đánh dấu lịch hẹn xem nhà hoàn tất!')
-      fetchAppointments()
+      await fetchAppointments()
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Không thể cập nhật lịch hẹn'
@@ -154,12 +194,14 @@ export function useProfileAppointments(role: 'tenant' | 'landlord' = 'tenant') {
 
   return {
     appointments,
+    statusCounts,
+    statusFilter,
+    setStatusFilter,
     loading,
-    setAppointments,
+    fetchAppointments,
     handleApproveAppointment,
     handleRejectAppointment,
     handleCancelAppointment,
     handleCompleteAppointment,
-    refetchAppointments: fetchAppointments,
   }
 }

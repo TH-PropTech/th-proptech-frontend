@@ -72,6 +72,7 @@ export function useProfile(): UseProfileReturn {
   const [role, setRole] = React.useState<'tenant' | 'landlord'>('tenant')
   const [activeTab, setActiveTabState] = React.useState<
     | 'progress'
+    | 'appointments'
     | 'bills'
     | 'wallet'
     | 'blockchain'
@@ -314,6 +315,11 @@ export function useProfile(): UseProfileReturn {
 
   const {
     appointments,
+    statusCounts: appointmentStatusCounts,
+    statusFilter: appointmentFilter,
+    setStatusFilter: setAppointmentFilter,
+    loading: appointmentsLoading,
+    fetchAppointments: refreshAppointments,
     handleApproveAppointment,
     handleRejectAppointment,
     handleCancelAppointment,
@@ -703,6 +709,11 @@ export function useProfile(): UseProfileReturn {
     retryBills,
     activeProperty,
     appointments,
+    appointmentStatusCounts,
+    appointmentFilter,
+    setAppointmentFilter,
+    appointmentsLoading,
+    refreshAppointments,
     handleConnectWallet,
     handleUploadCccd,
     refreshKycStatus,

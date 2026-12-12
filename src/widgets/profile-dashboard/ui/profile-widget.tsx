@@ -7,6 +7,7 @@ import { useProfile } from '../model/use-profile'
 import { ProfileHeader } from './profile-header'
 import { ProfileSidebarNav, type TabKey } from './profile-sidebar-nav'
 import { TabProgress } from './tab-progress'
+import { TabAppointments } from './tab-appointments'
 import { TabBills } from './tab-bills'
 import { TabWallet } from './tab-wallet'
 import { TabMaintenance } from './tab-maintenance'
@@ -96,6 +97,10 @@ export function ProfileWidget(): React.ReactElement {
           <div className="flex-1 min-w-0 w-full">
             <TabsContent value="progress" className="outline-none mt-0">
               <TabProgress profile={profile} />
+            </TabsContent>
+
+            <TabsContent value="appointments" className="outline-none mt-0">
+              <TabAppointments profile={profile} />
             </TabsContent>
 
             <TabsContent value="saved-searches" className="outline-none mt-0">
