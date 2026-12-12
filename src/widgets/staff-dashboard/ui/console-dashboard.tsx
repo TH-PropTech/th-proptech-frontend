@@ -164,7 +164,11 @@ export function ConsoleDashboard({
         : visibleNavItems(isAdmin, navConfig.data?.hiddenForStaff ?? []),
     [isAdmin, waitingForConfig, navConfig.data]
   )
-  const activeTab = resolveConsoleTab(pathname, items)
+  // Đổi tab hiện ngay, không chờ server trả trang của route mới (URL cập nhật ngầm sau đó).
+  const [, startNavigation] = React.useTransition()
+  const [activeTab, setOptimisticTab] = React.useOptimistic(
+    resolveConsoleTab(pathname, items)
+  )
 
   // Nhân viên làm việc ở /staff: link /admin/<mục> cũ chuyển sang /staff/<mục> tương ứng.
   React.useEffect(() => {
@@ -181,7 +185,10 @@ export function ConsoleDashboard({
   })).filter(entry => entry.items.length > 0)
 
   const navigate = (tab: NavTabId): void => {
-    router.push(`${basePath}/${tab}` as Route)
+    startNavigation(() => {
+      setOptimisticTab(tab)
+      router.push(`${basePath}/${tab}` as Route)
+    })
     setIsSidebarOpen(false)
   }
 
