@@ -1,10 +1,4 @@
-import {
-  render,
-  screen,
-  waitFor,
-  fireEvent,
-  within,
-} from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ApartmentItem } from '@/entities/properties'
 import { PropertyDetail } from './property-detail'
@@ -345,21 +339,15 @@ describe('PropertyDetail backend resource identity', () => {
     expect(container.textContent).not.toMatch(/[A-Z]{3,}(_[A-Z0-9]+){2,}/)
   })
 
-  it('renders the finance and reviews tabs and handles tab switching', async () => {
-    render(<PropertyDetail />)
+  it('renders one page without tabs or technical jargon', async () => {
+    const { container } = render(<PropertyDetail />)
+    await screen.findByTestId('booking-id')
 
-    const financeTab = await screen.findByRole('tab', {
-      name: /Tài chính & Chi phí/i,
-    })
-    const reviewsTab = screen.getByRole('tab', { name: /Đánh giá/i })
-
-    expect(screen.getAllByRole('tab')).toHaveLength(2)
-    expect(financeTab).toHaveAttribute('aria-selected', 'true')
-    expect(reviewsTab).toHaveAttribute('aria-selected', 'false')
-
-    fireEvent.click(reviewsTab)
-    expect(reviewsTab).toHaveAttribute('aria-selected', 'true')
-    expect(financeTab).toHaveAttribute('aria-selected', 'false')
+    expect(screen.queryAllByRole('tab')).toHaveLength(0)
+    expect(screen.getByText('Tiền cần chuẩn bị khi thuê')).toBeInTheDocument()
+    expect(container.textContent).not.toMatch(
+      /KYC|Blockchain|Trust Score|Escrow|Affordability/i
+    )
   })
 
   it('renders an explicit error instead of substituting mock data for a missing API property', async () => {

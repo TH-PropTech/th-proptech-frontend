@@ -18,22 +18,11 @@ import { PropertyReviews } from './components/property-reviews'
 import { MessageLandlordButton } from '@/features/direct-messaging'
 import { PropertyDecisionActions } from './components/property-decision-actions'
 import { RentalCtaCard } from './components/rental-cta-card'
-import { PriceTrendPanel } from './components/price-trend-panel'
 import { CostBreakdownPanel } from './components/cost-breakdown-panel'
-import { RentCalculator } from './components/rent-calculator'
-import { AnalyticsExplainModal } from './components/analytics-explain-modal'
 import { apiClient } from '@/shared/api/api-client'
 import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
-import {
-  Compass,
-  CheckCircle2,
-  Phone,
-  Mail,
-  Coins,
-  Sparkles,
-  Scale,
-} from 'lucide-react'
+import { Compass, CheckCircle2, Phone, Mail } from 'lucide-react'
 import { FreshnessBadge } from '@/features/listing-freshness'
 import {
   getListingQualityScore,
@@ -41,21 +30,6 @@ import {
   QualityScoreCard,
 } from '@/features/listing-quality'
 import { ApartmentFloorplanSection } from '@/features/apartment-floorplan'
-
-const DETAIL_TABS = [
-  {
-    id: 'finance',
-    label: 'Tài chính & Chi phí',
-    icon: Coins,
-  },
-  {
-    id: 'reviews',
-    label: 'Đánh giá',
-    icon: Scale,
-  },
-] as const
-
-type DetailTabId = (typeof DETAIL_TABS)[number]['id']
 
 const formatCurrency = (val: number): string => {
   return val.toLocaleString('vi-VN') + ' đ'
@@ -155,14 +129,6 @@ export function PropertyDetail(): React.ReactElement {
   const [propertyError, setPropertyError] = React.useState<Error | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [isOpen360, setIsOpen360] = React.useState(false)
-  const [activeTab, setActiveTab] = React.useState<DetailTabId>('finance')
-  const [explainData, setExplainData] = React.useState<{
-    title: string
-    description: string
-    formula?: string
-    visualExample?: string
-    steps?: string[]
-  } | null>(null)
 
   React.useEffect(() => {
     let active = true
@@ -534,7 +500,7 @@ export function PropertyDetail(): React.ReactElement {
                       {property.landlord.kycStatus === 'verified' && (
                         <span className="inline-flex items-center gap-1 bg-success-soft text-success text-[11px] font-bold px-2 py-0.5 rounded-full border border-success/20">
                           <CheckCircle2 className="h-2.5 w-2.5 text-success animate-pulse" />
-                          Đã KYC
+                          Đã xác minh danh tính
                         </span>
                       )}
                     </div>
@@ -567,104 +533,31 @@ export function PropertyDetail(): React.ReactElement {
           </div>
         </section>
 
-        {/* Tabbed Property Intelligence & Decision Center */}
+        {/* Tiền cần chuẩn bị + Đánh giá */}
         <section
           className="mx-auto max-w-6xl px-6 py-4 md:px-10 space-y-4"
-          aria-label="Trung tâm thẩm định và phân tích căn hộ"
+          aria-label="Chi phí và đánh giá"
         >
-          {/* Section Header */}
-          <div className="space-y-2 text-left border-b border-border/80 pb-5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-soft text-primary border border-primary/20">
-              <Sparkles className="h-3 w-3" />
-              <span>PropTech Intelligence Suite</span>
-            </div>
-            <h3 className="font-marketing text-2xl md:text-3xl font-bold text-fg">
-              Dữ liệu phân tích & Thẩm định chuyên sâu
-            </h3>
-            <p className="text-xs md:text-sm text-muted max-w-2xl leading-relaxed">
-              Thông tin được chuẩn hóa và minh bạch hóa bằng chuỗi khối, giúp
-              bạn đối chiếu chi phí, vị trí và tiện nghi một cách toàn diện.
-            </p>
-          </div>
-
-          {/* Full-width Responsive Grid Tab Bar (No overflow, no text truncation) */}
-          <div
-            role="tablist"
-            aria-label="Nhóm dữ liệu phân tích căn hộ"
-            className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-surface-muted/70 border border-border shadow-sm"
-          >
-            {DETAIL_TABS.map(tab => {
-              const Icon = tab.icon
-              const isActive = activeTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  id={`tab-${tab.id}`}
-                  aria-controls={`tabpanel-${tab.id}`}
-                  aria-selected={isActive}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                    isActive
-                      ? 'bg-white text-primary shadow-sm border border-border ring-1 ring-primary/10'
-                      : 'text-muted hover:text-fg hover:bg-white/50'
-                  }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${isActive ? 'text-primary' : 'text-muted'}`}
-                  />
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Tab 1: Finance Panel */}
-          <div
-            role="tabpanel"
-            id="tabpanel-finance"
-            aria-labelledby="tab-finance"
-            className={activeTab === 'finance' ? 'space-y-4' : 'hidden'}
-          >
-            <PriceTrendPanel property={property} onExplain={setExplainData} />
-            {price > 0 && (
-              <>
-                <CostBreakdownPanel
-                  property={property}
-                  monthlyRent={price}
-                  formatCurrency={formatCurrency}
-                  onExplain={setExplainData}
-                />
-                <RentCalculator price={price} />
-              </>
-            )}
-          </div>
-
-          {/* Tab 2: Reviews Panel */}
-          <div
-            role="tabpanel"
-            id="tabpanel-reviews"
-            aria-labelledby="tab-reviews"
-            className={activeTab === 'reviews' ? 'space-y-4' : 'hidden'}
-          >
-            <OwnerQualitySection
-              apartmentId={apartmentResourceId}
-              enabled={Boolean(
-                viewer?.roles?.includes('landlord') &&
-                property.landlord?.id === (viewer.id ?? viewer._id)
-              )}
+          {price > 0 && (
+            <CostBreakdownPanel
+              property={property}
+              monthlyRent={price}
+              formatCurrency={formatCurrency}
             />
-            <PropertyReviews apartmentId={apartmentResourceId} />
-          </div>
-        </section>
+          )}
 
-        {/* Logic Explanation Modal */}
-        <AnalyticsExplainModal
-          isOpen={explainData !== null}
-          onClose={() => setExplainData(null)}
-          data={explainData}
-        />
+          <h3 className="font-marketing text-xl font-bold text-fg text-left">
+            Đánh giá
+          </h3>
+          <OwnerQualitySection
+            apartmentId={apartmentResourceId}
+            enabled={Boolean(
+              viewer?.roles?.includes('landlord') &&
+              property.landlord?.id === (viewer.id ?? viewer._id)
+            )}
+          />
+          <PropertyReviews apartmentId={apartmentResourceId} />
+        </section>
       </main>
 
       <Property360Modal
