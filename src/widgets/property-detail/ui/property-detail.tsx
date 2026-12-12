@@ -83,7 +83,7 @@ function OwnerQualitySection({
       </p>
     )
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-surface p-4">
+    <div className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-sm">
       <QualityScoreCard result={quality.data} compact />
       <ImprovementChecklist checklist={quality.data.checklist} compact />
     </div>
@@ -410,6 +410,14 @@ export function PropertyDetail(): React.ReactElement {
                 </div>
               </div>
             </div>
+
+            {price > 0 && (
+              <CostBreakdownPanel
+                property={property}
+                monthlyRent={price}
+                formatCurrency={formatCurrency}
+              />
+            )}
           </div>
 
           <div className="space-y-4">
@@ -542,19 +550,11 @@ export function PropertyDetail(): React.ReactElement {
           </div>
         </section>
 
-        {/* Tiền cần chuẩn bị + Đánh giá */}
+        {/* Đánh giá của khách thuê */}
         <section
-          className="mx-auto max-w-6xl px-6 py-4 md:px-10 space-y-4"
-          aria-label="Chi phí và đánh giá"
+          className="mx-auto max-w-6xl px-6 py-4 md:px-10"
+          aria-label="Đánh giá"
         >
-          {price > 0 && (
-            <CostBreakdownPanel
-              property={property}
-              monthlyRent={price}
-              formatCurrency={formatCurrency}
-            />
-          )}
-
           <PropertyReviews apartmentId={apartmentResourceId} />
         </section>
       </main>

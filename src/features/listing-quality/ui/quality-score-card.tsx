@@ -34,18 +34,27 @@ export function QualityScoreCard({
 }): React.ReactElement {
   return (
     <section>
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <p className="text-xs text-muted">Chất lượng tin đăng</p>
-          <p className="text-2xl font-bold text-fg">
-            {result.score}
-            <span className="text-sm text-muted">/100</span>
-          </p>
-        </div>
-        <Badge variant={result.grade === 'poor' ? 'destructive' : 'secondary'}>
+      <h3 className="flex items-center gap-2 font-marketing text-base font-bold text-fg">
+        <span className="h-2 w-2 rounded-full bg-primary" />
+        Chất lượng tin đăng
+      </h3>
+      <div className="mt-3 flex items-end justify-between gap-3">
+        <p className="font-display text-3xl font-black leading-none text-fg">
+          {result.score}
+          <span className="text-sm font-semibold text-muted">/100</span>
+        </p>
+        <Badge
+          variant="secondary"
+          className={
+            result.grade === 'poor'
+              ? 'bg-danger/10 text-danger'
+              : 'bg-primary-soft text-primary'
+          }
+        >
           {GRADE_LABEL[result.grade]}
         </Badge>
       </div>
+      <Progress value={result.score} className="mt-3 h-2" />
       {!compact && (
         <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
           {result.breakdown.map(item => {
