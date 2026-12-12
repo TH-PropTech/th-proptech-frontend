@@ -707,6 +707,8 @@ export function useProfile(): UseProfileReturn {
     bills: effBills,
     billsStatus,
     retryBills,
+    billsFailedContracts:
+      role === 'tenant' ? tenantPortfolio.failedBillContracts : [],
     activeProperty,
     appointments,
     appointmentStatusCounts,

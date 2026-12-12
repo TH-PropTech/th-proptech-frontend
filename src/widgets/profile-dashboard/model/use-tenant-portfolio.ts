@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import {
   getMyContracts,
   type ContractItem,
@@ -19,6 +19,8 @@ export interface TenantPortfolio {
   activeContract: ContractItem | null
   properties: Property[]
   bills: RentalBill[]
+  /** Hợp đồng không tải được hóa đơn (các hợp đồng còn lại vẫn hiển thị). */
+  failedBillContracts: { id: string; name: string }[]
   isLive: boolean
   isLoading: boolean
   isError: boolean
@@ -33,6 +35,7 @@ const EMPTY_PORTFOLIO: TenantPortfolio = {
   activeContract: null,
   properties: [],
   bills: [],
+  failedBillContracts: [],
   isLive: false,
   isLoading: false,
   isError: false,
@@ -56,10 +59,14 @@ function mapContractStatus(status: ContractStatus): Property['status'] {
   return 'Trống'
 }
 
+export function contractName(c: ContractItem): string {
+  return c.propertyTitle || `Căn hộ ${c.contractCode}`
+}
+
 export function contractToProperty(c: ContractItem): Property {
   return {
     id: c.propertyId || c._id,
-    name: c.propertyTitle || `Căn hộ ${c.contractCode}`,
+    name: contractName(c),
     code: c.contractCode,
     price: c.monthlyRent,
     contractId: c._id,
@@ -86,6 +93,7 @@ export function contractToBills(c: ContractItem): RentalBill[] {
     status: depositPaid ? 'paid' : 'unpaid',
     contractCode: c.contractCode,
     contractId: c._id,
+    propertyName: contractName(c),
     ...(c.contractHash ? { txHash: c.contractHash } : {}),
   })
 
@@ -99,6 +107,7 @@ export function contractToBills(c: ContractItem): RentalBill[] {
       status: 'paid',
       contractCode: c.contractCode,
       contractId: c._id,
+      propertyName: contractName(c),
       ...(c.contractHash ? { txHash: c.contractHash } : {}),
     })
   }
@@ -118,7 +127,8 @@ const PAYMENT_TITLES: Record<PaymentType, string> = {
 export function paymentsToBills(
   payments: PaymentItem[],
   contractCode: string,
-  contractId?: string
+  contractId?: string,
+  propertyName?: string
 ): RentalBill[] {
   return payments
     .filter(p => p.status !== 'waived')
@@ -130,8 +140,15 @@ export function paymentsToBills(
       status: p.status === 'paid' ? ('paid' as const) : ('unpaid' as const),
       contractCode,
       ...(contractId ? { contractId } : {}),
+      ...(propertyName ? { propertyName } : {}),
       ...(p.txHash ? { txHash: p.txHash } : {}),
     }))
+}
+
+/** Hợp đồng đã hủy không tính vào hóa đơn, trừ khi người thuê chỉ có hợp đồng đã hủy. */
+export function contractsForBills(contracts: ContractItem[]): ContractItem[] {
+  const live = contracts.filter(c => c.status !== 'cancelled')
+  return live.length > 0 ? live : contracts
 }
 
 export function pickActiveContract(
@@ -180,18 +197,25 @@ export function useTenantPortfolio(enabled: boolean): TenantPortfolio {
     retry: 1,
   })
 
-  const activeContractId = contractsData
-    ? (pickActiveContract(contractsData)?._id ?? null)
-    : null
-  const { data: paymentsData } = useQuery({
-    queryKey: ['contract-payments', activeContractId],
-    queryFn: () => getPaymentsByContract(activeContractId as string),
-    enabled: live && activeContractId !== null,
+  const billContracts = React.useMemo(
+    () => (contractsData ? contractsForBills(contractsData) : []),
+    [contractsData]
+  )
+  // shortcut: một request/hợp đồng, đủ cho vài căn; >10 hợp đồng thì cần endpoint gộp theo người thuê.
+  const paymentQueries = useQueries({
+    queries: billContracts.map(c => ({
+      queryKey: ['contract-payments', c._id],
+      queryFn: () => getPaymentsByContract(c._id),
+      enabled: live && c.status !== 'draft',
+    })),
   })
 
   const retry = React.useCallback(() => {
     void refetch()
-  }, [refetch])
+    paymentQueries.forEach(q => {
+      if (q.isError) void q.refetch()
+    })
+  }, [refetch, paymentQueries])
 
   return React.useMemo(() => {
     if (!live) {
@@ -218,27 +242,38 @@ export function useTenantPortfolio(enabled: boolean): TenantPortfolio {
     const contracts = contractsData
     const activeContract = pickActiveContract(contracts)
     const properties = contracts.map(contractToProperty)
-    // Ưu tiên hóa đơn thật; chưa có hóa đơn nào thì suy từ hợp đồng.
-    const bills = !activeContract
-      ? []
-      : paymentsData && paymentsData.length > 0
-        ? paymentsToBills(
-            paymentsData,
-            activeContract.contractCode,
-            activeContract._id
-          )
-        : contractToBills(activeContract)
+    const failedBillContracts: { id: string; name: string }[] = []
+    const bills = billContracts.flatMap((c, i) => {
+      const q = paymentQueries[i]
+      if (q?.isError) {
+        failedBillContracts.push({ id: c._id, name: contractName(c) })
+        return []
+      }
+      // Ưu tiên hóa đơn thật; chưa có hóa đơn nào thì suy từ hợp đồng.
+      return q?.data && q.data.length > 0
+        ? paymentsToBills(q.data, c.contractCode, c._id, contractName(c))
+        : contractToBills(c)
+    })
 
     return {
       contracts,
       activeContract,
       properties,
       bills,
+      failedBillContracts,
       isLive: true,
       isLoading: false,
       isError: false,
       status: 'ready',
       retry,
     }
-  }, [live, contractsData, paymentsData, isLoading, isError, retry])
+  }, [
+    live,
+    contractsData,
+    billContracts,
+    paymentQueries,
+    isLoading,
+    isError,
+    retry,
+  ])
 }
