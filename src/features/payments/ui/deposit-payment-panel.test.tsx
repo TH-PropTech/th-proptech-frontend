@@ -259,7 +259,7 @@ describe('DepositPaymentPanel', () => {
 
     expect(
       screen.getByText(
-        /Đang chờ khách thuê hoàn tất nộp tiền đặt cọc để kích hoạt hiệu lực hợp đồng/i
+        /Đang chờ Bên thuê hoàn tất nộp tiền đặt cọc để mở khóa điều kiện ký kết hợp đồng/i
       )
     ).toBeInTheDocument()
     expect(
