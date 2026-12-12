@@ -3,6 +3,7 @@ import type { ContractItem } from '@/features/contracts'
 import {
   contractToBills,
   contractToProperty,
+  paymentsToBills,
   pickActiveContract,
 } from './use-tenant-portfolio'
 
@@ -82,6 +83,62 @@ describe('useTenantPortfolio utilities', () => {
     expect(bills[0]?.amount).toBe(24_000_000)
     expect(bills[0]?.status).toBe('unpaid')
     expect(bills[0]?.txHash).toBeUndefined()
+  })
+
+  it('paymentsToBills maps real payments and drops waived ones', () => {
+    const base = {
+      contractId: 'ctr-123',
+      paidAt: null,
+      txRef: null,
+      ledgerStatus: 'not-required' as const,
+    }
+    const bills = paymentsToBills(
+      [
+        {
+          ...base,
+          _id: 'p1',
+          amount: 15_000_000,
+          description: 'Tiền thuê tháng 3',
+          dueDate: '2026-03-05',
+          status: 'paid',
+          type: 'rent',
+          txHash: '0xtx',
+        },
+        {
+          ...base,
+          _id: 'p2',
+          amount: 50_000,
+          description: '',
+          dueDate: '2026-04-05',
+          status: 'overdue',
+          type: 'penalty',
+          txHash: null,
+        },
+        {
+          ...base,
+          _id: 'p3',
+          amount: 1,
+          description: 'x',
+          dueDate: '2026-04-05',
+          status: 'waived',
+          type: 'penalty',
+          txHash: null,
+        },
+      ],
+      'CTR-1'
+    )
+    expect(bills).toHaveLength(2)
+    expect(bills[0]).toMatchObject({
+      id: 'PAY-rent-p1',
+      status: 'paid',
+      txHash: '0xtx',
+      contractCode: 'CTR-1',
+    })
+    expect(bills[1]).toMatchObject({
+      title: 'Lãi chậm trả tiền thuê',
+      status: 'unpaid',
+    })
+    expect(bills[1]?.txHash).toBeUndefined()
   })
 
   it('pickActiveContract prioritizes active contracts over pending contracts', () => {
