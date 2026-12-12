@@ -152,6 +152,7 @@ export interface UseProfileReturn {
   bills: RentalBill[]
   billsStatus?: ProfileDataStatus
   retryBills?: () => void
+  billsFailedContracts?: { id: string; name: string }[]
   activeProperty: Property
   appointments: Appointment[]
   appointmentStatusCounts: AppointmentStatusCounts
@@ -209,6 +210,8 @@ export interface RentalBill {
   txHash?: string
   contractCode?: string
   contractId?: string
+  /** Tên căn hộ; dùng phân biệt hóa đơn khi người thuê có nhiều hợp đồng. */
+  propertyName?: string
 }
 
 export interface MaintenanceTicket {

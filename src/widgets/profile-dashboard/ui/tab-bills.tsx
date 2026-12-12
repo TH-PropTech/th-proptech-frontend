@@ -38,7 +38,12 @@ import {
   type CashflowFilter,
 } from '../model/landlord-cashflow'
 import { CashflowFilterChips, CashflowPager } from './landlord-cashflow-pager'
-import { sortBills, summarizeBills } from '../model/bills-summary'
+import {
+  filterBillsByContract,
+  listBillContracts,
+  sortBills,
+  summarizeBills,
+} from '../model/bills-summary'
 import { formatDate } from '../lib/format-date'
 import { BillReceiptDialog } from './components/bill-receipt-dialog'
 import { BillStatusBadge } from './components/bill-status-badge'
@@ -58,12 +63,22 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
     portfolio,
     billsStatus = 'ready',
     retryBills,
+    billsFailedContracts = [],
   } = profile
   const router = useRouter()
   const [receiptBill, setReceiptBill] = React.useState<RentalBill | null>(null)
+  const [scope, setScope] = React.useState<string>('all')
+  const billContracts = React.useMemo(() => listBillContracts(bills), [bills])
+  const multi = role === 'tenant' && billContracts.length > 1
+  const activeScope = billContracts.some(c => c.id === scope) ? scope : 'all'
+  const scopedBills = React.useMemo(
+    () => filterBillsByContract(bills, activeScope),
+    [bills, activeScope]
+  )
+  // Mã hợp đồng chỉ có nghĩa khi phạm vi đang xem là đúng một hợp đồng.
   const contractCode =
-    role === 'tenant'
-      ? bills.find(b => b.contractCode)?.contractCode
+    role === 'tenant' && (!multi || activeScope !== 'all')
+      ? scopedBills.find(b => b.contractCode)?.contractCode
       : undefined
   const live = role === 'landlord' && portfolio.isLive
   const cashflow = useLandlordCashflow(portfolio)
@@ -79,8 +94,21 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
   )
   const current = paginate(filtered, page)
 
-  const sortedBills = React.useMemo(() => sortBills(bills), [bills])
-  const summary = React.useMemo(() => summarizeBills(bills), [bills])
+  const sortedBills = React.useMemo(() => sortBills(scopedBills), [scopedBills])
+  const summary = React.useMemo(
+    () => summarizeBills(scopedBills),
+    [scopedBills]
+  )
+  const scopeNote = [
+    multi && activeScope === 'all'
+      ? `Tổng của tất cả ${billContracts.length} căn`
+      : '',
+    billsFailedContracts.length > 0
+      ? `Chưa gồm ${billsFailedContracts.map(c => c.name).join(', ')} (không tải được)`
+      : '',
+  ]
+    .filter(Boolean)
+    .join(' • ')
 
   const handleExport = (): void => {
     if (cashflow.rows.length === 0) {
@@ -102,7 +130,7 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
   return (
     <div className="space-y-5 mt-0 outline-none">
       {role === 'tenant' ? (
-        <BillsSummaryCards summary={summary} />
+        <BillsSummaryCards summary={summary} note={scopeNote} />
       ) : (
         <Card className="bg-white border border-border rounded-3xl p-5 md:p-6 shadow-sm space-y-5">
           <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 text-left">
@@ -169,6 +197,54 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
             )}
           </div>
         </div>
+
+        {billsFailedContracts.length > 0 && retryBills && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface-muted/30 px-4 py-3 text-xs text-fg"
+          >
+            <AlertCircle className="h-4 w-4 text-destructive" />
+            <span className="flex-1">
+              Không tải được hóa đơn của{' '}
+              {billsFailedContracts.map(c => c.name).join(', ')}.
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={retryBills}
+              className="h-9 rounded-full text-xs gap-1.5"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Thử lại
+            </Button>
+          </div>
+        )}
+
+        {multi && (
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Lọc hóa đơn theo căn hộ"
+          >
+            {[{ id: 'all', name: 'Tất cả' }, ...billContracts].map(c => (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={activeScope === c.id}
+                onClick={() => setScope(c.id)}
+                className={`min-h-9 max-w-full truncate rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+                  activeScope === c.id
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-border bg-white text-muted hover:text-fg'
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         {role === 'landlord' && (
           <CashflowFilterChips
@@ -277,6 +353,11 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
                           <p className="text-sm font-semibold text-fg">
                             {b.title}
                           </p>
+                          {multi && b.propertyName && (
+                            <p className="text-xs text-muted">
+                              {b.propertyName}
+                            </p>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell className="p-0 align-middle text-sm text-muted md:whitespace-nowrap md:px-4 md:py-4">

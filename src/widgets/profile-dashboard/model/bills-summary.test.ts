@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { isBillOverdue, sortBills, summarizeBills } from './bills-summary'
+import {
+  filterBillsByContract,
+  isBillOverdue,
+  listBillContracts,
+  sortBills,
+  summarizeBills,
+} from './bills-summary'
 import type { RentalBill } from './types'
 
 const bill = (over: Partial<RentalBill>): RentalBill => ({
@@ -72,5 +78,28 @@ describe('isBillOverdue', () => {
     expect(isBillOverdue(bill({ dueDate: 'Ngày 5 hàng tháng' }), now)).toBe(
       false
     )
+  })
+})
+
+describe('listBillContracts / filterBillsByContract', () => {
+  const mk = (id: string, contractId: string): RentalBill => ({
+    id,
+    title: id,
+    dueDate: '2026-03-01',
+    amount: 1,
+    status: 'unpaid',
+    contractId,
+    contractCode: `HD-${contractId}`,
+    propertyName: `Căn ${contractId}`,
+  })
+  const bills = [mk('1', 'A'), mk('2', 'B'), mk('3', 'A')]
+
+  it('lists each contract once in order of appearance', () => {
+    expect(listBillContracts(bills).map(c => c.id)).toEqual(['A', 'B'])
+  })
+
+  it('filters by contract and returns all for "all"', () => {
+    expect(filterBillsByContract(bills, 'A')).toHaveLength(2)
+    expect(filterBillsByContract(bills, 'all')).toHaveLength(3)
   })
 })

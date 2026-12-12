@@ -226,4 +226,89 @@ describe('TabBills', () => {
     )
     expect(screen.queryByRole('button', { name: 'Biên nhận' })).toBeNull()
   })
+
+  describe('nhiều hợp đồng', () => {
+    const mk = (extra: Record<string, unknown> = {}) =>
+      ({
+        role: 'tenant',
+        bills: [
+          {
+            id: 'a',
+            title: 'Tiền thuê A',
+            dueDate: '2026-03-05',
+            amount: 10000000,
+            status: 'unpaid',
+            contractId: 'cA',
+            contractCode: 'HD-A',
+            propertyName: 'Căn Alpha',
+          },
+          {
+            id: 'b',
+            title: 'Tiền thuê B',
+            dueDate: '2026-03-01',
+            amount: 6000000,
+            status: 'unpaid',
+            contractId: 'cB',
+            contractCode: 'HD-B',
+            propertyName: 'Căn Beta',
+          },
+        ],
+        handleCopyText: vi.fn(),
+        portfolio: {
+          isLive: true,
+          isLoading: false,
+          isError: false,
+          status: 'ready',
+          retry: vi.fn(),
+          properties: [],
+          contractByProperty: {},
+        },
+        ...extra,
+      }) as unknown as UseProfileReturn
+    const renderTab = (p: UseProfileReturn) =>
+      render(
+        <QueryClientProvider client={new QueryClient()}>
+          <TabBills profile={p} />
+        </QueryClientProvider>
+      )
+
+    it('gộp tổng, hiện tên căn, ẩn mã hợp đồng khi xem tất cả', () => {
+      renderTab(mk())
+      expect(screen.getByText('16.000.000 ₫')).toBeDefined()
+      expect(screen.getByText(/Tổng của tất cả 2 căn/)).toBeDefined()
+      expect(screen.getAllByText('Căn Alpha').length).toBeGreaterThan(0)
+      expect(screen.queryByLabelText('Sao chép mã hợp đồng')).toBeNull()
+    })
+
+    it('lọc một căn: tổng theo căn, hiện mã hợp đồng, nút Thanh toán đúng căn', () => {
+      renderTab(mk())
+      fireEvent.click(screen.getByRole('tab', { name: 'Căn Beta' }))
+      expect(screen.getAllByText('6.000.000 ₫').length).toBeGreaterThan(1)
+      expect(screen.queryByText('Tiền thuê A')).toBeNull()
+      expect(screen.getByText('HD-B')).toBeDefined()
+      fireEvent.click(screen.getByRole('button', { name: 'Thanh toán' }))
+      expect(push).toHaveBeenCalledWith('/contracts/cB')
+    })
+
+    it('không có chip lọc khi chỉ một hợp đồng', () => {
+      const p = mk()
+      p.bills = p.bills.slice(0, 1)
+      renderTab(p)
+      expect(screen.queryByRole('tab', { name: 'Tất cả' })).toBeNull()
+    })
+
+    it('báo căn không tải được kèm nút thử lại', () => {
+      const retryBills = vi.fn()
+      renderTab(
+        mk({
+          retryBills,
+          billsFailedContracts: [{ id: 'cC', name: 'Căn Gamma' }],
+        })
+      )
+      expect(screen.getByText(/Không tải được hóa đơn của/)).toBeDefined()
+      expect(screen.getByText(/Chưa gồm Căn Gamma/)).toBeDefined()
+      fireEvent.click(screen.getByRole('button', { name: /Thử lại/ }))
+      expect(retryBills).toHaveBeenCalled()
+    })
+  })
 })
