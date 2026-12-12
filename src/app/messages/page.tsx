@@ -20,7 +20,7 @@ export default async function MessagesPage({
     <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-bg text-fg">
       <div>
         <HomeHeader />
-        <main className="w-full pb-12 pt-24">
+        <main className="w-full pb-6 pt-20">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 md:px-8">
             <MessagesInbox
               key={c ?? 'default'}
