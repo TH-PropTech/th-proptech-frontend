@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import * as React from 'react'
 import { MessagesHeaderButton } from './messages-header-button'
 
-const mockOpenChat = vi.fn()
 const mockUsePathname = vi.fn(() => '/properties')
 const mockUseCurrentUserId = vi.fn<() => string | null>(() => 'user-1')
 const mockUseConversations = vi.fn(() => ({
@@ -11,6 +10,18 @@ const mockUseConversations = vi.fn(() => ({
     { id: 'c1', unreadCount: 2 },
     { id: 'c2', unreadCount: 1 },
   ],
+}))
+
+vi.mock('next/link', () => ({
+  default: ({
+    href,
+    children,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
 }))
 
 vi.mock('next/navigation', () => ({
@@ -25,13 +36,8 @@ vi.mock('../model/use-conversations', () => ({
   useConversations: () => mockUseConversations(),
 }))
 
-vi.mock('../model/chat-launcher-store', () => ({
-  openChat: (id: string | null) => mockOpenChat(id),
-}))
-
 describe('MessagesHeaderButton', () => {
   beforeEach(() => {
-    mockOpenChat.mockReset()
     mockUsePathname.mockReturnValue('/properties')
     mockUseCurrentUserId.mockReturnValue('user-1')
     mockUseConversations.mockReturnValue({
@@ -48,13 +54,12 @@ describe('MessagesHeaderButton', () => {
     expect(container.firstChild).toBeNull()
   })
 
-  it('hiển thị badge số tin chưa đọc và mở hộp thoại chat khi bấm', () => {
+  it('hiển thị badge số tin chưa đọc và trỏ tới trang /messages', () => {
     render(<MessagesHeaderButton isLightHeader />)
-    const button = screen.getByRole('button', { name: 'Tin nhắn, 3 chưa đọc' })
-    expect(button.textContent).toContain('3')
-
-    fireEvent.click(button)
-    expect(mockOpenChat).toHaveBeenCalledWith(null)
+    const link = screen.getByRole('link', { name: 'Tin nhắn, 3 chưa đọc' })
+    expect(link.textContent).toContain('3')
+    expect(link.getAttribute('href')).toBe('/messages')
+    expect(link.getAttribute('aria-current')).toBeNull()
   })
 
   it('giới hạn badge tối đa 99+', () => {
@@ -62,19 +67,17 @@ describe('MessagesHeaderButton', () => {
       data: [{ id: 'c1', unreadCount: 120 }],
     })
     render(<MessagesHeaderButton />)
-    const button = screen.getByRole('button', {
+    const link = screen.getByRole('link', {
       name: 'Tin nhắn, 120 chưa đọc',
     })
-    expect(button.textContent).toContain('99+')
+    expect(link.textContent).toContain('99+')
   })
 
-  it('đánh dấu aria-current=page trên /messages và không mở popup đè lên inbox', () => {
+  it('đánh dấu aria-current=page khi đang ở /messages', () => {
     mockUsePathname.mockReturnValue('/messages')
     render(<MessagesHeaderButton />)
-    const button = screen.getByRole('button', { name: 'Tin nhắn, 3 chưa đọc' })
-    expect(button.getAttribute('aria-current')).toBe('page')
-
-    fireEvent.click(button)
-    expect(mockOpenChat).not.toHaveBeenCalled()
+    const link = screen.getByRole('link', { name: 'Tin nhắn, 3 chưa đọc' })
+    expect(link.getAttribute('aria-current')).toBe('page')
+    expect(link.getAttribute('href')).toBe('/messages')
   })
 })

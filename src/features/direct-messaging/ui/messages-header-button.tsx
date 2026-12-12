@@ -1,11 +1,12 @@
 'use client'
 
 import type { ReactElement } from 'react'
+import Link from 'next/link'
+import type { Route } from 'next'
 import { usePathname } from 'next/navigation'
 import { MessageCircle } from 'lucide-react'
 import { useConversations } from '../model/use-conversations'
 import { useCurrentUserId } from '../model/use-current-user-id'
-import { openChat } from '../model/chat-launcher-store'
 
 const BADGE_MAX = 99
 const MESSAGES_ROUTE = /^\/messages(\/|$)/
@@ -16,7 +17,7 @@ export interface MessagesHeaderButtonProps {
 }
 
 /**
- * Nút mở khung tin nhắn trực tiếp trên thanh điều hướng, kèm badge số tin chưa đọc.
+ * Nút điều hướng tới trang tin nhắn trực tiếp trên thanh điều hướng, kèm badge số tin chưa đọc.
  */
 export function MessagesHeaderButton({
   isLightHeader = true,
@@ -32,11 +33,8 @@ export function MessagesHeaderButton({
   const unread = (data ?? []).reduce((sum, item) => sum + item.unreadCount, 0)
 
   return (
-    <button
-      type="button"
-      onClick={() => {
-        if (!isMessagesPage) openChat(null)
-      }}
+    <Link
+      href={'/messages' as Route}
       title="Tin nhắn"
       aria-label={unread > 0 ? `Tin nhắn, ${unread} chưa đọc` : 'Tin nhắn'}
       aria-current={isMessagesPage ? 'page' : undefined}
@@ -55,6 +53,6 @@ export function MessagesHeaderButton({
           {unread > BADGE_MAX ? `${BADGE_MAX}+` : unread}
         </span>
       ) : null}
-    </button>
+    </Link>
   )
 }
