@@ -26,8 +26,11 @@ const GRADE_LABEL: Record<QualityScoreResult['grade'], string> = {
 
 export function QualityScoreCard({
   result,
+  compact = false,
 }: {
   result: QualityScoreResult
+  /** Chỉ hiện điểm và hạng, ẩn chi tiết từng tiêu chí. */
+  compact?: boolean
 }): React.ReactElement {
   return (
     <section>
@@ -43,25 +46,27 @@ export function QualityScoreCard({
           {GRADE_LABEL[result.grade]}
         </Badge>
       </div>
-      <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
-        {result.breakdown.map(item => {
-          const Icon = ICONS[item.category] ?? ListChecks
-          return (
-            <div key={item.category}>
-              <div className="mb-1 flex items-center justify-between text-xs">
-                <span className="flex items-center gap-1.5 text-fg">
-                  <Icon className="h-3.5 w-3.5 text-primary" />
-                  {item.label}
-                </span>
-                <span className="text-muted">
-                  {item.score}/{item.maxScore}
-                </span>
+      {!compact && (
+        <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
+          {result.breakdown.map(item => {
+            const Icon = ICONS[item.category] ?? ListChecks
+            return (
+              <div key={item.category}>
+                <div className="mb-1 flex items-center justify-between text-xs">
+                  <span className="flex items-center gap-1.5 text-fg">
+                    <Icon className="h-3.5 w-3.5 text-primary" />
+                    {item.label}
+                  </span>
+                  <span className="text-muted">
+                    {item.score}/{item.maxScore}
+                  </span>
+                </div>
+                <Progress value={(item.score / item.maxScore) * 100} />
               </div>
-              <Progress value={(item.score / item.maxScore) * 100} />
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
     </section>
   )
 }

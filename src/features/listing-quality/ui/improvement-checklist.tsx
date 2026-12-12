@@ -13,14 +13,20 @@ const PRIORITY_LABEL: Record<ChecklistItem['priority'], string> = {
 
 export function ImprovementChecklist({
   checklist,
+  compact = false,
 }: {
   checklist: ChecklistItem[]
+  /** Chỉ hiện việc chưa làm, bỏ nhãn mức ưu tiên. */
+  compact?: boolean
 }): React.ReactElement {
-  const sorted = [...checklist].sort(
-    (left, right) =>
-      Number(left.completed) - Number(right.completed) ||
-      PRIORITY[left.priority] - PRIORITY[right.priority]
-  )
+  const sorted = [...checklist]
+    .filter(item => !compact || !item.completed)
+    .sort(
+      (left, right) =>
+        Number(left.completed) - Number(right.completed) ||
+        PRIORITY[left.priority] - PRIORITY[right.priority]
+    )
+  if (compact && sorted.length === 0) return <></>
   return (
     <section className="border-t border-border pt-3">
       <h3 className="text-sm font-bold text-fg">Việc cần cải thiện</h3>
@@ -36,9 +42,11 @@ export function ImprovementChecklist({
               <Circle className="h-4 w-4 text-muted" />
             )}
             <span className="flex-1">{item.label}</span>
-            <span className="shrink-0 text-xs text-muted">
-              {PRIORITY_LABEL[item.priority]}
-            </span>
+            {!compact && (
+              <span className="shrink-0 text-xs text-muted">
+                {PRIORITY_LABEL[item.priority]}
+              </span>
+            )}
           </li>
         ))}
       </ul>
