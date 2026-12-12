@@ -250,6 +250,7 @@ export function HomeDashboard(): React.ReactElement {
         isOpen={isRecOpen}
         onClose={() => setIsRecOpen(false)}
         recommendation={recommendation}
+        isAuthenticated={!!user}
       />
     </div>
   )
