@@ -307,6 +307,8 @@ export interface ContractOverviewSnapshot {
   endDate: string
   executionMethod: string
   notarizationStatus: string
+  /** Hồ sơ thuê đã sinh ra hợp đồng; null với hợp đồng cũ. */
+  applicationId?: string | null
   executionPolicy?: ContractExecutionPolicyView | null
 }
 

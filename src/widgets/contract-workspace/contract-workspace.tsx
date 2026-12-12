@@ -665,10 +665,9 @@ export function ContractWorkspace({
               integrityResult={integrityResult}
             />
 
-            <TransactionTimeline
-              applicationId={contractId}
-              initialEvents={[]}
-            />
+            {contract.applicationId ? (
+              <TransactionTimeline applicationId={contract.applicationId} />
+            ) : null}
 
             {auditEvents && auditEvents.length > 0 && (
               <div
