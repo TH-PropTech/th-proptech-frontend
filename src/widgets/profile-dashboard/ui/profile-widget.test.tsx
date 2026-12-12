@@ -24,16 +24,8 @@ vi.mock('./tab-progress', () => ({
   TabProgress: () => <div data-testid="tab-progress">TabProgress</div>,
 }))
 
-vi.mock('./tab-bills', () => ({
-  TabBills: () => <div data-testid="tab-bills">TabBills</div>,
-}))
-
 vi.mock('./tab-maintenance', () => ({
   TabMaintenance: () => <div data-testid="tab-maintenance">TabMaintenance</div>,
-}))
-
-vi.mock('./tab-blockchain', () => ({
-  TabBlockchain: () => <div data-testid="tab-blockchain">TabBlockchain</div>,
 }))
 
 vi.mock('./tab-security', () => ({
@@ -87,9 +79,7 @@ describe('ProfileWidget', () => {
     },
     activeProperty: null,
     isInitialLoading: false,
-    bills: [],
     maintenanceTickets: [],
-    blockchainLogs: [],
   }
 
   beforeEach(() => {

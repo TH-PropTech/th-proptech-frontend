@@ -1,6 +1,7 @@
 import * as React from 'react'
 import type { ContractItem } from '@/features/contracts'
 import type { TenantPortfolio } from './use-tenant-portfolio'
+import type { ProfileTab } from './profile-tabs'
 
 export interface Property {
   id: string
@@ -9,15 +10,6 @@ export interface Property {
   code: string
   price: number
   contractId?: string | undefined
-}
-
-export interface BlockchainLog {
-  id: string
-  event: EventType
-  timestamp: string
-  hash: string
-  status: 'verified' | 'pending'
-  details?: { field: string; value: string }[]
 }
 
 export type ProfileDataStatus = 'loading' | 'error' | 'ready'
@@ -32,33 +24,8 @@ export interface UserSession {
 
 export interface UseProfileReturn {
   role: 'tenant' | 'landlord'
-  activeTab:
-    | 'progress'
-    | 'appointments'
-    | 'bills'
-    | 'wallet'
-    | 'blockchain'
-    | 'maintenance'
-    | 'security'
-    | 'listings'
-    | 'saved-searches'
-    | 'safety-reports'
-    | 'rental-applications'
-  setActiveTab: React.Dispatch<
-    React.SetStateAction<
-      | 'progress'
-      | 'appointments'
-      | 'bills'
-      | 'wallet'
-      | 'blockchain'
-      | 'maintenance'
-      | 'security'
-      | 'listings'
-      | 'saved-searches'
-      | 'safety-reports'
-      | 'rental-applications'
-    >
-  >
+  activeTab: ProfileTab
+  setActiveTab: React.Dispatch<React.SetStateAction<ProfileTab>>
   activePropertyId: string
   properties: Property[]
   showContractModal: boolean
@@ -143,16 +110,9 @@ export interface UseProfileReturn {
   depositPaid: boolean
   contractSigned: boolean
   firstMonthPaid: boolean
-  blockchainLogs: BlockchainLog[]
-  blockchainStatus?: ProfileDataStatus
-  retryBlockchain?: () => void
   isInitialLoading: boolean
   isInitialError?: boolean
   retryInitial?: () => void
-  bills: RentalBill[]
-  billsStatus?: ProfileDataStatus
-  retryBills?: () => void
-  billsFailedContracts?: { id: string; name: string }[]
   activeProperty: Property
   appointments: Appointment[]
   appointmentStatusCounts: AppointmentStatusCounts
@@ -180,38 +140,6 @@ export interface UseProfileReturn {
   handleRejectAppointment: (id: string, reason: string) => void
   handleCancelAppointment: (id: string) => void
   handleCompleteAppointment: (id: string) => void
-}
-
-export type EventType =
-  | 'LEASE_DEPLOYED'
-  | 'TENANT_KYC_VERIFIED'
-  | 'LANDLORD_KYC_VERIFIED'
-  | 'DEPOSIT_CONFIRMED'
-  | 'TENANT_SIGNED'
-  | 'LANDLORD_SIGNED'
-  | 'RENT_PAID_CONFIRMED'
-  | 'HANDOVER_SIGNED'
-  | 'MAINTENANCE_APPROVED_BY_LANDLORD'
-
-export interface EventLabelConfig {
-  label: string
-  /** Icon name: lucide-react on Web, Ionicons on Mobile */
-  iconName: string
-  /** Nội dung biên bản/chứng từ lưu trữ, hiển thị khi user mở xem chi tiết */
-  details?: { field: string; value: string }[]
-}
-
-export interface RentalBill {
-  id: string
-  title: string
-  dueDate: string
-  amount: number
-  status: 'paid' | 'unpaid'
-  txHash?: string
-  contractCode?: string
-  contractId?: string
-  /** Tên căn hộ; dùng phân biệt hóa đơn khi người thuê có nhiều hợp đồng. */
-  propertyName?: string
 }
 
 export interface MaintenanceTicket {

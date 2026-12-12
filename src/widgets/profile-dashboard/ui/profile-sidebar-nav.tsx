@@ -4,10 +4,8 @@ import * as React from 'react'
 import {
   Activity,
   Calendar,
-  FileText,
   Wrench,
   Wallet,
-  Database,
   Settings,
   Building,
   Bookmark,
@@ -15,18 +13,9 @@ import {
   Users,
 } from 'lucide-react'
 
-export type TabKey =
-  | 'progress'
-  | 'appointments'
-  | 'bills'
-  | 'wallet'
-  | 'blockchain'
-  | 'maintenance'
-  | 'security'
-  | 'listings'
-  | 'saved-searches'
-  | 'safety-reports'
-  | 'rental-applications'
+import type { ProfileTab } from '../model/profile-tabs'
+
+export type TabKey = ProfileTab
 
 interface NavItem {
   id: TabKey
@@ -93,12 +82,6 @@ export function ProfileSidebarNav({
         groupTitle: 'Tài chính & Tiện ích',
         items: [
           {
-            id: 'bills',
-            label:
-              role === 'tenant' ? 'Hóa đơn & Giao dịch' : 'Hóa đơn & Doanh thu',
-            icon: FileText,
-          },
-          {
             id: 'wallet',
             label: 'Ví & Nhận tiền',
             icon: Wallet,
@@ -118,11 +101,6 @@ export function ProfileSidebarNav({
       {
         groupTitle: 'An toàn & Cài đặt',
         items: [
-          {
-            id: 'blockchain',
-            label: 'Nhật ký giao dịch',
-            icon: Database,
-          },
           {
             id: 'safety-reports',
             label: 'Báo cáo an toàn',
