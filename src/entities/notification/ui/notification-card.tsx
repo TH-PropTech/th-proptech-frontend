@@ -74,7 +74,7 @@ function NotificationActionArea({
     return (
       <a
         href={action.href}
-        className={`mt-2.5 inline-flex min-h-11 items-center rounded-lg bg-primary px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-primary-hover ${FOCUS_RING}`}
+        className={`mt-2.5 inline-flex h-8 items-center rounded-sm bg-control px-3 text-xs font-bold text-on-control transition-colors hover:bg-primary-hover ${FOCUS_RING}`}
       >
         {action.label}
         {action.amount === undefined
@@ -91,7 +91,7 @@ function NotificationActionArea({
         type="button"
         disabled={bookingBusy}
         onClick={() => onApproveBooking(notification)}
-        className={`inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg bg-primary px-4 text-xs font-bold text-white hover:bg-primary-hover disabled:opacity-50 ${FOCUS_RING}`}
+        className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm bg-control px-3 text-xs font-bold text-on-control hover:bg-primary-hover disabled:opacity-50 ${FOCUS_RING}`}
       >
         <Check className="h-3.5 w-3.5" aria-hidden="true" />
         Đồng ý
@@ -100,7 +100,7 @@ function NotificationActionArea({
         type="button"
         disabled={bookingBusy}
         onClick={() => onRejectBooking(notification)}
-        className={`inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-lg border border-border px-4 text-xs font-bold text-fg hover:bg-surface-muted disabled:opacity-50 ${FOCUS_RING}`}
+        className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-sm border border-border px-3 text-xs font-bold text-fg hover:bg-surface-muted disabled:opacity-50 ${FOCUS_RING}`}
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
         Từ chối
@@ -142,7 +142,7 @@ export function NotificationCard({
               <span className="sr-only">Chưa đọc.</span>
             </>
           )}
-          <span className="block break-words font-marketing text-xs font-bold leading-tight text-fg">
+          <span className="block break-words font-display text-xs font-bold leading-tight text-fg">
             {notification.title}
           </span>
           <span className="mt-1 block break-words font-body text-[11px] leading-relaxed text-muted">

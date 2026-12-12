@@ -140,7 +140,7 @@ function Panel({
         <button
           type="button"
           onClick={onRetry}
-          className={`mt-3 min-h-11 cursor-pointer rounded-xl bg-primary px-4 text-sm font-bold text-white hover:bg-primary-hover ${FOCUS_RING}`}
+          className={`mt-3 inline-flex h-8 cursor-pointer items-center rounded-sm bg-control px-3 text-xs font-bold text-on-control hover:bg-primary-hover ${FOCUS_RING}`}
         >
           Thử lại
         </button>
@@ -249,15 +249,17 @@ export function NotificationCenter(): React.ReactElement {
         <div>
           <h1
             id="notification-center-title"
-            className="font-marketing text-2xl font-bold text-fg"
+            className="font-display text-2xl font-bold text-fg"
           >
             Thông báo
           </h1>
-          <p aria-live="polite" className="mt-1 text-sm text-muted">
-            {unreadCount > 0
-              ? `Bạn có ${unreadCount} thông báo chưa đọc`
-              : 'Bạn đã đọc hết thông báo'}
-          </p>
+          {status !== 'loading' && !errorKind ? (
+            <p aria-live="polite" className="mt-1 text-sm text-muted">
+              {unreadCount > 0
+                ? `Bạn có ${unreadCount} thông báo chưa đọc`
+                : 'Bạn đã đọc hết thông báo'}
+            </p>
+          ) : null}
         </div>
         {unreadCount > 0 ? (
           <button

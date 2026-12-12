@@ -416,6 +416,13 @@ export function useProfile(): UseProfileReturn {
     !isAuthLoaded ||
     (role === 'tenant' ? tenantPortfolio.isLoading : portfolio.isLoading)
 
+  const isInitialError =
+    isAuthLoaded &&
+    (role === 'tenant' ? tenantPortfolio.isError : portfolio.isError)
+
+  const retryInitial =
+    role === 'tenant' ? tenantPortfolio.retry : portfolio.retry
+
   const effBills = React.useMemo(() => {
     if (role === 'tenant') {
       return tenantPortfolio.bills
@@ -688,6 +695,8 @@ export function useProfile(): UseProfileReturn {
     contractSigned: effContractSigned,
     firstMonthPaid: effFirstMonthPaid,
     isInitialLoading,
+    isInitialError,
+    retryInitial,
     blockchainLogs,
     bills: effBills,
     billsStatus,

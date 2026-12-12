@@ -145,6 +145,8 @@ export interface UseProfileReturn {
   blockchainStatus?: ProfileDataStatus
   retryBlockchain?: () => void
   isInitialLoading: boolean
+  isInitialError?: boolean
+  retryInitial?: () => void
   bills: RentalBill[]
   billsStatus?: ProfileDataStatus
   retryBills?: () => void

@@ -27,11 +27,13 @@ export function useLandlordPortfolio(enabled: boolean): LandlordPortfolio {
     queryKey: ['my-listings'],
     queryFn: getMyListings,
     enabled: live,
+    retry: 1,
   })
   const contracts = useQuery({
     queryKey: ['my-contracts'],
     queryFn: getMyContracts,
     enabled: live,
+    retry: 1,
   })
 
   const retry = React.useCallback(() => {

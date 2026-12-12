@@ -173,4 +173,23 @@ describe('NotificationCard', () => {
 
     expect(container.textContent).not.toMatch(/[A-Z]{3,}(_[A-Z0-9]+){2,}/)
   })
+
+  it('dùng nút CTA compact và tiêu đề sans-serif trong card', () => {
+    renderCard(
+      notification({
+        type: 'PAYOUT_PENDING',
+        data: { link: '/contracts/C1' },
+      })
+    )
+
+    const link = screen.getByRole('link', {
+      name: /Mở trang xác nhận chuyển tiền/,
+    })
+    expect(link).toHaveClass('h-8', 'rounded-sm', 'bg-control')
+    expect(link).not.toHaveClass('min-h-11', 'rounded-lg')
+    expect(screen.getByText('Có lịch hẹn mới')).toHaveClass('font-display')
+    expect(screen.getByText('Có lịch hẹn mới')).not.toHaveClass(
+      'font-marketing'
+    )
+  })
 })

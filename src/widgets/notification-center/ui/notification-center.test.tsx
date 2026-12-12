@@ -390,5 +390,22 @@ describe('NotificationCenter', () => {
         screen.getByText('Bạn có 1 thông báo chưa đọc')
       ).toBeInTheDocument()
     })
+
+    it('không hiển thị "Bạn đã đọc hết thông báo" khi API lỗi và dùng nút Thử lại compact', async () => {
+      mocks.get.mockRejectedValue(
+        new ApiClientError('Network error', 503, null)
+      )
+      render(<NotificationCenter />)
+
+      const retryButton = await screen.findByRole('button', { name: 'Thử lại' })
+      expect(retryButton).toHaveClass('h-8', 'rounded-sm', 'bg-control')
+      expect(retryButton).not.toHaveClass('min-h-11', 'rounded-xl')
+      expect(
+        screen.queryByText('Bạn đã đọc hết thông báo')
+      ).not.toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: 'Thông báo' })).toHaveClass(
+        'font-display'
+      )
+    })
   })
 })

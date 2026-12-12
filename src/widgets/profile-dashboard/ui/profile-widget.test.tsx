@@ -164,4 +164,21 @@ describe('ProfileWidget', () => {
     expect(container.textContent).not.toContain('Chưa có căn hộ nào')
     expect(container.textContent).not.toContain('Đăng nhập')
   })
+
+  it('renders error alert with retry button when isInitialError is true', () => {
+    const retryMock = vi.fn()
+    vi.mocked(useProfileModule.useProfile).mockReturnValue({
+      ...baseProfile,
+      isInitialLoading: false,
+      isInitialError: true,
+      retryInitial: retryMock,
+    } as unknown as ReturnType<typeof useProfileModule.useProfile>)
+
+    render(<ProfileWidget />)
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByText('Không thể tải dữ liệu hồ sơ')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
+    expect(retryMock).toHaveBeenCalledTimes(1)
+  })
 })

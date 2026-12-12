@@ -173,6 +173,7 @@ export function useTenantPortfolio(enabled: boolean): TenantPortfolio {
     queryKey: ['my-contracts'],
     queryFn: getMyContracts,
     enabled: live,
+    retry: 1,
   })
 
   const activeContractId = contractsData
