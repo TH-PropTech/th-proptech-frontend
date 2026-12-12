@@ -7,7 +7,6 @@ import type { Route } from 'next'
 import { MessageCircle } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { openConversation } from '../api/chat-api'
-import { openChat } from '../model/chat-launcher-store'
 import { CONVERSATIONS_QUERY_KEY } from '../model/use-conversations'
 import { useCurrentUserId } from '../model/use-current-user-id'
 
@@ -17,7 +16,7 @@ export interface MessageLandlordButtonProps {
   isOwner: boolean
 }
 
-/** Nút "Nhắn chủ nhà" trên trang căn hộ: mở bong bóng chat nổi vào đúng hội thoại. */
+/** Nút "Nhắn chủ nhà" trên trang căn hộ: mở trang tin nhắn vào đúng hội thoại. */
 export function MessageLandlordButton({
   apartmentId,
   isOwner,
@@ -40,7 +39,7 @@ export function MessageLandlordButton({
     try {
       const conversation = await openConversation(apartmentId)
       await queryClient.invalidateQueries({ queryKey: CONVERSATIONS_QUERY_KEY })
-      openChat(conversation.id)
+      router.push(`/messages?c=${conversation.id}` as Route)
     } catch {
       setError('Không mở được hội thoại. Vui lòng thử lại.')
     } finally {

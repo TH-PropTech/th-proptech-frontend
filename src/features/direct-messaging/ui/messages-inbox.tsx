@@ -47,6 +47,10 @@ export function MessagesInbox({
           <p role="status" className="p-4 text-xs text-[var(--muted)]">
             Đang tải hội thoại...
           </p>
+        ) : query.isError ? (
+          <p role="alert" className="p-4 text-xs text-[var(--danger)]">
+            Không tải được danh sách hội thoại. Vui lòng thử lại.
+          </p>
         ) : (
           <ConversationList
             conversations={conversations}
@@ -84,7 +88,11 @@ export function MessagesInbox({
             className="flex-1"
           />
         </section>
-      ) : null}
+      ) : (
+        <section className="hidden items-center justify-center p-6 text-sm text-[var(--muted)] md:flex">
+          Chọn một hội thoại để bắt đầu nhắn tin.
+        </section>
+      )}
     </div>
   )
 }

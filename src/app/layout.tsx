@@ -4,7 +4,6 @@ import { Suspense } from 'react'
 import { PageTransition } from '@/shared/ui/page-transition'
 import { Providers } from './providers'
 import { AiAssistantPanel } from '@/widgets/ai-assistant-panel'
-import { ChatLauncher } from '@/features/direct-messaging'
 import './globals.css'
 
 const beVietnamPro = Be_Vietnam_Pro({
@@ -55,7 +54,6 @@ export default function RootLayout({
             <PageTransition />
           </Suspense>
           {children}
-          <ChatLauncher />
           <AiAssistantPanel />
         </Providers>
       </body>
