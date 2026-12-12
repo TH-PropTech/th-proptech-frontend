@@ -2,7 +2,6 @@
 
 import * as React from 'react'
 import Image from 'next/image'
-import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'next/navigation'
 import { HomeHeader } from '@/widgets/home-dashboard/ui/home-header'
 import { Footer } from '@/shared/ui/footer'
@@ -24,11 +23,6 @@ import Link from 'next/link'
 import { Button } from '@/shared/ui/button'
 import { Compass, CheckCircle2, Phone, Mail } from 'lucide-react'
 import { FreshnessBadge } from '@/features/listing-freshness'
-import {
-  getListingQualityScore,
-  ImprovementChecklist,
-  QualityScoreCard,
-} from '@/features/listing-quality'
 import { ApartmentFloorplanSection } from '@/features/apartment-floorplan'
 
 const formatCurrency = (val: number): string => {
@@ -59,35 +53,6 @@ function SpecValue({
     return <span className="text-subtle font-medium">Chưa cập nhật</span>
   }
   return <span className={`text-fg font-bold ${className}`}>{value}</span>
-}
-
-function OwnerQualitySection({
-  apartmentId,
-  enabled,
-}: {
-  apartmentId: string
-  enabled: boolean
-}): React.ReactElement | null {
-  const quality = useQuery({
-    queryKey: ['listing-quality', apartmentId],
-    queryFn: () => getListingQualityScore(apartmentId),
-    enabled,
-  })
-  if (!enabled) return null
-  if (quality.isLoading)
-    return <div className="h-48 animate-pulse rounded-3xl bg-surface-muted" />
-  if (quality.isError || !quality.data)
-    return (
-      <p className="rounded-2xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger">
-        Không tải được chất lượng tin đăng.
-      </p>
-    )
-  return (
-    <div className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-sm">
-      <QualityScoreCard result={quality.data} compact />
-      <ImprovementChecklist checklist={quality.data.checklist} compact />
-    </div>
-  )
 }
 
 // Map amenities keys to Vietnamese labels
@@ -538,15 +503,6 @@ export function PropertyDetail(): React.ReactElement {
                 />
               </div>
             )}
-
-            {/* Chất lượng tin đăng: chỉ chủ căn hộ thấy */}
-            <OwnerQualitySection
-              apartmentId={apartmentResourceId}
-              enabled={Boolean(
-                viewer?.roles?.includes('landlord') &&
-                property.landlord?.id === (viewer.id ?? viewer._id)
-              )}
-            />
           </div>
         </section>
 
