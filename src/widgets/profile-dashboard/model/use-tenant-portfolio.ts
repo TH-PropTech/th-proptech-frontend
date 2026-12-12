@@ -85,6 +85,7 @@ export function contractToBills(c: ContractItem): RentalBill[] {
     amount: c.deposit,
     status: depositPaid ? 'paid' : 'unpaid',
     contractCode: c.contractCode,
+    contractId: c._id,
     ...(c.contractHash ? { txHash: c.contractHash } : {}),
   })
 
@@ -97,6 +98,7 @@ export function contractToBills(c: ContractItem): RentalBill[] {
       amount: c.monthlyRent,
       status: 'paid',
       contractCode: c.contractCode,
+      contractId: c._id,
       ...(c.contractHash ? { txHash: c.contractHash } : {}),
     })
   }
@@ -115,7 +117,8 @@ const PAYMENT_TITLES: Record<PaymentType, string> = {
 /** Hóa đơn thật từ `/payments?contractId=`; `waived` (được miễn) không tính là khoản phải trả. */
 export function paymentsToBills(
   payments: PaymentItem[],
-  contractCode: string
+  contractCode: string,
+  contractId?: string
 ): RentalBill[] {
   return payments
     .filter(p => p.status !== 'waived')
@@ -126,6 +129,7 @@ export function paymentsToBills(
       amount: p.amount,
       status: p.status === 'paid' ? ('paid' as const) : ('unpaid' as const),
       contractCode,
+      ...(contractId ? { contractId } : {}),
       ...(p.txHash ? { txHash: p.txHash } : {}),
     }))
 }
@@ -218,7 +222,11 @@ export function useTenantPortfolio(enabled: boolean): TenantPortfolio {
     const bills = !activeContract
       ? []
       : paymentsData && paymentsData.length > 0
-        ? paymentsToBills(paymentsData, activeContract.contractCode)
+        ? paymentsToBills(
+            paymentsData,
+            activeContract.contractCode,
+            activeContract._id
+          )
         : contractToBills(activeContract)
 
     return {

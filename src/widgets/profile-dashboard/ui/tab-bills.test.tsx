@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it, vi } from 'vitest'
 import type { UseProfileReturn } from '../model/use-profile'
@@ -10,8 +10,9 @@ vi.mock('./landlord-wallet', () => ({
 vi.mock('./landlord-payout-history', () => ({
   LandlordPayoutHistory: () => <div />,
 }))
-vi.mock('./components/tenant-bills-chart', () => ({
-  TenantBillsChart: () => <div data-testid="tenant-bills-chart" />,
+const push = vi.fn()
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push }),
 }))
 vi.mock('./components/landlord-bills-chart', () => ({
   LandlordBillsChart: () => <div />,
@@ -78,7 +79,151 @@ describe('TabBills', () => {
     )
 
     expect(screen.getByText('Tiền thuê nhà tháng 11')).toBeDefined()
-    expect(screen.getByText('15.000.000 ₫')).toBeDefined()
-    expect(screen.getByText('Đã thanh toán')).toBeDefined()
+    expect(screen.getAllByText('15.000.000 ₫').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Đã thanh toán').length).toBeGreaterThan(0)
+  })
+
+  const tenantProfile = (bills: unknown[]): UseProfileReturn =>
+    ({
+      role: 'tenant',
+      bills,
+      handleCopyText: vi.fn(),
+      portfolio: {
+        isLive: true,
+        isLoading: false,
+        isError: false,
+        status: 'ready',
+        retry: vi.fn(),
+        properties: [],
+        contractByProperty: {},
+      },
+    }) as unknown as UseProfileReturn
+
+  const renderTab = (profile: UseProfileReturn) =>
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TabBills profile={profile} />
+      </QueryClientProvider>
+    )
+
+  it('shows summary of unpaid bills and a Thanh toán button linking to the contract', () => {
+    renderTab(
+      tenantProfile([
+        {
+          id: 'PAY-rent-1',
+          title: 'Tiền thuê tháng 3',
+          dueDate: '2026-03-05',
+          amount: 15000000,
+          status: 'unpaid',
+          contractId: 'abc',
+        },
+      ])
+    )
+
+    expect(screen.getByText('Cần thanh toán')).toBeDefined()
+    expect(screen.getByText(/1 hóa đơn/)).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Thanh toán' }))
+    expect(push).toHaveBeenCalledWith('/contracts/abc')
+  })
+
+  it('does not show a pay button for paid bills or a fake PDF export', () => {
+    renderTab(
+      tenantProfile([
+        {
+          id: 'b1',
+          title: 'Tiền cọc',
+          dueDate: '2026-03-01',
+          amount: 1000,
+          status: 'paid',
+          contractId: 'abc',
+        },
+      ])
+    )
+
+    expect(screen.queryByRole('button', { name: 'Thanh toán' })).toBeNull()
+    expect(screen.queryByText(/Xuất biên lai PDF/)).toBeNull()
+  })
+
+  it('lists unpaid bills before paid ones', () => {
+    renderTab(
+      tenantProfile([
+        {
+          id: 'p',
+          title: 'Hóa đơn đã trả',
+          dueDate: '2026-01-01',
+          amount: 1,
+          status: 'paid',
+        },
+        {
+          id: 'u',
+          title: 'Hóa đơn chưa trả',
+          dueDate: '2026-03-01',
+          amount: 2,
+          status: 'unpaid',
+        },
+      ])
+    )
+
+    const rows = screen.getAllByRole('row').map(r => r.textContent ?? '')
+    const unpaidIdx = rows.findIndex(t => t.includes('Hóa đơn chưa trả'))
+    const paidIdx = rows.findIndex(t => t.includes('Hóa đơn đã trả'))
+    expect(unpaidIdx).toBeGreaterThan(0)
+    expect(unpaidIdx).toBeLessThan(paidIdx)
+  })
+
+  it('shows the contract code once and opens a receipt dialog for paid bills', () => {
+    const handleCopyText = vi.fn()
+    const profile = {
+      ...tenantProfile([
+        {
+          id: 'p1',
+          title: 'Tiền cọc',
+          dueDate: '2026-03-01',
+          amount: 1000,
+          status: 'paid',
+          contractCode: 'HD-APP-123456',
+          txHash: '0xabcdef0123456789',
+        },
+        {
+          id: 'u1',
+          title: 'Tiền thuê tháng 3',
+          dueDate: '2099-03-01',
+          amount: 2000,
+          status: 'unpaid',
+          contractCode: 'HD-APP-123456',
+          contractId: 'abc',
+        },
+      ]),
+      handleCopyText,
+    } as unknown as UseProfileReturn
+    renderTab(profile)
+
+    expect(screen.getAllByText('HD-APP-123456')).toHaveLength(1)
+    expect(screen.queryByText('Mã tham chiếu')).toBeNull()
+    expect(screen.queryByText('0xabcdef0123456789')).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Biên nhận' }))
+    expect(screen.getByText('Biên nhận thanh toán')).toBeDefined()
+    expect(screen.getByText('0xabcdef0123456789')).toBeDefined()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Sao chép mã xác thực giao dịch' })
+    )
+    expect(handleCopyText).toHaveBeenCalledWith('0xabcdef0123456789')
+  })
+
+  it('does not offer a receipt for paid bills without a transaction hash', () => {
+    renderTab(
+      tenantProfile([
+        {
+          id: 'p2',
+          title: 'Tiền thuê',
+          dueDate: '2026-03-01',
+          amount: 1,
+          status: 'paid',
+        },
+      ])
+    )
+    expect(screen.queryByRole('button', { name: 'Biên nhận' })).toBeNull()
   })
 })

@@ -1,8 +1,9 @@
 'use client'
 
 import * as React from 'react'
+import { useRouter } from 'next/navigation'
+import type { Route } from 'next'
 import { Button } from '@/shared/ui/button'
-import { Badge } from '@/shared/ui/badge'
 import { Card } from '@/shared/ui/card'
 import {
   Table,
@@ -13,6 +14,7 @@ import {
   TableCell,
 } from '@/shared/ui/table'
 import { UseProfileReturn } from '../model/use-profile'
+import type { RentalBill } from '../model/types'
 import { toast } from 'sonner'
 import {
   TrendingUp,
@@ -20,9 +22,10 @@ import {
   FileText,
   RefreshCw,
   AlertCircle,
+  Copy,
 } from 'lucide-react'
 
-import { TenantBillsChart } from './components/tenant-bills-chart'
+import { BillsSummaryCards } from './components/bills-summary-cards'
 import { LandlordBillsChart } from './components/landlord-bills-chart'
 import { LandlordRevenueChart } from './components/landlord-revenue-chart'
 import { CASHFLOW_STATUS, LandlordCashflowRows } from './landlord-cashflow-rows'
@@ -35,9 +38,13 @@ import {
   type CashflowFilter,
 } from '../model/landlord-cashflow'
 import { CashflowFilterChips, CashflowPager } from './landlord-cashflow-pager'
-import { buildMonthlyCostBreakdown } from '../model/cost-breakdown'
+import { sortBills, summarizeBills } from '../model/bills-summary'
 import { formatDate } from '../lib/format-date'
-import { TechnicalDetails } from './components/technical-details'
+import { BillReceiptDialog } from './components/bill-receipt-dialog'
+import { BillStatusBadge } from './components/bill-status-badge'
+
+const HEAD =
+  'h-11 px-4 whitespace-nowrap text-xs sm:text-xs font-semibold uppercase tracking-wider text-muted'
 
 interface TabBillsProps {
   profile: UseProfileReturn
@@ -49,10 +56,15 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
     bills,
     handleCopyText,
     portfolio,
-    liveContract,
     billsStatus = 'ready',
     retryBills,
   } = profile
+  const router = useRouter()
+  const [receiptBill, setReceiptBill] = React.useState<RentalBill | null>(null)
+  const contractCode =
+    role === 'tenant'
+      ? bills.find(b => b.contractCode)?.contractCode
+      : undefined
   const live = role === 'landlord' && portfolio.isLive
   const cashflow = useLandlordCashflow(portfolio)
   const [filter, setFilter] = React.useState<CashflowFilter>('all')
@@ -67,23 +79,10 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
   )
   const current = paginate(filtered, page)
 
-  const costBreakdown = React.useMemo(
-    () => buildMonthlyCostBreakdown(liveContract, bills),
-    [liveContract, bills]
-  )
+  const sortedBills = React.useMemo(() => sortBills(bills), [bills])
+  const summary = React.useMemo(() => summarizeBills(bills), [bills])
 
   const handleExport = (): void => {
-    if (role === 'tenant') {
-      if (bills.length === 0) {
-        toast.info('Chưa có hóa đơn nào để xuất biên lai.')
-        return
-      }
-      toast.success('Báo cáo tài chính đã được xuất tải xuống!', {
-        description: 'Tệp PDF hóa đơn tháng này đã được lưu vào thiết bị.',
-      })
-      return
-    }
-
     if (cashflow.rows.length === 0) {
       toast.info('Chưa có khoản thu nào để xuất.')
       return
@@ -102,50 +101,47 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
 
   return (
     <div className="space-y-5 mt-0 outline-none">
-      {/* Visual Financial Chart Card */}
-      <Card className="bg-white border border-border rounded-3xl p-5 md:p-6 shadow-sm space-y-5">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 text-left">
-          <div className="space-y-1">
-            <h3 className="font-marketing text-base font-bold text-fg flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-primary" />
-              {role === 'tenant'
-                ? 'Phân bổ chi phí thuê nhà hàng tháng'
-                : 'Báo cáo doanh thu ròng tích lũy'}
-            </h3>
-            <p className="text-xs text-muted">
-              {role === 'tenant'
-                ? 'Tổng chi phí ước tính trung bình hàng tháng bao gồm tiền nhà và phí dịch vụ.'
-                : 'Doanh thu thuần nhận được từ các căn hộ cho thuê sau khi trừ chi phí.'}
-            </p>
+      {role === 'tenant' ? (
+        <BillsSummaryCards summary={summary} />
+      ) : (
+        <Card className="bg-white border border-border rounded-3xl p-5 md:p-6 shadow-sm space-y-5">
+          <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 text-left">
+            <div className="space-y-1">
+              <h3 className="font-display text-base font-semibold text-fg flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-primary" />
+                Báo cáo doanh thu ròng tích lũy
+              </h3>
+              <p className="text-xs text-muted">
+                Doanh thu thuần nhận được từ các căn hộ cho thuê sau khi trừ chi
+                phí.
+              </p>
+            </div>
+            <Button
+              type="button"
+              onClick={handleExport}
+              variant="secondary"
+              className="h-9 text-xs rounded-full px-4 border border-border flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+            >
+              <Download className="h-3.5 w-3.5" />
+              Xuất CSV dòng tiền
+            </Button>
           </div>
-          <Button
-            type="button"
-            onClick={handleExport}
-            variant="secondary"
-            className="h-9 text-xs rounded-full px-4 border border-border flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-          >
-            <Download className="h-3.5 w-3.5" />
-            {role === 'landlord' ? 'Xuất CSV dòng tiền' : 'Xuất biên lai PDF'}
-          </Button>
-        </div>
 
-        {/* SVG Chart Section */}
-        <div className="min-h-64 border border-border/60 bg-surface-muted/10 rounded-2xl flex items-center justify-center p-4">
-          {role === 'tenant' ? (
-            <TenantBillsChart breakdown={costBreakdown} />
-          ) : live ? (
-            <LandlordRevenueChart series={cashflow.series} />
-          ) : (
-            <LandlordBillsChart />
-          )}
-        </div>
-      </Card>
+          <div className="min-h-64 border border-border/60 bg-surface-muted/10 rounded-2xl flex items-center justify-center p-4">
+            {live ? (
+              <LandlordRevenueChart series={cashflow.series} />
+            ) : (
+              <LandlordBillsChart />
+            )}
+          </div>
+        </Card>
+      )}
 
       {/* Table section (using generic Table UI components) */}
       <Card className="bg-white border border-border rounded-3xl p-5 md:p-6 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 text-left">
           <div className="space-y-1">
-            <h3 className="font-marketing text-base font-bold text-fg flex items-center gap-2">
+            <h3 className="font-display text-base font-semibold text-fg flex items-center gap-2">
               <FileText className="h-4 w-4 text-primary" />
               {role === 'tenant'
                 ? 'Danh sách hóa đơn thanh toán'
@@ -155,6 +151,22 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
               Cập nhật theo Hợp đồng điện tử • Giao dịch được xử lý tự động qua
               đối tác thanh toán và cổng ngân hàng liên kết
             </p>
+            {contractCode && (
+              <p className="flex items-center gap-1.5 pt-1 text-xs text-muted">
+                Hợp đồng
+                <span className="font-mono tabular-nums text-fg select-all">
+                  {contractCode}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleCopyText(contractCode)}
+                  className="rounded-md p-1 transition-colors hover:text-primary"
+                  aria-label="Sao chép mã hợp đồng"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </button>
+              </p>
+            )}
           </div>
         </div>
 
@@ -170,18 +182,30 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
         )}
 
         <div className="overflow-x-auto -mx-2 px-2 scrollbar-thin">
-          <Table className="w-full text-left border-collapse text-xs min-w-[650px]">
-            <TableHeader>
-              <TableRow className="bg-surface-muted/30 border-b border-border text-muted uppercase font-semibold">
-                <TableHead className="p-4">
-                  {role === 'tenant' ? 'Hóa đơn' : 'Khoản thu'}
-                </TableHead>
-                <TableHead className="p-4">
-                  {role === 'tenant' ? 'Hạn thanh toán' : 'Thời gian nhận'}
-                </TableHead>
-                <TableHead className="p-4">Số tiền</TableHead>
-                <TableHead className="p-4">Trạng thái</TableHead>
-                <TableHead className="p-4">Mã giao dịch lưu vết</TableHead>
+          <Table className="w-full text-left border-collapse text-xs max-md:block md:min-w-[650px] max-md:[&_tbody]:block">
+            <TableHeader className="max-md:hidden">
+              <TableRow className="bg-surface-muted/30 border-b border-border">
+                {role === 'tenant' ? (
+                  <>
+                    <TableHead className={HEAD}>Hóa đơn</TableHead>
+                    <TableHead className={HEAD}>Hạn thanh toán</TableHead>
+                    <TableHead className={`${HEAD} text-right`}>
+                      Số tiền
+                    </TableHead>
+                    <TableHead className={HEAD}>Trạng thái</TableHead>
+                    <TableHead className={HEAD}>
+                      <span className="sr-only">Hành động</span>
+                    </TableHead>
+                  </>
+                ) : (
+                  <>
+                    <TableHead className={HEAD}>Khoản thu</TableHead>
+                    <TableHead className={HEAD}>Thời gian nhận</TableHead>
+                    <TableHead className={HEAD}>Số tiền</TableHead>
+                    <TableHead className={HEAD}>Trạng thái</TableHead>
+                    <TableHead className={HEAD}>Mã tham chiếu</TableHead>
+                  </>
+                )}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -243,60 +267,55 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  bills.map(b => (
+                  sortedBills.map(b => (
                     <TableRow
                       key={b.id}
-                      className="hover:bg-surface-muted/10 transition-colors"
+                      className="grid grid-cols-2 gap-x-3 gap-y-2 border-b border-border/60 px-4 py-4 last:border-0 hover:bg-surface-muted/20 transition-colors md:table-row md:p-0"
                     >
-                      <TableCell className="p-4 font-semibold text-fg flex items-center gap-1.5 border-none h-12">
-                        <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-                        {b.title}
+                      <TableCell className="col-span-2 p-0 align-middle md:px-4 md:py-4">
+                        <div className="min-w-0 space-y-1">
+                          <p className="text-sm font-semibold text-fg">
+                            {b.title}
+                          </p>
+                        </div>
                       </TableCell>
-                      <TableCell className="p-4 text-muted border-none">
+                      <TableCell className="p-0 align-middle text-sm text-muted md:whitespace-nowrap md:px-4 md:py-4">
+                        <span className="mr-1 text-[11px] uppercase md:hidden">
+                          Hạn:
+                        </span>
                         {b.dueDate.includes('T') || b.dueDate.includes('-')
                           ? formatDate(b.dueDate)
                           : b.dueDate}
                       </TableCell>
-                      <TableCell className="p-4 font-bold text-fg text-sm border-none">
+                      <TableCell className="p-0 text-right align-middle text-sm font-bold tabular-nums text-fg md:whitespace-nowrap md:px-4 md:py-4">
                         {b.amount.toLocaleString('vi-VN')} ₫
                       </TableCell>
-                      <TableCell className="p-4 border-none">
-                        <Badge
-                          variant="outline"
-                          className={`gap-1 py-0.5 ${
-                            b.status === 'paid'
-                              ? 'bg-success-soft text-success border-success/20'
-                              : 'bg-destructive/10 text-destructive border-destructive/20 animate-pulse-subtle'
-                          }`}
-                        >
-                          <span
-                            className={`h-1.5 w-1.5 rounded-full ${b.status === 'paid' ? 'bg-success' : 'bg-destructive animate-ping'}`}
-                          />
-                          {b.status === 'paid'
-                            ? 'Đã thanh toán'
-                            : 'Chưa thanh toán'}
-                        </Badge>
+                      <TableCell className="p-0 align-middle md:whitespace-nowrap md:px-4 md:py-4">
+                        <BillStatusBadge bill={b} />
                       </TableCell>
-                      <TableCell className="p-4 border-none">
-                        {b.txHash || b.contractCode ? (
-                          <div className="flex flex-col gap-1 items-start">
-                            {b.contractCode && (
-                              <TechnicalDetails
-                                value={b.contractCode}
-                                label="Mã HĐ"
-                              />
-                            )}
-                            {b.txHash && (
-                              <TechnicalDetails
-                                value={b.txHash}
-                                label="Mã xác thực lưu vết"
-                              />
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-muted/60 font-mono italic">
-                            N/A
-                          </span>
+                      <TableCell className="p-0 text-right align-middle md:whitespace-nowrap md:px-4 md:py-4">
+                        {b.status === 'paid' && b.txHash && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setReceiptBill(b)}
+                            className="h-11 w-full rounded-full px-4 text-xs font-semibold md:h-9 md:w-auto"
+                          >
+                            Biên nhận
+                          </Button>
+                        )}
+                        {b.status === 'unpaid' && b.contractId && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            onClick={() =>
+                              router.push(`/contracts/${b.contractId}` as Route)
+                            }
+                            className="h-11 w-full rounded-full px-4 text-xs font-semibold text-on-control md:h-9 md:w-auto"
+                          >
+                            Thanh toán
+                          </Button>
                         )}
                       </TableCell>
                     </TableRow>
@@ -321,6 +340,11 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
           />
         )}
       </Card>
+      <BillReceiptDialog
+        bill={receiptBill}
+        onClose={() => setReceiptBill(null)}
+        onCopy={handleCopyText}
+      />
     </div>
   )
 }

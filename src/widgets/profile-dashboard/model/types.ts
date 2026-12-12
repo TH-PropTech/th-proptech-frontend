@@ -199,6 +199,7 @@ export interface RentalBill {
   status: 'paid' | 'unpaid'
   txHash?: string
   contractCode?: string
+  contractId?: string
 }
 
 export interface MaintenanceTicket {
