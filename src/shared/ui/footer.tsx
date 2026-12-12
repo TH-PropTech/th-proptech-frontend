@@ -186,7 +186,7 @@ const NAV_ABOUT = [
 
 const TECH_BADGES = [
   { icon: IconShield, label: 'Blockchain' },
-  { icon: IconCube, label: 'VR 3D' },
+  { icon: IconCube, label: 'Mô hình 3D' },
   { icon: IconBrain, label: 'AI' },
 ] as const
 
@@ -212,7 +212,8 @@ export function Footer(): React.ReactElement {
             <Logo size="md" />
             <p className="mt-4 max-w-xs font-body text-[13px] leading-relaxed text-muted">
               Nền tảng thuê căn hộ chung cư thế hệ mới — kết hợp tìm kiếm thông
-              minh, trải nghiệm VR 3D và minh bạch giao dịch trên Blockchain.
+              minh, trải nghiệm Mô hình 3D và minh bạch giao dịch trên
+              Blockchain.
             </p>
 
             {/* Tech badges */}

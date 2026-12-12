@@ -6,7 +6,7 @@ import { HeroQuickSearchBar } from './hero-quick-search-bar'
 
 export function HeroSection(): React.ReactElement {
   return (
-    <section className="relative z-30 flex min-h-[90vh] items-center justify-center pb-28 pt-32 shadow-[0_24px_50px_-10px_rgba(43,33,30,0.16)] border-b border-white/5">
+    <section className="relative z-30 flex min-h-[90vh] items-center justify-center pb-32 pt-24 sm:pb-28 sm:pt-32 shadow-[0_24px_50px_-10px_rgba(43,33,30,0.16)] border-b border-white/5">
       {/* Parallax / Animated Background Frame with isolated rounded clip */}
       <div className="absolute inset-0 z-0 overflow-hidden rounded-b-[40px]">
         <Image
@@ -25,8 +25,8 @@ export function HeroSection(): React.ReactElement {
       <div className="relative z-30 mx-auto w-full max-w-6xl px-6 md:px-10">
         <div className="space-y-6 text-white animate-in fade-in slide-in-from-bottom-8 duration-700">
           <div className="max-w-3xl space-y-6">
-            <span className="font-mono text-xs font-bold uppercase tracking-widest text-white/90 bg-white/10 backdrop-blur-md px-3.5 py-1 rounded-full border border-white/20 inline-block">
-              Nền tảng thuê căn hộ minh bạch & bảo mật
+            <span className="font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider sm:tracking-widest text-white/90 bg-white/10 backdrop-blur-md px-3 sm:px-3.5 py-1 rounded-full border border-white/20 inline-block">
+              Nền tảng thuê căn hộ minh bạch &amp; bảo{'\u00A0'}mật
             </span>
             <h1 className="font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-5xl md:text-[62px] text-white">
               Tìm căn hộ phù hợp,

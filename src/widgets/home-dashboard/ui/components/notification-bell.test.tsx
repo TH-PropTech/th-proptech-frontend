@@ -396,5 +396,15 @@ describe('NotificationBell', () => {
 
       expect(screen.queryByText('Thông báo mới nhận')).not.toBeInTheDocument()
     })
+
+    it('dropdown dùng chiều rộng an toàn cho màn hình hẹp và tiêu đề sans-serif', async () => {
+      await openBell()
+      const heading = await screen.findByText('Thông báo mới nhận')
+      expect(heading).toHaveClass('font-display')
+      expect(heading).not.toHaveClass('font-marketing')
+
+      const dropdown = heading.closest('div')?.parentElement
+      expect(dropdown?.className).toContain('w-[min(20rem,calc(100vw-2rem))]')
+    })
   })
 })

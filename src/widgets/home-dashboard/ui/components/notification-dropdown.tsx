@@ -91,10 +91,10 @@ export function NotificationDropdown({
   return (
     <div
       id={id}
-      className="animate-in fade-in slide-in-from-top-2 absolute right-0 z-50 mt-3 w-80 rounded-3xl border border-border bg-white p-4 shadow-xl duration-200 sm:w-96"
+      className="animate-in fade-in slide-in-from-top-2 absolute right-0 z-50 mt-3 w-[min(20rem,calc(100vw-2rem))] rounded-3xl border border-border bg-white p-4 shadow-xl duration-200 sm:w-96"
     >
       <div className="mb-2 flex items-center justify-between border-b border-border/50 pb-2.5">
-        <h4 className="font-marketing text-sm font-bold text-fg">
+        <h4 className="font-display text-sm font-bold text-fg">
           Thông báo mới nhận
         </h4>
         {unreadCount > 0 ? (

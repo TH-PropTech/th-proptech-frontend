@@ -25,7 +25,14 @@ import { ProfileSkeleton } from './profile-skeleton'
 export function ProfileWidget(): React.ReactElement {
   const router = useRouter()
   const profile = useProfile()
-  const { activeTab, setActiveTab, role, isInitialLoading } = profile
+  const {
+    activeTab,
+    setActiveTab,
+    role,
+    isInitialLoading,
+    isInitialError,
+    retryInitial,
+  } = profile
 
   const [isUnauthenticated] = React.useState(() => {
     if (typeof window !== 'undefined') {
@@ -42,6 +49,29 @@ export function ProfileWidget(): React.ReactElement {
 
   if (isUnauthenticated || isInitialLoading) {
     return <ProfileSkeleton />
+  }
+
+  if (isInitialError) {
+    return (
+      <div
+        role="alert"
+        className="mx-auto my-8 max-w-md rounded-2xl border border-danger/20 bg-surface p-6 text-center shadow-sm"
+      >
+        <p className="font-display text-base font-bold text-fg">
+          Không thể tải dữ liệu hồ sơ
+        </p>
+        <p className="mt-1.5 text-sm text-muted">
+          Vui lòng kiểm tra kết nối mạng và thử lại.
+        </p>
+        <button
+          type="button"
+          onClick={() => retryInitial?.()}
+          className="mt-4 inline-flex h-8 cursor-pointer items-center justify-center rounded-sm bg-control px-3 text-xs font-bold text-on-control transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          Thử lại
+        </button>
+      </div>
+    )
   }
 
   return (

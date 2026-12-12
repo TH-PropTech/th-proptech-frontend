@@ -325,7 +325,7 @@ export function AiAssistantPanel(): React.ReactElement {
           <AiMascot
             size={84}
             isAnimated
-            className="w-16 sm:w-20 h-auto drop-shadow-md"
+            className="w-12 sm:w-20 h-auto drop-shadow-md"
           />
         </button>
       )}
