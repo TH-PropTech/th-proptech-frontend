@@ -8,10 +8,8 @@ import { ProfileHeader } from './profile-header'
 import { ProfileSidebarNav, type TabKey } from './profile-sidebar-nav'
 import { TabProgress } from './tab-progress'
 import { TabAppointments } from './tab-appointments'
-import { TabBills } from './tab-bills'
 import { TabWallet } from './tab-wallet'
 import { TabMaintenance } from './tab-maintenance'
-import { TabBlockchain } from './tab-blockchain'
 import { TabSecurity } from './tab-security'
 import { TabMyListings } from './tab-my-listings'
 import { TabLandlordApplications } from './tab-landlord-applications'
@@ -111,20 +109,12 @@ export function ProfileWidget(): React.ReactElement {
               <ProfileFeatureHub feature="safety-reports" />
             </TabsContent>
 
-            <TabsContent value="bills" className="outline-none mt-0">
-              <TabBills profile={profile} />
-            </TabsContent>
-
             <TabsContent value="wallet" className="outline-none mt-0">
               <TabWallet profile={profile} />
             </TabsContent>
 
             <TabsContent value="maintenance" className="outline-none mt-0">
               <TabMaintenance profile={profile} />
-            </TabsContent>
-
-            <TabsContent value="blockchain" className="outline-none mt-0">
-              <TabBlockchain profile={profile} />
             </TabsContent>
 
             <TabsContent value="security" className="outline-none mt-0">

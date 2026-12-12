@@ -1,11 +1,22 @@
-import { describe, expect, it } from 'vitest'
+import * as React from 'react'
+import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { renderHook, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ContractItem } from '@/features/contracts'
 import {
-  contractToBills,
   contractToProperty,
-  paymentsToBills,
   pickActiveContract,
+  useTenantPortfolio,
 } from './use-tenant-portfolio'
+
+const contractsMock = vi.hoisted(() => ({ getMyContracts: vi.fn() }))
+const paymentsMock = vi.hoisted(() => ({ getPaymentsByContract: vi.fn() }))
+
+vi.mock('@/features/contracts', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/contracts')>()),
+  getMyContracts: contractsMock.getMyContracts,
+}))
+vi.mock('@/features/payments/api/payments-api', () => paymentsMock)
 
 const mockContractActive: ContractItem = {
   _id: 'ctr-123',
@@ -61,86 +72,6 @@ describe('useTenantPortfolio utilities', () => {
     expect(prop.status).toBe('Đang chờ cọc')
   })
 
-  it('contractToBills generates deposit and monthly rent bills for active contract', () => {
-    const bills = contractToBills(mockContractActive)
-    expect(bills).toHaveLength(2)
-    expect(bills[0]?.id).toBe('BILL-DEP-CTR-2026-0001')
-    expect(bills[0]?.title).toBe('Tiền đặt cọc giữ chỗ căn hộ')
-    expect(bills[0]?.contractCode).toBe('CTR-2026-0001')
-    expect(bills[0]?.amount).toBe(30_000_000)
-    expect(bills[0]?.status).toBe('paid')
-    expect(bills[0]?.txHash).toBe('0xabc123')
-
-    expect(bills[1]?.id).toBe('BILL-RENT-CTR-2026-0001')
-    expect(bills[1]?.title).toBe('Tiền thuê nhà định kỳ')
-    expect(bills[1]?.amount).toBe(15_000_000)
-    expect(bills[1]?.status).toBe('paid')
-  })
-
-  it('contractToBills generates only unpaid deposit bill for deposit-pending contract', () => {
-    const bills = contractToBills(mockContractPending)
-    expect(bills).toHaveLength(1)
-    expect(bills[0]?.amount).toBe(24_000_000)
-    expect(bills[0]?.status).toBe('unpaid')
-    expect(bills[0]?.txHash).toBeUndefined()
-  })
-
-  it('paymentsToBills maps real payments and drops waived ones', () => {
-    const base = {
-      contractId: 'ctr-123',
-      paidAt: null,
-      txRef: null,
-      ledgerStatus: 'not-required' as const,
-    }
-    const bills = paymentsToBills(
-      [
-        {
-          ...base,
-          _id: 'p1',
-          amount: 15_000_000,
-          description: 'Tiền thuê tháng 3',
-          dueDate: '2026-03-05',
-          status: 'paid',
-          type: 'rent',
-          txHash: '0xtx',
-        },
-        {
-          ...base,
-          _id: 'p2',
-          amount: 50_000,
-          description: '',
-          dueDate: '2026-04-05',
-          status: 'overdue',
-          type: 'penalty',
-          txHash: null,
-        },
-        {
-          ...base,
-          _id: 'p3',
-          amount: 1,
-          description: 'x',
-          dueDate: '2026-04-05',
-          status: 'waived',
-          type: 'penalty',
-          txHash: null,
-        },
-      ],
-      'CTR-1'
-    )
-    expect(bills).toHaveLength(2)
-    expect(bills[0]).toMatchObject({
-      id: 'PAY-rent-p1',
-      status: 'paid',
-      txHash: '0xtx',
-      contractCode: 'CTR-1',
-    })
-    expect(bills[1]).toMatchObject({
-      title: 'Lãi chậm trả tiền thuê',
-      status: 'unpaid',
-    })
-    expect(bills[1]?.txHash).toBeUndefined()
-  })
-
   it('pickActiveContract prioritizes active contracts over pending contracts', () => {
     const active = pickActiveContract([mockContractPending, mockContractActive])
     expect(active?._id).toBe('ctr-123')
@@ -153,5 +84,38 @@ describe('useTenantPortfolio utilities', () => {
 
   it('pickActiveContract returns null for empty list', () => {
     expect(pickActiveContract([])).toBeNull()
+  })
+})
+
+describe('useTenantPortfolio', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    localStorage.setItem('accessToken', 'token')
+  })
+
+  it('tải hợp đồng nhưng không gọi /payments theo từng hợp đồng', async () => {
+    contractsMock.getMyContracts.mockResolvedValue([
+      mockContractActive,
+      mockContractPending,
+    ])
+    const { result } = renderHook(() => useTenantPortfolio(true), {
+      wrapper: ({ children }: { children: React.ReactNode }) =>
+        React.createElement(
+          QueryClientProvider,
+          {
+            client: new QueryClient({
+              defaultOptions: { queries: { retry: false } },
+            }),
+          },
+          children
+        ),
+    })
+
+    await waitFor(() => expect(result.current.contracts).toHaveLength(2))
+
+    expect(result.current.contracts).toHaveLength(2)
+    expect(result.current.properties).toHaveLength(2)
+    expect(result.current.activeContract?._id).toBe('ctr-123')
+    expect(paymentsMock.getPaymentsByContract).not.toHaveBeenCalled()
   })
 })

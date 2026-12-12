@@ -58,12 +58,12 @@ describe('useProfile', () => {
     const { result } = renderHook(() => useProfile())
 
     act(() => {
-      result.current.setActiveTab('bills')
+      result.current.setActiveTab('wallet')
     })
 
-    expect(result.current.activeTab).toBe('bills')
+    expect(result.current.activeTab).toBe('wallet')
     expect(replaceMock).toHaveBeenCalledWith(
-      expect.stringContaining('tab=bills'),
+      expect.stringContaining('tab=wallet'),
       { scroll: false }
     )
   })
@@ -86,12 +86,12 @@ describe('useProfile', () => {
   })
 
   it('does not update URL when selected tab already matches', () => {
-    window.history.replaceState({}, '', '/profile?tab=bills')
+    window.history.replaceState({}, '', '/profile?tab=wallet')
     const { result } = renderHook(() => useProfile())
     replaceMock.mockClear()
 
     act(() => {
-      result.current.setActiveTab('bills')
+      result.current.setActiveTab('wallet')
     })
 
     expect(replaceMock).not.toHaveBeenCalled()
@@ -102,7 +102,7 @@ describe('useProfile', () => {
     const { result } = renderHook(() => useProfile())
 
     act(() => {
-      result.current.setActiveTab('bills')
+      result.current.setActiveTab('wallet')
     })
 
     const messages = errorSpy.mock.calls.map(c => String(c[0]))
@@ -206,10 +206,48 @@ describe('useProfile', () => {
     expect(result.current.activeTab).toBe('rental-applications')
   })
 
-  it('tab landlord-applications mở ở vai chủ nhà', async () => {
+  it('tab landlord-applications mở ở vai chủ nhà, tab đơn thuê', async () => {
     window.history.replaceState({}, '', '/profile?tab=landlord-applications')
     const { result } = renderHook(() => useProfile())
     await waitForMount()
     expect(result.current.role).toBe('landlord')
+    expect(result.current.activeTab).toBe('rental-applications')
+  })
+
+  it.each(['bills', 'blockchain', 'khong-ton-tai'])(
+    '?tab=%s rơi về tab Tiến trình',
+    async tab => {
+      window.history.replaceState({}, '', `/profile?tab=${tab}`)
+      const { result } = renderHook(() => useProfile())
+      await waitForMount()
+      expect(result.current.activeTab).toBe('progress')
+    }
+  )
+
+  it('?tab=wallet vẫn mở tab Ví', async () => {
+    window.history.replaceState({}, '', '/profile?tab=wallet')
+    const { result } = renderHook(() => useProfile())
+    await waitForMount()
+    expect(result.current.activeTab).toBe('wallet')
+  })
+
+  it('tab chỉ của chủ nhà rơi về Tiến trình khi ở vai khách thuê', async () => {
+    window.history.replaceState({}, '', '/profile?tab=maintenance&role=tenant')
+    const { result } = renderHook(() => useProfile())
+    await waitForMount()
+    expect(result.current.activeTab).toBe('progress')
+  })
+
+  it('popstate tới ?tab=bills rơi về Tiến trình', async () => {
+    const { result } = renderHook(() => useProfile())
+    await waitForMount()
+    act(() => {
+      result.current.setActiveTab('wallet')
+    })
+    act(() => {
+      window.history.replaceState({}, '', '/profile?tab=bills')
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    })
+    expect(result.current.activeTab).toBe('progress')
   })
 })

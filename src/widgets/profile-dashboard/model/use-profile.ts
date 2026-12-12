@@ -4,13 +4,12 @@ import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import type { Route } from 'next'
 import { toast } from 'sonner'
-import type {
-  Property,
-  BlockchainLog,
-  RentalBill,
-  EventType,
-  UseProfileReturn,
-} from './types'
+import type { Property, UseProfileReturn } from './types'
+import {
+  resolveProfileTab,
+  type ProfileRole,
+  type ProfileTab,
+} from './profile-tabs'
 import { useProfileMaintenance } from './use-profile-maintenance'
 import { useProfileAppointments } from './use-profile-appointments'
 import { useLandlordPortfolio } from './use-landlord-portfolio'
@@ -20,13 +19,7 @@ import { uploadAndProcessCccd } from './ocr-utils'
 import { getMyKyc } from '../api/kyc-api'
 
 // Re-export types for convenience
-export type {
-  Property,
-  BlockchainLog,
-  RentalBill,
-  MaintenanceTicket,
-  UseProfileReturn,
-} from './types'
+export type { Property, MaintenanceTicket, UseProfileReturn } from './types'
 
 const EMPTY_PROPERTY: Property = {
   id: '',
@@ -69,23 +62,15 @@ function rememberRole(role: 'tenant' | 'landlord'): void {
 
 export function useProfile(): UseProfileReturn {
   const router = useRouter()
-  const [role, setRole] = React.useState<'tenant' | 'landlord'>('tenant')
-  const [activeTab, setActiveTabState] = React.useState<
-    | 'progress'
-    | 'appointments'
-    | 'bills'
-    | 'wallet'
-    | 'blockchain'
-    | 'maintenance'
-    | 'security'
-    | 'listings'
-    | 'saved-searches'
-    | 'safety-reports'
-    | 'rental-applications'
-  >('progress')
+  const [role, setRole] = React.useState<ProfileRole>('tenant')
+  const roleRef = React.useRef<ProfileRole>(role)
+  React.useEffect(() => {
+    roleRef.current = role
+  }, [role])
+  const [activeTab, setActiveTabState] = React.useState<ProfileTab>('progress')
 
   const setActiveTab = React.useCallback(
-    (action: React.SetStateAction<typeof activeTab>) => {
+    (action: React.SetStateAction<ProfileTab>) => {
       // Tính next ngoài updater của setState: router.replace là side effect,
       // gọi trong updater sẽ chạy lúc render và báo lỗi setState-in-render.
       const next = typeof action === 'function' ? action(activeTab) : action
@@ -149,6 +134,7 @@ export function useProfile(): UseProfileReturn {
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
+      let roleFromUser: ProfileRole = 'tenant'
       try {
         const stored = localStorage.getItem('user')
         if (stored) {
@@ -159,7 +145,7 @@ export function useProfile(): UseProfileReturn {
           // Backend gán ['tenant', 'landlord'] cho cả khách thuê lẫn chủ nhà nên
           // chỉ mở vai trò chủ nhà mặc định khi tài khoản không có vai trò khách thuê.
           if (u.roles?.includes('landlord') && !u.roles.includes('tenant')) {
-            setRole('landlord')
+            roleFromUser = 'landlord'
           }
           if (
             u.kycStatus === 'pending' ||
@@ -179,22 +165,23 @@ export function useProfile(): UseProfileReturn {
       const tabParam = params.get('tab')
       const roleParam = params.get('role')
 
+      let nextRole = roleFromUser
       if (roleParam === 'landlord' || roleParam === 'tenant') {
-        setRole(roleParam)
+        nextRole = roleParam
       } else if (
         tabParam === 'listings' ||
         tabParam === 'landlord-applications'
       ) {
-        setRole('landlord')
+        nextRole = 'landlord'
       } else {
         // Không có ?role: mở lại vai người dùng chọn lần trước (chủ nhà không phải
         // thêm ?role=landlord mỗi lần vào tab đơn thuê).
-        const remembered = readRememberedRole()
-        if (remembered) setRole(remembered)
+        nextRole = readRememberedRole() ?? nextRole
       }
+      setRole(nextRole)
 
       if (tabParam) {
-        setActiveTabState(tabParam as typeof activeTab)
+        setActiveTabState(resolveProfileTab(tabParam, nextRole))
       }
     }, 0)
 
@@ -206,12 +193,14 @@ export function useProfile(): UseProfileReturn {
       try {
         const params = new URLSearchParams(window.location.search)
         const tab = params.get('tab')
-        if (tab) {
-          setActiveTabState(tab as typeof activeTab)
-        }
         const r = params.get('role')
-        if (r === 'landlord' || r === 'tenant') {
-          setRole(r)
+        const nextRole =
+          r === 'landlord' || r === 'tenant' ? r : roleRef.current
+        if (tab) {
+          setActiveTabState(resolveProfileTab(tab, nextRole))
+        }
+        if (nextRole !== roleRef.current) {
+          setRole(nextRole)
         }
       } catch {
         // ignore
@@ -276,26 +265,6 @@ export function useProfile(): UseProfileReturn {
     bathroom: 'good',
   })
 
-  // Blockchain & Bills
-  const [localBlockchainLogs, setLocalBlockchainLogs] = React.useState<
-    BlockchainLog[]
-  >([])
-  const [bills, setBills] = React.useState<RentalBill[]>([])
-
-  const addBlockchainLog = React.useCallback(
-    (event: EventType, hash: string): void => {
-      const log: BlockchainLog = {
-        id: `LOG-${Date.now()}`,
-        event,
-        timestamp: 'Vừa xong',
-        hash,
-        status: 'verified',
-      }
-      setLocalBlockchainLogs(prev => [log, ...prev])
-    },
-    []
-  )
-
   const {
     maintenanceTickets,
     status: maintenanceStatus,
@@ -306,7 +275,7 @@ export function useProfile(): UseProfileReturn {
     setNewTicketDesc,
     handleNewMaintenanceTicket,
     handleApproveTicket,
-  } = useProfileMaintenance(addBlockchainLog)
+  } = useProfileMaintenance()
 
   // Lease
   const [depositPaid, setDepositPaid] = React.useState(false)
@@ -368,56 +337,6 @@ export function useProfile(): UseProfileReturn {
   const effHandoverSigned = live ? live.handoverSigned : handoverSigned
   const effLeaseTerminated = live ? live.leaseTerminated : false
 
-  const blockchainLogs = React.useMemo(() => {
-    const logs: BlockchainLog[] = [...localBlockchainLogs]
-    if (liveContract) {
-      if (liveContract.contractHash) {
-        logs.push({
-          id: `LOG-${liveContract.contractCode}`,
-          event: 'LEASE_DEPLOYED',
-          timestamp: liveContract.startDate || '—',
-          hash: liveContract.contractHash,
-          status: 'verified',
-        })
-      }
-      if (liveContract.signedByTenant) {
-        logs.push({
-          id: `LOG-SIG-${liveContract.contractCode}`,
-          event: 'TENANT_SIGNED',
-          timestamp:
-            liveContract.tenantSignature?.signedAt ||
-            liveContract.startDate ||
-            '—',
-          hash:
-            liveContract.tenantSignature?.contentHash ||
-            liveContract.contractHash ||
-            `TX-SIG-${liveContract.contractCode}`,
-          status: 'verified',
-        })
-      }
-      if (
-        liveContract.deposit &&
-        [
-          'deposit-paid',
-          'awaiting-signature',
-          'active',
-          'completed',
-          'terminated',
-        ].includes(liveContract.status)
-      ) {
-        logs.push({
-          id: `LOG-DEP-${liveContract.contractCode}`,
-          event: 'DEPOSIT_CONFIRMED',
-          timestamp: liveContract.startDate || '—',
-          hash:
-            liveContract.contractHash || `TX-DEP-${liveContract.contractCode}`,
-          status: 'verified',
-        })
-      }
-    }
-    return logs
-  }, [liveContract, localBlockchainLogs])
-
   const isInitialLoading =
     !isAuthLoaded ||
     (role === 'tenant' ? tenantPortfolio.isLoading : portfolio.isLoading)
@@ -428,17 +347,6 @@ export function useProfile(): UseProfileReturn {
 
   const retryInitial =
     role === 'tenant' ? tenantPortfolio.retry : portfolio.retry
-
-  const effBills = React.useMemo(() => {
-    if (role === 'tenant') {
-      return tenantPortfolio.bills
-    }
-    return bills
-  }, [role, tenantPortfolio.bills, bills])
-
-  const billsStatus =
-    role === 'tenant' ? tenantPortfolio.status : portfolio.status
-  const retryBills = role === 'tenant' ? tenantPortfolio.retry : portfolio.retry
 
   const handleConnectWallet = (): void => {
     if (isWalletConnected) {
@@ -472,22 +380,6 @@ export function useProfile(): UseProfileReturn {
 
   const handlePayDeposit = (): void => {
     setDepositPaid(true)
-    setBills(prev =>
-      prev.map(b =>
-        b.id === 'BILL-DEP-001'
-          ? {
-              ...b,
-              status: 'paid',
-              txHash:
-                '2d9a3b8e4f1a4e1272c41e8aa2206b7d27e3d09a25b18920138d89f2c1e8aa22',
-            }
-          : b
-      )
-    )
-    addBlockchainLog(
-      'DEPOSIT_CONFIRMED',
-      '2d9a3b8e4f1a4e1272c41e8aa2206b7d27e3d09a25b18920138d89f2c1e8aa22'
-    )
     toast.success('Thanh toán tiền đặt cọc thành công!', {
       description:
         'Khoản cọc được ghi nhận và lưu vết chống sửa đổi. Tiền cọc chuyển trực tiếp cho chủ nhà.',
@@ -496,11 +388,6 @@ export function useProfile(): UseProfileReturn {
 
   const handleSignContract = (): void => {
     setContractSigned(true)
-    const event = role === 'tenant' ? 'TENANT_SIGNED' : 'LANDLORD_SIGNED'
-    addBlockchainLog(
-      event,
-      '8f319a9213cd990112d430a0be1c99f109b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1'
-    )
     toast.success(
       role === 'tenant'
         ? 'Ký hợp đồng số thành công!'
@@ -514,22 +401,6 @@ export function useProfile(): UseProfileReturn {
 
   const handlePayRent = (): void => {
     setFirstMonthPaid(true)
-    setBills(prev =>
-      prev.map(b =>
-        b.id === 'BILL-RENT-001'
-          ? {
-              ...b,
-              status: 'paid',
-              txHash:
-                '3a2c91ba40fe93b8219c009d12d4109b7d8e9f0a1b2c3d4e5f6g7h8i9j0k1l2m',
-            }
-          : b
-      )
-    )
-    addBlockchainLog(
-      'RENT_PAID_CONFIRMED',
-      '3a2c91ba40fe93b8219c009d12d4109b7d8e9f0a1b2c3d4e5f6g7h8i9j0k1l2m'
-    )
     toast.success('Thanh toán tiền nhà tháng đầu tiên thành công!', {
       description:
         'Mã số mở khóa phòng điện tử đã gửi tới hòm thư của khách thuê.',
@@ -539,10 +410,6 @@ export function useProfile(): UseProfileReturn {
   const handleConfirmHandover = (): void => {
     setHandoverSigned(true)
     setShowHandoverModal(false)
-    addBlockchainLog(
-      'HANDOVER_SIGNED',
-      '5c9f9a9213cd990112d430a0be1c99f1a2098bcfd8e9f0a1b2c3d4e5f6g7h8i'
-    )
     toast.success(
       role === 'tenant'
         ? 'Ký biên bản nhận bàn giao thành công!'
@@ -617,8 +484,7 @@ export function useProfile(): UseProfileReturn {
     setWalletAddress('')
     // KYC gắn với tài khoản, không theo vai trò: không đặt lại khi đổi vai trò.
     setActivePropertyId('prop-1')
-    const targetTab =
-      newRole === 'tenant' && activeTab === 'listings' ? 'progress' : activeTab
+    const targetTab = resolveProfileTab(activeTab, newRole)
     setActiveTab(targetTab)
 
     try {
@@ -703,12 +569,6 @@ export function useProfile(): UseProfileReturn {
     isInitialLoading,
     isInitialError,
     retryInitial,
-    blockchainLogs,
-    bills: effBills,
-    billsStatus,
-    retryBills,
-    billsFailedContracts:
-      role === 'tenant' ? tenantPortfolio.failedBillContracts : [],
     activeProperty,
     appointments,
     appointmentStatusCounts,

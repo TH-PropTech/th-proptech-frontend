@@ -1,17 +1,13 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { formatDate } from '../lib/format-date'
-import { buildMonthlyCostBreakdown } from './cost-breakdown'
 import { useSessions } from './use-sessions'
 import { useNotificationPreferences } from './use-notification-preferences'
 import { useProfileMaintenance } from './use-profile-maintenance'
-import { EVENT_LABELS } from './event-labels'
-import { contractToBills } from './use-tenant-portfolio'
 import { progressFlags } from './landlord-portfolio'
 import parityFixtures from '../profile-parity.fixtures.json'
 import { apiClient } from '@/shared/api/api-client'
 import type { ContractItem } from '@/features/contracts'
-import type { RentalBill } from './types'
 
 vi.mock('@/shared/api/api-client', () => ({
   apiClient: {
@@ -45,75 +41,6 @@ describe('Task 2.8 & 2.12: formatDate', () => {
     expect(formatDate(undefined)).toBe('—')
     expect(formatDate('')).toBe('—')
     expect(formatDate('not-a-date')).toBe('—')
-  })
-})
-
-describe('Task 2.3 & 2.12: buildMonthlyCostBreakdown', () => {
-  it('returns empty array when contract and bills are empty or zero', () => {
-    expect(buildMonthlyCostBreakdown(null, [])).toEqual([])
-
-    const zeroContract = { monthlyRent: 0 } as unknown as ContractItem
-    expect(buildMonthlyCostBreakdown(zeroContract, [])).toEqual([])
-  })
-
-  it('includes monthly rent from contract when amount > 0 and status is active', () => {
-    const contract = {
-      status: 'active',
-      monthlyRent: 15_000_000,
-    } as unknown as ContractItem
-
-    const breakdown = buildMonthlyCostBreakdown(contract, [])
-    expect(breakdown).toHaveLength(1)
-    expect(breakdown[0]).toEqual({
-      key: 'rent',
-      label: 'Tiền thuê',
-      amount: 15_000_000,
-    })
-  })
-
-  it('filters out zero-amount items and one-time deposit bills', () => {
-    const contract = {
-      status: 'active',
-      monthlyRent: 10_000_000,
-    } as unknown as ContractItem
-
-    const bills: RentalBill[] = [
-      {
-        id: 'BILL-DEP-001',
-        title: 'Tiền đặt cọc giữ chỗ căn hộ',
-        amount: 10_000_000,
-        dueDate: '2026-10-28',
-        status: 'paid',
-      },
-      {
-        id: 'BILL-ELEC-001',
-        title: 'Tiền điện tháng 10',
-        amount: 850_000,
-        dueDate: '2026-10-28',
-        status: 'unpaid',
-      },
-      {
-        id: 'BILL-WATER-001',
-        title: 'Tiền nước sinh hoạt',
-        amount: 0, // Should be omitted
-        dueDate: '2026-10-28',
-        status: 'unpaid',
-      },
-      {
-        id: 'BILL-SVC-001',
-        title: 'Phí dịch vụ quản lý',
-        amount: 450_000,
-        dueDate: '2026-10-28',
-        status: 'unpaid',
-      },
-    ]
-
-    const breakdown = buildMonthlyCostBreakdown(contract, bills)
-    expect(breakdown).toEqual([
-      { key: 'rent', label: 'Tiền thuê', amount: 10_000_000 },
-      { key: 'electricity', label: 'Tiền điện', amount: 850_000 },
-      { key: 'service', label: 'Phí QL', amount: 450_000 },
-    ])
   })
 })
 
@@ -266,16 +193,14 @@ describe('Task 2.5 & 2.12: useNotificationPreferences optimistic update & rollba
 
 describe('Task 2.4 & 2.12: useProfileMaintenance 3 states', () => {
   it('initializes with ready status and empty tickets array', () => {
-    const addLogMock = vi.fn()
-    const { result } = renderHook(() => useProfileMaintenance(addLogMock))
+    const { result } = renderHook(() => useProfileMaintenance())
 
     expect(result.current.status).toBe('ready')
     expect(result.current.maintenanceTickets).toEqual([])
   })
 
   it('submits a new ticket and creates pending ticket', () => {
-    const addLogMock = vi.fn()
-    const { result } = renderHook(() => useProfileMaintenance(addLogMock))
+    const { result } = renderHook(() => useProfileMaintenance())
 
     act(() => {
       result.current.setNewTicketTitle('Hỏng vòi sen')
@@ -294,9 +219,8 @@ describe('Task 2.4 & 2.12: useProfileMaintenance 3 states', () => {
     expect(result.current.maintenanceTickets[0]?.status).toBe('pending')
   })
 
-  it('approves ticket and calls addBlockchainLog', () => {
-    const addLogMock = vi.fn()
-    const { result } = renderHook(() => useProfileMaintenance(addLogMock))
+  it('approves ticket and moves it to processing', () => {
+    const { result } = renderHook(() => useProfileMaintenance())
 
     act(() => {
       result.current.setNewTicketTitle('Sự cố điện')
@@ -314,26 +238,6 @@ describe('Task 2.4 & 2.12: useProfileMaintenance 3 states', () => {
     })
 
     expect(result.current.maintenanceTickets[0]?.status).toBe('processing')
-    expect(addLogMock).toHaveBeenCalledWith(
-      'MAINTENANCE_APPROVED_BY_LANDLORD',
-      expect.any(String)
-    )
-  })
-})
-
-describe('Task 2.8 & 2.12: Banned terminology and uppercase code leak checks', () => {
-  const BANNED_TERMS = ['ký quỹ', 'PayOS', 'Techcombank', 'khóa bảo chứng']
-
-  it('EVENT_LABELS has only clean labels and no banned terms or raw details', () => {
-    for (const [, config] of Object.entries(EVENT_LABELS)) {
-      expect(config.label).toBeDefined()
-      expect(config.iconName).toBeDefined()
-      expect(config.details).toBeUndefined() // Fake details removed
-
-      for (const banned of BANNED_TERMS) {
-        expect(config.label.toLowerCase()).not.toContain(banned.toLowerCase())
-      }
-    }
   })
 })
 
@@ -354,21 +258,6 @@ describe('Decision D2: Parity Fixtures Cross-Verification', () => {
       // 1. Progress percent parity
       const progress = computeProgress(contract)
       expect(progress).toBe(scenario.expected.progressPercent)
-
-      // 2. Bills mapping parity
-      const bills = contractToBills(contract)
-      expect(bills.length).toBe(scenario.expected.bills.length)
-      for (let i = 0; i < bills.length; i++) {
-        expect(bills[i]?.id).toBe(scenario.expected.bills[i]?.id)
-        expect(bills[i]?.title).toBe(scenario.expected.bills[i]?.title)
-        expect(bills[i]?.title).not.toContain(scenario.contract.contractCode)
-        expect(bills[i]?.amount).toBe(scenario.expected.bills[i]?.amount)
-        expect(bills[i]?.status).toBe(scenario.expected.bills[i]?.status)
-      }
-
-      // 3. Cost breakdown parity
-      const breakdown = buildMonthlyCostBreakdown(contract, bills)
-      expect(breakdown).toEqual(scenario.expected.costBreakdown)
     })
   }
 })
