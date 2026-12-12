@@ -17,7 +17,7 @@ describe('listing quality UI', () => {
   it('renders score, grade and every breakdown item', () => {
     render(<QualityScoreCard result={result} />)
     expect(screen.getByText('72')).toBeTruthy()
-    expect(screen.getByText('good')).toBeTruthy()
+    expect(screen.getByText('Tốt')).toBeTruthy()
     expect(screen.getByText('Ảnh & Media')).toBeTruthy()
     expect(screen.getByText('Độ mới')).toBeTruthy()
   })
@@ -44,5 +44,7 @@ describe('listing quality UI', () => {
     )
     const items = screen.getAllByRole('listitem')
     expect(items[0]).toHaveTextContent('Cần làm')
+    expect(items[0]).toHaveTextContent('Nên làm trước')
+    expect(items[0]).not.toHaveTextContent('high')
   })
 })
