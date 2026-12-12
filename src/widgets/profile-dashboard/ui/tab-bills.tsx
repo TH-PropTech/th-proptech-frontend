@@ -39,9 +39,9 @@ import {
 } from '../model/landlord-cashflow'
 import { CashflowFilterChips, CashflowPager } from './landlord-cashflow-pager'
 import {
-  filterBillsByContract,
   listBillContracts,
-  sortBills,
+  shortContractCode,
+  splitBills,
   summarizeBills,
 } from '../model/bills-summary'
 import { formatDate } from '../lib/format-date'
@@ -67,18 +67,13 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
   } = profile
   const router = useRouter()
   const [receiptBill, setReceiptBill] = React.useState<RentalBill | null>(null)
-  const [scope, setScope] = React.useState<string>('all')
+  const [showAllPaid, setShowAllPaid] = React.useState(false)
   const billContracts = React.useMemo(() => listBillContracts(bills), [bills])
   const multi = role === 'tenant' && billContracts.length > 1
-  const activeScope = billContracts.some(c => c.id === scope) ? scope : 'all'
-  const scopedBills = React.useMemo(
-    () => filterBillsByContract(bills, activeScope),
-    [bills, activeScope]
-  )
-  // Mã hợp đồng chỉ có nghĩa khi phạm vi đang xem là đúng một hợp đồng.
+  // Mã đầy đủ chỉ hiện ở đầu danh sách khi chỉ có một hợp đồng.
   const contractCode =
-    role === 'tenant' && (!multi || activeScope !== 'all')
-      ? scopedBills.find(b => b.contractCode)?.contractCode
+    role === 'tenant' && !multi
+      ? bills.find(b => b.contractCode)?.contractCode
       : undefined
   const live = role === 'landlord' && portfolio.isLive
   const cashflow = useLandlordCashflow(portfolio)
@@ -94,15 +89,13 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
   )
   const current = paginate(filtered, page)
 
-  const sortedBills = React.useMemo(() => sortBills(scopedBills), [scopedBills])
-  const summary = React.useMemo(
-    () => summarizeBills(scopedBills),
-    [scopedBills]
-  )
+  const split = React.useMemo(() => splitBills(bills), [bills])
+  const visibleBills = showAllPaid
+    ? [...split.unpaid, ...split.paidShown, ...split.paidHidden]
+    : [...split.unpaid, ...split.paidShown]
+  const summary = React.useMemo(() => summarizeBills(bills), [bills])
   const scopeNote = [
-    multi && activeScope === 'all'
-      ? `Tổng của tất cả ${billContracts.length} căn`
-      : '',
+    multi ? `Tổng của tất cả ${billContracts.length} căn` : '',
     billsFailedContracts.length > 0
       ? `Chưa gồm ${billsFailedContracts.map(c => c.name).join(', ')} (không tải được)`
       : '',
@@ -221,31 +214,6 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
           </div>
         )}
 
-        {multi && (
-          <div
-            className="flex flex-wrap gap-2"
-            role="tablist"
-            aria-label="Lọc hóa đơn theo căn hộ"
-          >
-            {[{ id: 'all', name: 'Tất cả' }, ...billContracts].map(c => (
-              <button
-                key={c.id}
-                type="button"
-                role="tab"
-                aria-selected={activeScope === c.id}
-                onClick={() => setScope(c.id)}
-                className={`min-h-9 max-w-full truncate rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
-                  activeScope === c.id
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-border bg-white text-muted hover:text-fg'
-                }`}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
-        )}
-
         {role === 'landlord' && (
           <CashflowFilterChips
             value={filter}
@@ -343,7 +311,7 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  sortedBills.map(b => (
+                  visibleBills.map(b => (
                     <TableRow
                       key={b.id}
                       className="grid grid-cols-2 gap-x-3 gap-y-2 border-b border-border/60 px-4 py-4 last:border-0 hover:bg-surface-muted/20 transition-colors md:table-row md:p-0"
@@ -354,8 +322,10 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
                             {b.title}
                           </p>
                           {multi && b.propertyName && (
-                            <p className="text-xs text-muted">
+                            <p className="truncate text-xs text-muted">
                               {b.propertyName}
+                              {b.contractCode &&
+                                ` · ${shortContractCode(b.contractCode)}`}
                             </p>
                           )}
                         </div>
@@ -381,7 +351,7 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
                             size="sm"
                             variant="outline"
                             onClick={() => setReceiptBill(b)}
-                            className="h-11 w-full rounded-full px-4 text-xs font-semibold md:h-9 md:w-auto"
+                            className="h-9 rounded-full px-4 text-xs font-semibold"
                           >
                             Biên nhận
                           </Button>
@@ -393,7 +363,7 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
                             onClick={() =>
                               router.push(`/contracts/${b.contractId}` as Route)
                             }
-                            className="h-11 w-full rounded-full px-4 text-xs font-semibold text-on-control md:h-9 md:w-auto"
+                            className="h-9 rounded-full px-4 text-xs font-semibold text-on-control"
                           >
                             Thanh toán
                           </Button>
@@ -413,6 +383,17 @@ export function TabBills({ profile }: TabBillsProps): React.ReactElement {
             </TableBody>
           </Table>
         </div>
+        {role === 'tenant' && split.paidHidden.length > 0 && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setShowAllPaid(v => !v)}
+            className="h-9 w-full rounded-full text-xs font-semibold"
+          >
+            {showAllPaid ? 'Thu gọn' : `Xem thêm (${split.paidHidden.length})`}
+          </Button>
+        )}
         {role === 'landlord' && (
           <CashflowPager
             page={current.page}

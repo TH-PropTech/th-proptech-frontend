@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  filterBillsByContract,
   isBillOverdue,
   listBillContracts,
+  shortContractCode,
   sortBills,
+  splitBills,
   summarizeBills,
 } from './bills-summary'
 import type { RentalBill } from './types'
@@ -81,7 +82,7 @@ describe('isBillOverdue', () => {
   })
 })
 
-describe('listBillContracts / filterBillsByContract', () => {
+describe('listBillContracts', () => {
   const mk = (id: string, contractId: string): RentalBill => ({
     id,
     title: id,
@@ -97,9 +98,42 @@ describe('listBillContracts / filterBillsByContract', () => {
   it('lists each contract once in order of appearance', () => {
     expect(listBillContracts(bills).map(c => c.id)).toEqual(['A', 'B'])
   })
+})
 
-  it('filters by contract and returns all for "all"', () => {
-    expect(filterBillsByContract(bills, 'A')).toHaveLength(2)
-    expect(filterBillsByContract(bills, 'all')).toHaveLength(3)
+describe('shortContractCode', () => {
+  it('keeps the last 4 chars with a leading ellipsis; short codes unchanged', () => {
+    expect(shortContractCode('67f0a1b2c3d42d97')).toBe('…2d97')
+    expect(shortContractCode('HD01')).toBe('HD01')
+  })
+})
+
+describe('splitBills', () => {
+  const paid = (id: string, dueDate: string): RentalBill =>
+    bill({ id, status: 'paid', dueDate })
+
+  it('shows every unpaid bill and only the 5 newest paid, newest first', () => {
+    const bills = [
+      bill({ id: 'U1', dueDate: '2026-05-01' }),
+      bill({ id: 'U2', dueDate: '2026-04-01' }),
+      ...['01', '02', '03', '04', '05', '06', '07'].map(m =>
+        paid(`P${m}`, `2025-${m}-01`)
+      ),
+    ]
+    const r = splitBills(bills)
+    expect(r.unpaid.map(b => b.id)).toEqual(['U2', 'U1'])
+    expect(r.paidShown.map(b => b.id)).toEqual([
+      'P07',
+      'P06',
+      'P05',
+      'P04',
+      'P03',
+    ])
+    expect(r.paidHidden.map(b => b.id)).toEqual(['P02', 'P01'])
+  })
+
+  it('hides nothing when paid bills fit the limit', () => {
+    const r = splitBills([paid('P1', '2025-01-01'), paid('P2', '2025-02-01')])
+    expect(r.paidHidden).toHaveLength(0)
+    expect(r.paidShown).toHaveLength(2)
   })
 })
