@@ -17,6 +17,13 @@ const ICONS: Record<string, typeof Camera> = {
   freshness: Clock3,
   location: MapPin,
 }
+const GRADE_LABEL: Record<QualityScoreResult['grade'], string> = {
+  excellent: 'Xuất sắc',
+  good: 'Tốt',
+  fair: 'Khá',
+  poor: 'Cần cải thiện',
+}
+
 export function QualityScoreCard({
   result,
 }: {
@@ -24,19 +31,19 @@ export function QualityScoreCard({
 }): React.ReactElement {
   return (
     <section className="rounded-3xl border border-border bg-surface p-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-xs text-muted">Chất lượng tin đăng</p>
-          <p className="text-3xl font-bold text-fg">
+          <p className="text-2xl font-bold text-fg">
             {result.score}
-            <span className="text-base text-muted">/100</span>
+            <span className="text-sm text-muted">/100</span>
           </p>
         </div>
         <Badge variant={result.grade === 'poor' ? 'destructive' : 'secondary'}>
-          {result.grade}
+          {GRADE_LABEL[result.grade]}
         </Badge>
       </div>
-      <div className="mt-5 space-y-3">
+      <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
         {result.breakdown.map(item => {
           const Icon = ICONS[item.category] ?? ListChecks
           return (

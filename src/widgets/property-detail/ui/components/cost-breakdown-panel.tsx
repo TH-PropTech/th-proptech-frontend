@@ -44,84 +44,85 @@ export function CostBreakdownPanel({
     : buildEstimatedCost(monthlyRent)
 
   return (
-    <div className="bg-white border border-border rounded-3xl p-4 md:p-5 shadow-sm space-y-4">
-      <h3 className="font-marketing text-xl font-bold text-fg flex items-center gap-2 text-left">
-        <span className="h-2.5 w-2.5 rounded-full bg-primary" />
-        Tiền cần chuẩn bị khi thuê
-      </h3>
-      <p className="font-body text-sm text-muted-foreground font-medium leading-relaxed text-left">
-        {cost.estimated
-          ? 'Ước tính từ giá niêm yết vì tin chưa có gói thuê.'
-          : 'Theo gói thuê đã chọn. Khoản cọc được hoàn lại khi kết thúc hợp đồng theo điều khoản.'}
-      </p>
-
-      {packages.length > 1 && (
-        <div
-          role="radiogroup"
-          aria-label="Chọn gói thuê"
-          className="flex flex-wrap gap-2"
-        >
-          {packages.map(pkg => {
-            const active = pkg.packageId === selected?.packageId
-            return (
-              <button
-                key={pkg.packageId}
-                role="radio"
-                aria-checked={active}
-                onClick={() => setSelectedId(pkg.packageId)}
-                className={`rounded-full border px-3 py-1.5 text-xs font-bold cursor-pointer transition-colors ${
-                  active
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-border bg-white text-fg hover:border-primary/50'
-                }`}
-              >
-                {pkg.durationMonths} tháng
-              </button>
-            )
-          })}
+    <div className="space-y-3 rounded-3xl border border-border bg-white p-4 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 text-left">
+        <div className="min-w-0 space-y-0.5">
+          <h3 className="flex items-center gap-2 font-marketing text-lg font-bold text-fg">
+            <span className="h-2.5 w-2.5 rounded-full bg-primary" />
+            Tiền cần chuẩn bị khi thuê
+          </h3>
+          <p className="font-body text-xs font-medium text-muted-foreground">
+            {cost.estimated
+              ? 'Ước tính từ giá niêm yết vì tin chưa có gói thuê.'
+              : 'Theo gói thuê đã chọn. Tiền cọc được hoàn lại khi kết thúc hợp đồng theo điều khoản.'}
+          </p>
         </div>
-      )}
-
-      <div className="border border-border rounded-2xl p-6 bg-surface-muted/20 gap-6 flex flex-col lg:flex-row items-center">
-        <div className="w-full lg:flex-1 gap-5 flex flex-col">
-          <div className="h-6 w-full rounded-full border border-border bg-white overflow-hidden flex shadow-inner">
-            {cost.segments.map(segment => (
-              <div
-                key={segment.key}
-                style={{ width: `${(segment.amount / cost.total) * 100}%` }}
-                className={`h-full ${SEGMENT_COLOR[segment.key]}`}
-              />
-            ))}
+        {packages.length > 1 && (
+          <div
+            role="radiogroup"
+            aria-label="Chọn gói thuê"
+            className="flex flex-wrap gap-1.5"
+          >
+            {packages.map(pkg => {
+              const active = pkg.packageId === selected?.packageId
+              return (
+                <button
+                  key={pkg.packageId}
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setSelectedId(pkg.packageId)}
+                  className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-bold transition-colors ${
+                    active
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-border bg-white text-fg hover:border-primary/50'
+                  }`}
+                >
+                  {pkg.durationMonths} tháng
+                </button>
+              )
+            })}
           </div>
+        )}
+      </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-2 text-left">
-            {cost.segments.map(segment => (
-              <div
-                key={segment.key}
-                className="flex items-center gap-3 bg-white border border-border/60 rounded-2xl p-3.5 shadow-sm"
-              >
+      <div className="space-y-3 rounded-2xl border border-border bg-surface-muted/20 p-4">
+        <div className="flex h-3 w-full overflow-hidden rounded-full border border-border bg-white">
+          {cost.segments.map(segment => (
+            <div
+              key={segment.key}
+              style={{ width: `${(segment.amount / cost.total) * 100}%` }}
+              className={`h-full ${SEGMENT_COLOR[segment.key]}`}
+            />
+          ))}
+        </div>
+
+        <ul className="space-y-1.5 text-left">
+          {cost.segments.map(segment => (
+            <li
+              key={segment.key}
+              className="flex items-center justify-between gap-3 text-sm"
+            >
+              <span className="flex min-w-0 items-center gap-2 text-fg">
                 <span
-                  className={`h-3.5 w-3.5 rounded-full shrink-0 ${SEGMENT_COLOR[segment.key]}`}
+                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${SEGMENT_COLOR[segment.key]}`}
                 />
-                <div className="flex-1 min-w-0">
-                  <span className="font-body text-[11px] font-bold text-muted-foreground block uppercase">
-                    {segment.label}
-                  </span>
-                  <span className="font-mono text-sm text-fg font-extrabold block mt-0.5">
-                    {formatCurrency(segment.amount)} (
-                    {Math.round((segment.amount / cost.total) * 100)}%)
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+                <span className="truncate font-medium">{segment.label}</span>
+                <span className="text-xs text-muted-foreground">
+                  {Math.round((segment.amount / cost.total) * 100)}%
+                </span>
+              </span>
+              <span className="font-mono font-bold text-fg">
+                {formatCurrency(segment.amount)}
+              </span>
+            </li>
+          ))}
+        </ul>
 
-        <div className="w-full lg:w-auto lg:min-w-[240px] border-t lg:border-t-0 lg:border-l border-border pt-5 lg:pt-0 lg:pl-8 flex flex-col justify-center text-left">
-          <span className="text-xs font-extrabold text-muted-foreground uppercase tracking-wider block">
+        <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3 text-left">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
             Tổng cần chuẩn bị
           </span>
-          <span className="text-3xl font-display font-black text-primary mt-1.5">
+          <span className="font-display text-2xl font-black text-primary">
             {formatCurrency(cost.total)}
           </span>
         </div>
