@@ -20,7 +20,7 @@ export function ApartmentReviewsList({
   const data = query.data
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-6 md:px-10">
+    <section>
       <div className="space-y-4 rounded-3xl border border-border bg-white p-4 shadow-sm md:p-5">
         <div className="flex flex-col justify-between gap-3 border-b border-border/60 pb-4 sm:flex-row sm:items-center">
           <h3 className="flex items-center gap-2 text-left font-marketing text-lg font-bold text-fg">
