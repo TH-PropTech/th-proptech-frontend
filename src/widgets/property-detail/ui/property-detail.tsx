@@ -383,6 +383,8 @@ export function PropertyDetail(): React.ReactElement {
                 formatCurrency={formatCurrency}
               />
             )}
+
+            <PropertyReviews apartmentId={apartmentResourceId} />
           </div>
 
           <div className="space-y-4">
@@ -504,14 +506,6 @@ export function PropertyDetail(): React.ReactElement {
               </div>
             )}
           </div>
-        </section>
-
-        {/* Đánh giá của khách thuê */}
-        <section
-          className="mx-auto max-w-6xl px-6 py-4 md:px-10"
-          aria-label="Đánh giá"
-        >
-          <PropertyReviews apartmentId={apartmentResourceId} />
         </section>
       </main>
 
