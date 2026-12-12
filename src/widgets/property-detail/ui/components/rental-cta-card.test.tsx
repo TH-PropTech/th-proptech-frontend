@@ -20,12 +20,8 @@ describe('RentalCtaCard', () => {
     )
 
     const desktopCard = screen.getByTestId('rental-cta-card')
-    expect(desktopCard).toHaveClass(
-      'hidden',
-      'lg:block',
-      'lg:sticky',
-      'lg:top-4'
-    )
+    expect(desktopCard).toHaveClass('hidden', 'lg:block')
+    expect(desktopCard).not.toHaveClass('lg:sticky')
 
     const bottomBar = screen.getByTestId('rental-cta-bottom-bar')
     expect(bottomBar).toHaveClass('lg:hidden', 'fixed', 'inset-x-0', 'bottom-0')

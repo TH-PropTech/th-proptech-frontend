@@ -32,7 +32,7 @@ export function RentalCtaCard({
       <aside
         data-testid="rental-cta-card"
         aria-label="Đăng ký thuê căn hộ"
-        className="hidden lg:block lg:sticky lg:top-4 z-20 rounded-3xl border border-border bg-white p-5 shadow-sm space-y-4"
+        className="hidden lg:block rounded-3xl border border-border bg-white p-5 shadow-sm space-y-4"
       >
         <div className="space-y-1 text-left">
           <span className="text-xs font-semibold text-muted uppercase tracking-wider">
