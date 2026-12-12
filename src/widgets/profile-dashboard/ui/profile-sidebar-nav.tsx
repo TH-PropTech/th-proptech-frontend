@@ -3,6 +3,7 @@
 import * as React from 'react'
 import {
   Activity,
+  Calendar,
   FileText,
   Wrench,
   Wallet,
@@ -16,6 +17,7 @@ import {
 
 export type TabKey =
   | 'progress'
+  | 'appointments'
   | 'bills'
   | 'wallet'
   | 'blockchain'
@@ -59,6 +61,11 @@ export function ProfileSidebarNav({
             label:
               role === 'tenant' ? 'Tiến trình thuê nhà' : 'Tiến trình cho thuê',
             icon: Activity,
+          },
+          {
+            id: 'appointments',
+            label: 'Lịch hẹn xem nhà',
+            icon: Calendar,
           },
           {
             id: 'rental-applications',

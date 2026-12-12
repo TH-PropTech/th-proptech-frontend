@@ -33,9 +33,6 @@ import { LandlordKpis } from './landlord-kpis'
 import { LandlordAlerts } from './landlord-alerts'
 import { LandlordTenantInfo } from './landlord-tenant-info'
 import { LandlordContractSummary } from './landlord-contract-summary'
-import { LandlordAppointments } from './landlord-appointments'
-import { TenantAppointments } from './tenant-appointments'
-import { LandlordAcceptedAppointments } from './landlord-accepted-appointments'
 
 const PROPERTY_STATUS_STYLE: Record<Property['status'], string> = {
   'Đang thuê': 'bg-success-soft text-success',
@@ -66,10 +63,6 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
     leaseTerminated,
     setShowHandoverArchiveModal,
     appointments,
-    handleApproveAppointment,
-    handleRejectAppointment,
-    handleCancelAppointment,
-    handleCompleteAppointment,
     handleViewSignedContract,
     portfolio,
     tenantPortfolio,
@@ -570,25 +563,30 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
                 summary={portfolio.contractSummary[activePropertyId]!}
               />
             )}
-          <LandlordAppointments
-            appointments={appointments}
-            onApprove={handleApproveAppointment}
-            onReject={handleRejectAppointment}
-          />
-          <LandlordAcceptedAppointments
-            appointments={appointments}
-            onComplete={handleCompleteAppointment}
-          />
         </>
       )}
 
-      {/* Tenant Additional Management Cards */}
-      {role === 'tenant' && (
-        <TenantAppointments
-          appointments={appointments}
-          onCancel={handleCancelAppointment}
-        />
-      )}
+      {/* Quick link to dedicated Appointments tab */}
+      <Card className="bg-white border border-border rounded-3xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h4 className="font-marketing text-sm font-bold text-fg">
+            Lịch hẹn xem nhà
+          </h4>
+          <p className="text-xs text-muted">
+            {appointments.length > 0
+              ? `Bạn đang có ${appointments.length} lịch hẹn xem nhà cần theo dõi.`
+              : 'Quản lý toàn bộ lịch hẹn xem nhà tại mục Lịch hẹn xem nhà.'}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => setActiveTab('appointments')}
+          className="rounded-full text-xs font-bold h-9 px-4 cursor-pointer"
+        >
+          Xem lịch hẹn
+        </Button>
+      </Card>
     </div>
   )
 }
