@@ -272,29 +272,58 @@ describe('TabBills', () => {
         </QueryClientProvider>
       )
 
-    it('gộp tổng, hiện tên căn, ẩn mã hợp đồng khi xem tất cả', () => {
+    it('gộp tổng, không có chip lọc, hiện tên căn kèm mã rút gọn', () => {
       renderTab(mk())
       expect(screen.getByText('16.000.000 ₫')).toBeDefined()
       expect(screen.getByText(/Tổng của tất cả 2 căn/)).toBeDefined()
-      expect(screen.getAllByText('Căn Alpha').length).toBeGreaterThan(0)
+      expect(screen.queryByRole('tab')).toBeNull()
+      expect(screen.getByText('Căn Alpha · HD-A')).toBeDefined()
+      expect(screen.getByText('Căn Beta · HD-B')).toBeDefined()
       expect(screen.queryByLabelText('Sao chép mã hợp đồng')).toBeNull()
     })
 
-    it('lọc một căn: tổng theo căn, hiện mã hợp đồng, nút Thanh toán đúng căn', () => {
-      renderTab(mk())
-      fireEvent.click(screen.getByRole('tab', { name: 'Căn Beta' }))
-      expect(screen.getAllByText('6.000.000 ₫').length).toBeGreaterThan(1)
-      expect(screen.queryByText('Tiền thuê A')).toBeNull()
-      expect(screen.getByText('HD-B')).toBeDefined()
-      fireEvent.click(screen.getByRole('button', { name: 'Thanh toán' }))
-      expect(push).toHaveBeenCalledWith('/contracts/cB')
+    it('hai căn trùng tên vẫn phân biệt được nhờ mã rút gọn', () => {
+      const p = mk()
+      p.bills = p.bills.map((b, i) => ({
+        ...b,
+        propertyName: '151 An Phu Dong',
+        contractCode: `HD-2026-0000ab${i}d`,
+      }))
+      renderTab(p)
+      expect(screen.getByText('151 An Phu Dong · …ab0d')).toBeDefined()
+      expect(screen.getByText('151 An Phu Dong · …ab1d')).toBeDefined()
     })
 
-    it('không có chip lọc khi chỉ một hợp đồng', () => {
+    it('nút Thanh toán dẫn tới đúng hợp đồng của hóa đơn', () => {
+      renderTab(mk())
+      fireEvent.click(screen.getAllByRole('button', { name: 'Thanh toán' })[1]!)
+      expect(push).toHaveBeenCalledWith('/contracts/cA')
+    })
+
+    it('chỉ hiện 5 hóa đơn đã trả mới nhất, "Xem thêm" mở phần còn lại', () => {
+      const p = mk()
+      p.bills = Array.from({ length: 8 }, (_, i) => ({
+        id: `p${i}`,
+        title: `Kỳ ${i + 1}`,
+        dueDate: `2025-0${i + 1}-01`,
+        amount: 1000,
+        status: 'paid' as const,
+        contractId: i % 2 ? 'cA' : 'cB',
+        propertyName: i % 2 ? 'Căn Alpha' : 'Căn Beta',
+      }))
+      renderTab(p)
+      expect(screen.queryByText('Kỳ 1')).toBeNull()
+      expect(screen.getByText('Kỳ 8')).toBeDefined()
+      fireEvent.click(screen.getByRole('button', { name: 'Xem thêm (3)' }))
+      expect(screen.getByText('Kỳ 1')).toBeDefined()
+    })
+
+    it('một hợp đồng: giữ mã đầy đủ ở đầu danh sách', () => {
       const p = mk()
       p.bills = p.bills.slice(0, 1)
       renderTab(p)
-      expect(screen.queryByRole('tab', { name: 'Tất cả' })).toBeNull()
+      expect(screen.getByText('HD-A')).toBeDefined()
+      expect(screen.queryByText(/Căn Alpha ·/)).toBeNull()
     })
 
     it('báo căn không tải được kèm nút thử lại', () => {
