@@ -1,26 +1,46 @@
 'use client'
 
 import * as React from 'react'
-import { ImageIcon, ChevronLeft, ChevronRight, Upload } from 'lucide-react'
+import {
+  ImageIcon,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import Image from 'next/image'
 
 interface ImageGalleryProps {
   images: string[]
-  onUpload: (files: FileList) => void
+  /** Thay đúng ảnh đang chọn bằng một ảnh mới. */
+  onReplace: (index: number, file: File) => void
+  /** Thêm ảnh mới vào cuối, giữ nguyên các ảnh đang có. */
+  onAdd: (files: FileList) => void
+  /** Xin xóa ảnh đang chọn; bên ngoài chịu trách nhiệm xác nhận. */
+  onDelete: (index: number) => void
   isUploading: boolean
   emptyLabel: string
-  uploadLabel: string
+  replaceLabel: string
+  addLabel: string
 }
+
+const UPLOAD_BUTTON_CLASS =
+  'flex-1 py-2 flex items-center justify-center gap-2 text-xs font-semibold border border-dashed border-[color:var(--border-strong)] rounded-lg text-[color:var(--muted)] hover:text-[color:var(--primary)] hover:border-[color:var(--primary)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
 
 export function ImageGallery({
   images,
-  onUpload,
+  onReplace,
+  onAdd,
+  onDelete,
   isUploading,
   emptyLabel,
-  uploadLabel,
+  replaceLabel,
+  addLabel,
 }: ImageGalleryProps): React.ReactElement {
   const [activeIdx, setActiveIdx] = React.useState(0)
-  const fileInputRef = React.useRef<HTMLInputElement>(null)
+  const replaceInputRef = React.useRef<HTMLInputElement>(null)
+  const addInputRef = React.useRef<HTMLInputElement>(null)
 
   const [prevLength, setPrevLength] = React.useState(images.length)
   if (prevLength !== images.length) {
@@ -33,10 +53,17 @@ export function ImageGallery({
   const goPrev = (): void =>
     setActiveIdx(prev => (prev - 1 + images.length) % images.length)
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    if (e.target.files && e.target.files.length > 0) {
-      onUpload(e.target.files)
-    }
+  const handleReplaceChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ): void => {
+    const file = e.target.files?.[0]
+    if (file) onReplace(activeIdx, file)
+    e.target.value = ''
+  }
+
+  const handleAddChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    if (e.target.files && e.target.files.length > 0) onAdd(e.target.files)
+    e.target.value = ''
   }
 
   const activeImage = images[activeIdx]
@@ -55,6 +82,14 @@ export function ImageGallery({
               unoptimized
               className="max-h-full max-w-full object-contain"
             />
+            <button
+              onClick={() => onDelete(activeIdx)}
+              disabled={isUploading}
+              aria-label={`Xóa ảnh ${activeIdx + 1}`}
+              className="absolute right-2 top-2 w-8 h-8 flex items-center justify-center rounded-full bg-[color:var(--fg)]/40 hover:bg-red-600 text-white transition-colors disabled:opacity-50"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
             {images.length > 1 && (
               <>
                 <button
@@ -110,20 +145,38 @@ export function ImageGallery({
       )}
 
       {/* Upload zone */}
-      <div className="p-3 border-t border-[color:var(--border)] bg-[color:var(--surface)]">
+      <div className="flex gap-2 p-3 border-t border-[color:var(--border)] bg-[color:var(--surface)]">
         <input
-          ref={fileInputRef}
+          ref={replaceInputRef}
+          type="file"
+          accept="image/jpg,image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={handleReplaceChange}
+          aria-label="Chọn ảnh thay thế"
+        />
+        <input
+          ref={addInputRef}
           type="file"
           accept="image/jpg,image/jpeg,image/png,image/webp"
           multiple
           className="hidden"
-          onChange={handleFileChange}
+          onChange={handleAddChange}
           aria-label="Tải lên ảnh căn hộ"
         />
+        {images.length > 0 && (
+          <button
+            onClick={() => replaceInputRef.current?.click()}
+            disabled={isUploading}
+            className={UPLOAD_BUTTON_CLASS}
+          >
+            <Upload className="w-3.5 h-3.5" />
+            {replaceLabel.replace('{n}', String(activeIdx + 1))}
+          </button>
+        )}
         <button
-          onClick={() => fileInputRef.current?.click()}
+          onClick={() => addInputRef.current?.click()}
           disabled={isUploading}
-          className="w-full py-2 flex items-center justify-center gap-2 text-xs font-semibold border border-dashed border-[color:var(--border-strong)] rounded-lg text-[color:var(--muted)] hover:text-[color:var(--primary)] hover:border-[color:var(--primary)] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className={UPLOAD_BUTTON_CLASS}
         >
           {isUploading ? (
             <>
@@ -132,8 +185,8 @@ export function ImageGallery({
             </>
           ) : (
             <>
-              <Upload className="w-3.5 h-3.5" />
-              {uploadLabel}
+              <Plus className="w-3.5 h-3.5" />
+              {addLabel}
             </>
           )}
         </button>
