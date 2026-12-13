@@ -33,24 +33,51 @@ import { AdminCard } from '@/shared/ui/admin-card'
 
 const PAGE_SIZE = 20
 
+/** Mỗi tab lọc một nhóm trạng thái; "Cần xử lý" gom mọi việc nhân viên còn phải làm. */
+const FILTER_TABS: {
+  key: string
+  label: string
+  statuses: DesignRequestStatus[]
+}[] = [
+  { key: 'queue', label: 'Cần xử lý', statuses: defaultQueueStatuses() },
+  {
+    key: 'delivered',
+    label: STAFF_STATUS_LABELS.delivered,
+    statuses: ['delivered'],
+  },
+  {
+    key: 'approved',
+    label: STAFF_STATUS_LABELS.approved,
+    statuses: ['approved'],
+  },
+  {
+    key: 'rejected',
+    label: STAFF_STATUS_LABELS.rejected,
+    statuses: ['rejected'],
+  },
+  {
+    key: 'cancelled',
+    label: STAFF_STATUS_LABELS.cancelled,
+    statuses: ['cancelled'],
+  },
+  { key: 'all', label: 'Tất cả', statuses: STAFF_STATUS_ORDER },
+]
+
 const dateTime = (iso: string): string => new Date(iso).toLocaleString('vi-VN')
 
 /** Hàng đợi yêu cầu thiết kế 3D: nhân viên nhận yêu cầu, tự dựng thiết kế 3D và giao cho chủ nhà duyệt. */
 export function StaffDesignRequestsView(): React.ReactElement {
-  const [statuses, setStatuses] = React.useState<DesignRequestStatus[]>(() =>
-    defaultQueueStatuses()
-  )
+  const [tabKey, setTabKey] = React.useState('queue')
   const [page, setPage] = React.useState(1)
   const [selectedId, setSelectedId] = React.useState<string | null>(null)
 
+  const statuses =
+    FILTER_TABS.find(tab => tab.key === tabKey)?.statuses ??
+    defaultQueueStatuses()
   const queue = useDesignRequestQueue({ statuses, page, limit: PAGE_SIZE })
 
-  const toggleStatus = (status: DesignRequestStatus): void => {
-    setStatuses(current =>
-      current.includes(status)
-        ? current.filter(item => item !== status)
-        : [...current, status]
-    )
+  const selectTab = (key: string): void => {
+    setTabKey(key)
     setPage(1)
   }
 
@@ -75,21 +102,21 @@ export function StaffDesignRequestsView(): React.ReactElement {
         aria-label="Lọc theo trạng thái"
         className="flex flex-wrap gap-2"
       >
-        {STAFF_STATUS_ORDER.map(status => {
-          const active = statuses.includes(status)
+        {FILTER_TABS.map(tab => {
+          const active = tab.key === tabKey
           return (
             <button
-              key={status}
+              key={tab.key}
               type="button"
               aria-pressed={active}
-              onClick={() => toggleStatus(status)}
+              onClick={() => selectTab(tab.key)}
               className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                 active
                   ? 'border-primary bg-primary text-on-control'
                   : 'border-line text-muted hover:bg-surface-muted'
               }`}
             >
-              {STAFF_STATUS_LABELS[status]}
+              {tab.label}
             </button>
           )
         })}

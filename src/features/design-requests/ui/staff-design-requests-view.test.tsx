@@ -143,7 +143,7 @@ describe('queue', () => {
     expect(within(row).getByText('Chờ nhân viên nhận')).toBeInTheDocument()
   })
 
-  it('applies the default status filter and toggles chips', async () => {
+  it('applies the default status filter and switches tabs', async () => {
     const user = setup('submitted')
     await screen.findByTestId('design-request-r1')
     expect(api.listDesignRequestQueue).toHaveBeenCalledWith({
@@ -160,14 +160,7 @@ describe('queue', () => {
     await user.click(screen.getByRole('button', { name: 'Đã duyệt' }))
     await waitFor(() =>
       expect(api.listDesignRequestQueue).toHaveBeenLastCalledWith({
-        statuses: [
-          'submitted',
-          'escalated',
-          'in_progress',
-          'changes_requested',
-          'needs_info',
-          'approved',
-        ],
+        statuses: ['approved'],
         page: 1,
         limit: 20,
       })
