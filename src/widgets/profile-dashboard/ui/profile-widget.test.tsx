@@ -10,6 +10,7 @@ vi.mock('next/navigation', () => ({
     replace: replaceMock,
     push: vi.fn(),
   }),
+  useSearchParams: () => new URLSearchParams(),
 }))
 
 vi.mock('../model/use-profile', () => ({
@@ -18,10 +19,6 @@ vi.mock('../model/use-profile', () => ({
 
 vi.mock('./profile-header', () => ({
   ProfileHeader: () => <div data-testid="profile-header">ProfileHeader</div>,
-}))
-
-vi.mock('./tab-progress', () => ({
-  TabProgress: () => <div data-testid="tab-progress">TabProgress</div>,
 }))
 
 vi.mock('./tab-maintenance', () => ({
@@ -42,12 +39,13 @@ vi.mock('./tab-landlord-applications', () => ({
   ),
 }))
 
-vi.mock('./modal-kyc', () => ({ ModalKyc: () => null }))
-vi.mock('./modal-handover', () => ({ ModalHandover: () => null }))
-vi.mock('./modal-contract', () => ({ ModalContract: () => null }))
-vi.mock('./modal-handover-archive', () => ({
-  ModalHandoverArchive: () => null,
+vi.mock('./tab-tenant-applications', () => ({
+  TabTenantApplications: () => (
+    <div data-testid="tab-tenant-applications">TabTenantApplications</div>
+  ),
 }))
+
+vi.mock('./modal-kyc', () => ({ ModalKyc: () => null }))
 vi.mock('./profile-feature-hub', () => ({
   ProfileFeatureHub: ({ feature }: { feature: string }) => (
     <div data-testid={`hub-${feature}`} />
@@ -57,16 +55,8 @@ vi.mock('./profile-feature-hub', () => ({
 describe('ProfileWidget', () => {
   const baseProfile = {
     role: 'tenant' as const,
-    activeTab: 'progress' as const,
+    activeTab: 'rental-applications' as const,
     setActiveTab: vi.fn(),
-    activePropertyId: 'prop-1',
-    properties: [],
-    showContractModal: false,
-    setShowContractModal: vi.fn(),
-    contractViewOnly: false,
-    handleViewSignedContract: vi.fn(),
-    showHandoverArchiveModal: false,
-    setShowHandoverArchiveModal: vi.fn(),
     showKycModal: false,
     setShowKycModal: vi.fn(),
     kycStatus: 'not-started' as const,
@@ -81,7 +71,6 @@ describe('ProfileWidget', () => {
       issueDate: '',
       placeOfIssue: '',
     },
-    activeProperty: null,
     isInitialLoading: false,
     maintenanceTickets: [],
   }
@@ -126,6 +115,7 @@ describe('ProfileWidget', () => {
 
     expect(screen.queryByText('Tin đăng của tôi')).toBeNull()
     expect(screen.queryByText('Hồ sơ thuê')).toBeNull()
+    expect(screen.queryByText('Tiến trình thuê nhà')).toBeNull()
   })
 
   it('renders landlord tabs and rental-applications tab when role is landlord', () => {
@@ -147,7 +137,7 @@ describe('ProfileWidget', () => {
     vi.mocked(useProfileModule.useProfile).mockReturnValue({
       ...baseProfile,
       role: 'tenant',
-      activeTab: 'progress',
+      activeTab: 'wallet',
       setActiveTab: setActiveTabMock,
     } as unknown as ReturnType<typeof useProfileModule.useProfile>)
 
@@ -169,7 +159,7 @@ describe('ProfileWidget', () => {
     } as unknown as ReturnType<typeof useProfileModule.useProfile>)
 
     const { container } = render(<ProfileWidget />)
-    expect(screen.queryByTestId('tab-progress')).toBeNull()
+    expect(screen.queryByTestId('tab-landlord-applications')).toBeNull()
     expect(screen.queryByTestId('profile-header')).toBeNull()
     expect(container.textContent).not.toContain('Chưa có căn hộ nào')
     expect(container.textContent).not.toContain('Đăng nhập')

@@ -4,10 +4,7 @@ import { formatDate } from '../lib/format-date'
 import { useSessions } from './use-sessions'
 import { useNotificationPreferences } from './use-notification-preferences'
 import { useProfileMaintenance } from './use-profile-maintenance'
-import { progressFlags } from './landlord-portfolio'
-import parityFixtures from '../profile-parity.fixtures.json'
 import { apiClient } from '@/shared/api/api-client'
-import type { ContractItem } from '@/features/contracts'
 
 vi.mock('@/shared/api/api-client', () => ({
   apiClient: {
@@ -239,25 +236,4 @@ describe('Task 2.4 & 2.12: useProfileMaintenance 3 states', () => {
 
     expect(result.current.maintenanceTickets[0]?.status).toBe('processing')
   })
-})
-
-describe('Decision D2: Parity Fixtures Cross-Verification', () => {
-  function computeProgress(contract: ContractItem): number {
-    const flags = progressFlags(contract)
-    if (flags.leaseTerminated || flags.handoverSigned) return 100
-    if (flags.firstMonthPaid) return 80
-    if (flags.contractSigned) return 60
-    if (flags.depositPaid) return 40
-    return 20
-  }
-
-  for (const scenario of parityFixtures.scenarios) {
-    it(`verifies parity for scenario: ${scenario.id} (${scenario.description})`, () => {
-      const contract = scenario.contract as unknown as ContractItem
-
-      // 1. Progress percent parity
-      const progress = computeProgress(contract)
-      expect(progress).toBe(scenario.expected.progressPercent)
-    })
-  }
 })

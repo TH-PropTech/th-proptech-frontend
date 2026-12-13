@@ -48,10 +48,10 @@ describe('useProfile', () => {
     localStorage.clear()
   })
 
-  it('initializes with tenant role and progress tab by default', () => {
+  it('initializes with tenant role and rental-applications tab by default', () => {
     const { result } = renderHook(() => useProfile())
     expect(result.current.role).toBe('tenant')
-    expect(result.current.activeTab).toBe('progress')
+    expect(result.current.activeTab).toBe('rental-applications')
   })
 
   it('synchronizes tab with URL when setActiveTab is called', () => {
@@ -73,7 +73,7 @@ describe('useProfile', () => {
 
     act(() => {
       result.current.setActiveTab(prev =>
-        prev === 'progress' ? 'security' : prev
+        prev === 'rental-applications' ? 'security' : prev
       )
     })
 
@@ -214,13 +214,13 @@ describe('useProfile', () => {
     expect(result.current.activeTab).toBe('rental-applications')
   })
 
-  it.each(['bills', 'blockchain', 'khong-ton-tai'])(
-    '?tab=%s rơi về tab Tiến trình',
+  it.each(['progress', 'bills', 'blockchain', 'khong-ton-tai'])(
+    '?tab=%s rơi về tab Hồ sơ thuê',
     async tab => {
       window.history.replaceState({}, '', `/profile?tab=${tab}`)
       const { result } = renderHook(() => useProfile())
       await waitForMount()
-      expect(result.current.activeTab).toBe('progress')
+      expect(result.current.activeTab).toBe('rental-applications')
     }
   )
 
@@ -231,14 +231,14 @@ describe('useProfile', () => {
     expect(result.current.activeTab).toBe('wallet')
   })
 
-  it('tab chỉ của chủ nhà rơi về Tiến trình khi ở vai khách thuê', async () => {
+  it('tab chỉ của chủ nhà rơi về Hồ sơ thuê khi ở vai khách thuê', async () => {
     window.history.replaceState({}, '', '/profile?tab=maintenance&role=tenant')
     const { result } = renderHook(() => useProfile())
     await waitForMount()
-    expect(result.current.activeTab).toBe('progress')
+    expect(result.current.activeTab).toBe('rental-applications')
   })
 
-  it('popstate tới ?tab=bills rơi về Tiến trình', async () => {
+  it('popstate tới ?tab=bills rơi về Hồ sơ thuê', async () => {
     const { result } = renderHook(() => useProfile())
     await waitForMount()
     act(() => {
@@ -248,6 +248,6 @@ describe('useProfile', () => {
       window.history.replaceState({}, '', '/profile?tab=bills')
       window.dispatchEvent(new PopStateEvent('popstate'))
     })
-    expect(result.current.activeTab).toBe('progress')
+    expect(result.current.activeTab).toBe('rental-applications')
   })
 })

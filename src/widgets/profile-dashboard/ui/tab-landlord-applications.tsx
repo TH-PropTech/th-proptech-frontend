@@ -8,8 +8,19 @@ import {
   useLandlordApplications,
   type RentalApplicationItem,
 } from '@/features/rental-application'
+import type { Appointment, LandlordPortfolio } from '../model/types'
+import { LandlordKpis } from './landlord-kpis'
+import { LandlordAlerts } from './landlord-alerts'
 
-export function TabLandlordApplications(): React.ReactElement {
+interface TabLandlordApplicationsProps {
+  portfolio?: LandlordPortfolio | undefined
+  appointments?: Appointment[] | undefined
+}
+
+export function TabLandlordApplications({
+  portfolio,
+  appointments,
+}: TabLandlordApplicationsProps = {}): React.ReactElement {
   const { selectedApplication, setSelectedApplication, respond, isResponding } =
     useLandlordApplications()
 
@@ -35,6 +46,16 @@ export function TabLandlordApplications(): React.ReactElement {
           hoặc từ chối đề nghị thuê.
         </p>
       </div>
+
+      <LandlordKpis
+        stats={portfolio?.stats}
+        pendingIssues={portfolio?.alerts?.length ?? null}
+      />
+
+      <LandlordAlerts
+        appointments={appointments ?? []}
+        alerts={portfolio?.alerts}
+      />
 
       <LandlordApplicationList onSelectApplication={handleSelect} />
 

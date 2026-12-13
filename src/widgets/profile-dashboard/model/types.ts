@@ -1,6 +1,5 @@
 import * as React from 'react'
 import type { ContractItem } from '@/features/contracts'
-import type { TenantPortfolio } from './use-tenant-portfolio'
 import type { ProfileTab } from './profile-tabs'
 
 export interface Property {
@@ -26,14 +25,6 @@ export interface UseProfileReturn {
   role: 'tenant' | 'landlord'
   activeTab: ProfileTab
   setActiveTab: React.Dispatch<React.SetStateAction<ProfileTab>>
-  activePropertyId: string
-  properties: Property[]
-  showContractModal: boolean
-  setShowContractModal: React.Dispatch<React.SetStateAction<boolean>>
-  contractViewOnly: boolean
-  handleViewSignedContract: () => void
-  showHandoverArchiveModal: boolean
-  setShowHandoverArchiveModal: React.Dispatch<React.SetStateAction<boolean>>
   notifChannels: {
     email: boolean
     push: boolean
@@ -78,42 +69,18 @@ export interface UseProfileReturn {
   >
   cccdUploaded: boolean
   setCccdUploaded: React.Dispatch<React.SetStateAction<boolean>>
-  showHandoverModal: boolean
-  setShowHandoverModal: React.Dispatch<React.SetStateAction<boolean>>
-  handoverSigned: boolean
-  setHandoverSigned: React.Dispatch<React.SetStateAction<boolean>>
-  handoverChecks: {
-    livingRoom: string
-    bedroom: string
-    kitchen: string
-    bathroom: string
-  }
-  setHandoverChecks: React.Dispatch<
-    React.SetStateAction<{
-      livingRoom: string
-      bedroom: string
-      kitchen: string
-      bathroom: string
-    }>
-  >
   maintenanceTickets: MaintenanceTicket[]
   maintenanceStatus?: ProfileDataStatus
   retryMaintenance?: () => void
   portfolio: LandlordPortfolio
-  tenantPortfolio: TenantPortfolio
   liveContract: ContractItem | null
   newTicketTitle: string
   setNewTicketTitle: React.Dispatch<React.SetStateAction<string>>
   newTicketDesc: string
   setNewTicketDesc: React.Dispatch<React.SetStateAction<string>>
-  leaseTerminated: boolean
-  depositPaid: boolean
-  contractSigned: boolean
-  firstMonthPaid: boolean
   isInitialLoading: boolean
-  isInitialError?: boolean
-  retryInitial?: () => void
-  activeProperty: Property
+  isInitialError?: boolean | undefined
+  retryInitial?: (() => void) | undefined
   appointments: Appointment[]
   appointmentStatusCounts: AppointmentStatusCounts
   appointmentFilter: 'all' | Appointment['status']
@@ -125,16 +92,9 @@ export interface UseProfileReturn {
   handleConnectWallet: () => void
   handleUploadCccd: (imageBase64?: string) => Promise<void> | void
   refreshKycStatus: () => Promise<void>
-  handlePayDeposit: () => void
-  handleSignContract: () => void
-  handlePayRent: () => void
-  handleConfirmHandover: () => void
   handleNewMaintenanceTicket: (e: React.FormEvent) => void
   handleApproveTicket: (id: string) => void
   handleCopyText: (text: string) => void
-  progressPercent: () => number
-  handleOpenContractModal: () => void
-  handlePropertyChange: (propertyId: string) => void
   handleRoleChange: (newRole: 'tenant' | 'landlord') => void
   handleApproveAppointment: (id: string) => void
   handleRejectAppointment: (id: string, reason: string) => void
@@ -152,15 +112,6 @@ export interface MaintenanceTicket {
 }
 
 // --- Landlord-specific types ---
-
-export interface TenantInfo {
-  name: string
-  phone: string
-  startDate: string
-  duration: string
-  endDate: string
-  paymentStatus: string
-}
 
 export interface AppointmentStatusCounts {
   pending: number
@@ -187,18 +138,6 @@ export interface Appointment {
   status: 'pending' | 'confirmed' | 'rejected' | 'cancelled' | 'completed'
 }
 
-export interface ContractSummary {
-  code: string
-  duration: string
-  startDate: string
-  endDate: string
-  monthlyRent: number
-  deposit: number
-  paymentDay: number
-  latePenalty: string
-  daysRemaining: number
-}
-
 export interface LandlordAlert {
   id: string
   type: 'danger' | 'warning' | 'info'
@@ -223,8 +162,6 @@ export interface LandlordPortfolio {
   retry: () => void
   properties: Property[]
   stats: LandlordStats
-  tenantInfo: Record<string, TenantInfo>
-  contractSummary: Record<string, ContractSummary>
   contractByProperty: Record<string, ContractItem>
   alerts: LandlordAlert[]
 }

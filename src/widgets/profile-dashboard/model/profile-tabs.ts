@@ -2,7 +2,6 @@ export type ProfileRole = 'tenant' | 'landlord'
 
 /** Tab mở được cho mọi vai trò. */
 const SHARED_TABS = [
-  'progress',
   'appointments',
   'rental-applications',
   'saved-searches',
@@ -19,7 +18,7 @@ export type ProfileTab =
   | (typeof SHARED_TABS)[number]
   | (typeof LANDLORD_ONLY_TABS)[number]
 
-export const DEFAULT_PROFILE_TAB: ProfileTab = 'progress'
+export const DEFAULT_PROFILE_TAB: ProfileTab = 'rental-applications'
 
 function isSharedTab(value: string): value is (typeof SHARED_TABS)[number] {
   return (SHARED_TABS as readonly string[]).includes(value)
@@ -36,7 +35,7 @@ const LEGACY_TAB_ALIASES: Record<string, ProfileTab> = {
   'landlord-applications': 'rental-applications',
 }
 
-/** Giá trị tab không hợp lệ, đã bỏ (`bills`, `blockchain`) hoặc sai vai trò rơi về tab mặc định. */
+/** Giá trị tab không hợp lệ, đã bỏ (`progress`, `bills`, `blockchain`) hoặc sai vai trò rơi về tab mặc định. */
 export function resolveProfileTab(
   value: string | null | undefined,
   role: ProfileRole
