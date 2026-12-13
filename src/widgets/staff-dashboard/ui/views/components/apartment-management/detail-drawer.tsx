@@ -46,12 +46,7 @@ export function DetailDrawer({
   const [rejectReason, setRejectReason] = React.useState('')
   const [showEdit, setShowEdit] = React.useState(false)
   const [showDesigns, setShowDesigns] = React.useState(false)
-  const [vrUrl, setVrUrl] = React.useState(apartment.vrUrl ?? '')
-  const [isSavingVr, setIsSavingVr] = React.useState(false)
-
   const cfg = getStatusConfig(apartment.status)
-  const trimmedVrUrl = vrUrl.trim()
-  const isVrUnchanged = trimmedVrUrl === (apartment.vrUrl ?? '')
 
   React.useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent): void => {
@@ -60,23 +55,6 @@ export function DetailDrawer({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
-
-  // Link VR Tour do nhân viên gắn sau khi chụp; chủ nhà không nhập.
-  const handleSaveVr = async (): Promise<void> => {
-    setIsSavingVr(true)
-    try {
-      const updated = await apiClient.patch<StaffApartment>(
-        `/apartments/${apartment.id}/media`,
-        { vrUrl: trimmedVrUrl }
-      )
-      onMediaChange(updated)
-      toast.success('Đã lưu link VR Tour')
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Lưu link VR thất bại')
-    } finally {
-      setIsSavingVr(false)
-    }
-  }
 
   const handleToggleVisibility = async (): Promise<void> => {
     setIsActing(true)
@@ -256,33 +234,6 @@ export function DetailDrawer({
                   {new Date(apartment.approvedAt).toLocaleDateString('vi-VN')}
                 </p>
               )}
-            </div>
-
-            {/* VR Tour */}
-            <div className="space-y-1.5">
-              <label
-                htmlFor="staff-vr-url"
-                className="text-[10px] font-bold text-[color:var(--muted)] uppercase tracking-wider"
-              >
-                Link VR Tour
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="staff-vr-url"
-                  value={vrUrl}
-                  onChange={e => setVrUrl(e.target.value)}
-                  placeholder="https://my.matterport.com/show/?m=..."
-                  className="min-w-0 flex-1 rounded-lg border border-[color:var(--border)] bg-[color:var(--bg)] p-2.5 text-xs focus:border-[color:var(--primary)] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={handleSaveVr}
-                  disabled={isVrUnchanged || isSavingVr}
-                  className="shrink-0 rounded-lg bg-[color:var(--primary)] px-3 text-xs font-semibold text-[color:var(--on-control)] hover:opacity-90 disabled:opacity-50"
-                >
-                  Lưu link VR
-                </button>
-              </div>
             </div>
 
             {/* Reject input */}
