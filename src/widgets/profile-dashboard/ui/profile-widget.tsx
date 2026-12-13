@@ -6,7 +6,6 @@ import { Tabs, TabsContent } from '@/shared/ui/tabs'
 import { useProfile } from '../model/use-profile'
 import { ProfileHeader } from './profile-header'
 import { ProfileSidebarNav, type TabKey } from './profile-sidebar-nav'
-import { TabProgress } from './tab-progress'
 import { TabAppointments } from './tab-appointments'
 import { TabWallet } from './tab-wallet'
 import { TabMaintenance } from './tab-maintenance'
@@ -15,9 +14,6 @@ import { TabMyListings } from './tab-my-listings'
 import { TabLandlordApplications } from './tab-landlord-applications'
 import { TabTenantApplications } from './tab-tenant-applications'
 import { ModalKyc } from './modal-kyc'
-import { ModalHandover } from './modal-handover'
-import { ModalContract } from './modal-contract'
-import { ModalHandoverArchive } from './modal-handover-archive'
 import { ProfileFeatureHub } from './profile-feature-hub'
 import { ProfileSkeleton } from './profile-skeleton'
 
@@ -93,10 +89,6 @@ export function ProfileWidget(): React.ReactElement {
 
           {/* Right Main Content Area */}
           <div className="flex-1 min-w-0 w-full">
-            <TabsContent value="progress" className="outline-none mt-0">
-              <TabProgress profile={profile} />
-            </TabsContent>
-
             <TabsContent value="appointments" className="outline-none mt-0">
               <TabAppointments profile={profile} />
             </TabsContent>
@@ -136,7 +128,10 @@ export function ProfileWidget(): React.ReactElement {
               className="outline-none mt-0"
             >
               {role === 'landlord' ? (
-                <TabLandlordApplications />
+                <TabLandlordApplications
+                  portfolio={profile.portfolio}
+                  appointments={profile.appointments}
+                />
               ) : (
                 <TabTenantApplications />
               )}
@@ -147,9 +142,6 @@ export function ProfileWidget(): React.ReactElement {
 
       {/* Modals */}
       <ModalKyc profile={profile} />
-      <ModalHandover profile={profile} />
-      <ModalContract profile={profile} />
-      <ModalHandoverArchive profile={profile} />
     </>
   )
 }

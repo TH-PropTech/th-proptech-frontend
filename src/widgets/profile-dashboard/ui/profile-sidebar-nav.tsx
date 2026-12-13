@@ -2,7 +2,6 @@
 
 import * as React from 'react'
 import {
-  Activity,
   Calendar,
   Wrench,
   Wallet,
@@ -46,12 +45,6 @@ export function ProfileSidebarNav({
       {
         groupTitle: 'Hợp đồng & Nhà ở',
         items: [
-          {
-            id: 'progress',
-            label:
-              role === 'tenant' ? 'Tiến trình thuê nhà' : 'Tiến trình cho thuê',
-            icon: Activity,
-          },
           {
             id: 'appointments',
             label: 'Lịch hẹn xem nhà',

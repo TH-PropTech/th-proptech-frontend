@@ -86,4 +86,54 @@ describe('TabLandlordApplications', () => {
 
     expect(defaultHookValue.setSelectedApplication).toHaveBeenCalled()
   })
+
+  it('renders landlord KPIs and alerts above the application list when provided', () => {
+    renderWithClient(
+      <TabLandlordApplications
+        portfolio={{
+          properties: [],
+          stats: {
+            total: 4,
+            occupied: 3,
+            occupancyPct: 75,
+            monthlyRevenue: 45000000,
+          },
+          alerts: [
+            {
+              id: 'alert-1',
+              type: 'warning',
+              propertyName: 'Vinhomes A1',
+              message: 'Hợp đồng sắp hết hạn trong 15 ngày',
+            },
+          ],
+          contractByProperty: {},
+          status: 'ready',
+          isLoading: false,
+          isError: false,
+          isLive: true,
+          retry: vi.fn(),
+        }}
+        appointments={[
+          {
+            id: 'apt-1',
+            propertyId: 'p-1',
+            propertyName: 'Vinhomes A1',
+            date: '2026-10-01',
+            time: '09:00',
+            status: 'pending',
+            guestName: 'Nguyễn Văn A',
+            phone: '0901234567',
+          },
+        ]}
+      />
+    )
+
+    expect(screen.getByText('Tổng căn hộ')).toBeDefined()
+    expect(screen.getByText('4')).toBeDefined()
+    expect(screen.getByText('75%')).toBeDefined()
+    expect(screen.getByText(/Hợp đồng sắp hết hạn trong 15 ngày/)).toBeDefined()
+    expect(
+      screen.getByText(/1 lịch hẹn xem nhà mới chờ xác nhận/)
+    ).toBeDefined()
+  })
 })

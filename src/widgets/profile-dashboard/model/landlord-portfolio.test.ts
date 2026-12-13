@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ContractItem } from '@/features/contracts'
 import type { LandlordApartmentItem } from '@/features/apartment-posting'
-import {
-  buildPortfolio,
-  currentContract,
-  progressFlags,
-} from './landlord-portfolio'
+import { buildPortfolio, currentContract } from './landlord-portfolio'
 
 const listing = (
   id: string,
@@ -34,8 +30,6 @@ const contract = (over: Partial<ContractItem>): ContractItem => ({
 })
 
 describe('buildPortfolio', () => {
-  const now = new Date('2026-07-01')
-
   it('tính trạng thái căn, tỷ lệ lấp đầy và doanh thu từ hợp đồng thật', () => {
     const p = buildPortfolio(
       [listing('a'), listing('b'), listing('c')],
@@ -47,8 +41,7 @@ describe('buildPortfolio', () => {
           status: 'deposit-pending',
           monthlyRent: 5_000_000,
         }),
-      ],
-      now
+      ]
     )
     expect(p.properties.map(x => x.status)).toEqual([
       'Đang thuê',
@@ -61,9 +54,6 @@ describe('buildPortfolio', () => {
       occupancyPct: 33.3,
       monthlyRevenue: 12_000_000,
     })
-    expect(p.tenantInfo.a?.name).toBe('Lan')
-    expect(p.contractSummary.a?.duration).toBe('12 tháng')
-    expect(p.contractSummary.a?.daysRemaining).toBe(184)
     expect(p.alerts).toHaveLength(1)
     expect(p.alerts[0]).toMatchObject({ type: 'danger', propertyName: 'Căn b' })
   })
@@ -75,8 +65,7 @@ describe('buildPortfolio', () => {
         listing('b', 'rejected'),
         listing('c', 'expired'),
       ],
-      [contract({ propertyId: 'c' })],
-      now
+      [contract({ propertyId: 'c' })]
     )
     expect(p.properties.map(x => x.id)).toEqual(['c'])
   })
@@ -88,7 +77,7 @@ describe('buildPortfolio', () => {
   })
 })
 
-describe('currentContract / progressFlags', () => {
+describe('currentContract', () => {
   it('bỏ hợp đồng đã hủy / chấm dứt; ưu tiên đang hiệu lực', () => {
     const list = [
       contract({ _id: 'x', status: 'terminated' }),
@@ -101,26 +90,5 @@ describe('currentContract / progressFlags', () => {
     ]
     expect(currentContract('a', list)?._id).toBe('z')
     expect(currentContract('a', [list[0]!])).toBeUndefined()
-  })
-
-  it('cờ tiến độ theo trạng thái hợp đồng', () => {
-    expect(progressFlags(undefined).depositPaid).toBe(false)
-    expect(
-      progressFlags(
-        contract({ status: 'deposit-pending', signedByTenant: false })
-      )
-    ).toMatchObject({
-      depositPaid: false,
-      contractSigned: false,
-    })
-    expect(progressFlags(contract({ status: 'active' }))).toMatchObject({
-      depositPaid: true,
-      contractSigned: true,
-      firstMonthPaid: true,
-      leaseTerminated: false,
-    })
-    expect(
-      progressFlags(contract({ status: 'completed' })).leaseTerminated
-    ).toBe(true)
   })
 })

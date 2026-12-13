@@ -4,8 +4,9 @@ import * as React from 'react'
 import { useRouter } from 'next/navigation'
 import type { Route } from 'next'
 import { toast } from 'sonner'
-import type { Property, UseProfileReturn } from './types'
+import type { UseProfileReturn } from './types'
 import {
+  DEFAULT_PROFILE_TAB,
   resolveProfileTab,
   type ProfileRole,
   type ProfileTab,
@@ -13,21 +14,11 @@ import {
 import { useProfileMaintenance } from './use-profile-maintenance'
 import { useProfileAppointments } from './use-profile-appointments'
 import { useLandlordPortfolio } from './use-landlord-portfolio'
-import { useTenantPortfolio } from './use-tenant-portfolio'
-import { progressFlags } from './landlord-portfolio'
 import { uploadAndProcessCccd } from './ocr-utils'
 import { getMyKyc } from '../api/kyc-api'
 
 // Re-export types for convenience
 export type { Property, MaintenanceTicket, UseProfileReturn } from './types'
-
-const EMPTY_PROPERTY: Property = {
-  id: '',
-  name: 'Chưa có căn hộ nào',
-  status: 'Trống',
-  code: '—',
-  price: 0,
-}
 
 const EMPTY_KYC = {
   fullName: '',
@@ -67,7 +58,8 @@ export function useProfile(): UseProfileReturn {
   React.useEffect(() => {
     roleRef.current = role
   }, [role])
-  const [activeTab, setActiveTabState] = React.useState<ProfileTab>('progress')
+  const [activeTab, setActiveTabState] =
+    React.useState<ProfileTab>(DEFAULT_PROFILE_TAB)
 
   const setActiveTab = React.useCallback(
     (action: React.SetStateAction<ProfileTab>) => {
@@ -94,21 +86,7 @@ export function useProfile(): UseProfileReturn {
     },
     [router, role, activeTab]
   )
-  const [activePropertyId, setActivePropertyId] = React.useState('prop-1')
   const portfolio = useLandlordPortfolio(role === 'landlord')
-  const tenantPortfolio = useTenantPortfolio(role === 'tenant')
-  const properties = React.useMemo(() => {
-    if (role === 'landlord') {
-      return portfolio.properties
-    }
-    return tenantPortfolio.properties
-  }, [role, portfolio.properties, tenantPortfolio.properties])
-
-  // Modals
-  const [showContractModal, setShowContractModal] = React.useState(false)
-  const [contractViewOnly] = React.useState(false)
-  const [showHandoverArchiveModal, setShowHandoverArchiveModal] =
-    React.useState(false)
 
   // Security
   const [notifChannels, setNotifChannels] = React.useState({
@@ -255,16 +233,6 @@ export function useProfile(): UseProfileReturn {
     }
   }, [isKycVerified])
 
-  // Handover
-  const [showHandoverModal, setShowHandoverModal] = React.useState(false)
-  const [handoverSigned, setHandoverSigned] = React.useState(false)
-  const [handoverChecks, setHandoverChecks] = React.useState({
-    livingRoom: 'good',
-    bedroom: 'good',
-    kitchen: 'good',
-    bathroom: 'good',
-  })
-
   const {
     maintenanceTickets,
     status: maintenanceStatus,
@@ -276,11 +244,6 @@ export function useProfile(): UseProfileReturn {
     handleNewMaintenanceTicket,
     handleApproveTicket,
   } = useProfileMaintenance()
-
-  // Lease
-  const [depositPaid, setDepositPaid] = React.useState(false)
-  const [contractSigned, setContractSigned] = React.useState(false)
-  const [firstMonthPaid, setFirstMonthPaid] = React.useState(false)
 
   const {
     appointments,
@@ -295,58 +258,26 @@ export function useProfile(): UseProfileReturn {
     handleCompleteAppointment,
   } = useProfileAppointments(role)
 
-  const activeProperty = React.useMemo(
-    () =>
-      (properties.find(p => p.id === activePropertyId) ||
-        properties[0] ||
-        EMPTY_PROPERTY) as Property,
-    [properties, activePropertyId]
-  )
-
   const liveContract = React.useMemo(() => {
     if (role === 'landlord' && portfolio.isLive) {
-      return portfolio.contractByProperty[activeProperty.id] || null
-    }
-    if (role === 'tenant' && tenantPortfolio.isLive) {
-      return (
-        tenantPortfolio.contracts.find(
-          c =>
-            c._id === activeProperty.contractId ||
-            c.propertyId === activeProperty.id
-        ) ||
-        tenantPortfolio.activeContract ||
-        null
-      )
+      const firstId = portfolio.properties[0]?.id
+      return (firstId && portfolio.contractByProperty[firstId]) || null
     }
     return null
   }, [
     role,
     portfolio.isLive,
+    portfolio.properties,
     portfolio.contractByProperty,
-    activeProperty,
-    tenantPortfolio.isLive,
-    tenantPortfolio.contracts,
-    tenantPortfolio.activeContract,
   ])
 
-  // Tiến độ của căn đang chọn: chủ nhà/khách thuê đăng nhập thì suy ra từ hợp đồng thật, còn lại là trạng thái demo cục bộ
-  const live = liveContract ? progressFlags(liveContract) : null
-  const effDepositPaid = live ? live.depositPaid : depositPaid
-  const effContractSigned = live ? live.contractSigned : contractSigned
-  const effFirstMonthPaid = live ? live.firstMonthPaid : firstMonthPaid
-  const effHandoverSigned = live ? live.handoverSigned : handoverSigned
-  const effLeaseTerminated = live ? live.leaseTerminated : false
-
   const isInitialLoading =
-    !isAuthLoaded ||
-    (role === 'tenant' ? tenantPortfolio.isLoading : portfolio.isLoading)
+    !isAuthLoaded || (role === 'landlord' && portfolio.isLoading)
 
   const isInitialError =
-    isAuthLoaded &&
-    (role === 'tenant' ? tenantPortfolio.isError : portfolio.isError)
+    isAuthLoaded && role === 'landlord' && portfolio.isError
 
-  const retryInitial =
-    role === 'tenant' ? tenantPortfolio.retry : portfolio.retry
+  const retryInitial = role === 'landlord' ? portfolio.retry : undefined
 
   const handleConnectWallet = (): void => {
     if (isWalletConnected) {
@@ -378,103 +309,9 @@ export function useProfile(): UseProfileReturn {
     }
   }
 
-  const handlePayDeposit = (): void => {
-    setDepositPaid(true)
-    toast.success('Thanh toán tiền đặt cọc thành công!', {
-      description:
-        'Khoản cọc được ghi nhận và lưu vết chống sửa đổi. Tiền cọc chuyển trực tiếp cho chủ nhà.',
-    })
-  }
-
-  const handleSignContract = (): void => {
-    setContractSigned(true)
-    toast.success(
-      role === 'tenant'
-        ? 'Ký hợp đồng số thành công!'
-        : 'Ký duyệt hợp đồng thành công!',
-      {
-        description:
-          'Bản hợp đồng số đã được ký bằng chứng chỉ Fabric CA X.509.',
-      }
-    )
-  }
-
-  const handlePayRent = (): void => {
-    setFirstMonthPaid(true)
-    toast.success('Thanh toán tiền nhà tháng đầu tiên thành công!', {
-      description:
-        'Mã số mở khóa phòng điện tử đã gửi tới hòm thư của khách thuê.',
-    })
-  }
-
-  const handleConfirmHandover = (): void => {
-    setHandoverSigned(true)
-    setShowHandoverModal(false)
-    toast.success(
-      role === 'tenant'
-        ? 'Ký biên bản nhận bàn giao thành công!'
-        : 'Xác nhận bàn giao căn hộ thành công!',
-      { description: 'Biên bản bàn giao thiết bị được ký số X.509 bất biến.' }
-    )
-  }
-
   const handleCopyText = (text: string): void => {
     navigator.clipboard.writeText(text)
     toast.success('Đã sao chép vào bộ nhớ tạm!')
-  }
-
-  const progressPercent = (): number => {
-    if (effLeaseTerminated || effHandoverSigned) return 100
-    if (effFirstMonthPaid) return 80
-    if (effContractSigned) return 60
-    if (effDepositPaid) return 40
-    return 20
-  }
-
-  const handleOpenContractModal = (): void => {
-    if (!isKycVerified) {
-      toast.warning('Vui lòng hoàn tất xác minh KYC trước khi ký hợp đồng!')
-      return
-    }
-    if (!isWalletConnected) {
-      toast.warning(
-        'Vui lòng liên kết tài khoản ngân hàng để thực hiện thanh toán & ký hợp đồng!'
-      )
-      return
-    }
-    const realContractId =
-      activeProperty?.contractId ||
-      (activeProperty?.id && activeProperty.id.length === 24
-        ? activeProperty.id
-        : null)
-    if (realContractId) {
-      router.push(`/contracts/${realContractId}` as Route)
-    } else {
-      toast.info(
-        'Đang chuyển hướng tới danh sách hồ sơ thuê để xem và ký hợp đồng thật...'
-      )
-      router.push('/rental-applications' as Route)
-    }
-  }
-
-  const handlePropertyChange = (propertyId: string): void => {
-    setActivePropertyId(propertyId)
-    if (portfolio.isLive) {
-      // dữ liệu thật: tiến độ đã suy ra từ hợp đồng của căn được chọn
-    } else if (propertyId === 'prop-1') {
-      setDepositPaid(true)
-      setContractSigned(true)
-      setFirstMonthPaid(true)
-      setHandoverSigned(true)
-    } else {
-      setDepositPaid(false)
-      setContractSigned(false)
-      setFirstMonthPaid(false)
-      setHandoverSigned(false)
-    }
-    toast.info(
-      `Đã chuyển sang căn hộ: ${properties.find(p => p.id === propertyId)?.name}`
-    )
   }
 
   const handleRoleChange = (newRole: 'tenant' | 'landlord'): void => {
@@ -483,7 +320,6 @@ export function useProfile(): UseProfileReturn {
     setIsWalletConnected(false)
     setWalletAddress('')
     // KYC gắn với tài khoản, không theo vai trò: không đặt lại khi đổi vai trò.
-    setActivePropertyId('prop-1')
     const targetTab = resolveProfileTab(activeTab, newRole)
     setActiveTab(targetTab)
 
@@ -504,37 +340,12 @@ export function useProfile(): UseProfileReturn {
     )
   }
 
-  const handleViewSignedContract = (): void => {
-    const realContractId =
-      activeProperty?.contractId ||
-      (activeProperty?.id && activeProperty.id.length === 24
-        ? activeProperty.id
-        : null)
-    if (realContractId) {
-      router.push(`/contracts/${realContractId}` as Route)
-    } else {
-      toast.info(
-        'Đang chuyển hướng tới danh sách hồ sơ thuê để xem hợp đồng đã cấp...'
-      )
-      router.push('/rental-applications' as Route)
-    }
-  }
-
   return {
     role,
     activeTab,
     setActiveTab,
-    activePropertyId: activeProperty.id || activePropertyId,
-    properties,
     portfolio,
-    tenantPortfolio,
     liveContract,
-    showContractModal,
-    setShowContractModal,
-    contractViewOnly,
-    handleViewSignedContract,
-    showHandoverArchiveModal,
-    setShowHandoverArchiveModal,
     notifChannels,
     setNotifChannels,
     isWalletConnected,
@@ -549,12 +360,6 @@ export function useProfile(): UseProfileReturn {
     setKycForm,
     cccdUploaded,
     setCccdUploaded,
-    showHandoverModal,
-    setShowHandoverModal,
-    handoverSigned: effHandoverSigned,
-    setHandoverSigned,
-    handoverChecks,
-    setHandoverChecks,
     maintenanceTickets,
     maintenanceStatus,
     retryMaintenance,
@@ -562,14 +367,9 @@ export function useProfile(): UseProfileReturn {
     setNewTicketTitle,
     newTicketDesc,
     setNewTicketDesc,
-    leaseTerminated: effLeaseTerminated,
-    depositPaid: effDepositPaid,
-    contractSigned: effContractSigned,
-    firstMonthPaid: effFirstMonthPaid,
     isInitialLoading,
     isInitialError,
     retryInitial,
-    activeProperty,
     appointments,
     appointmentStatusCounts,
     appointmentFilter,
@@ -579,16 +379,9 @@ export function useProfile(): UseProfileReturn {
     handleConnectWallet,
     handleUploadCccd,
     refreshKycStatus,
-    handlePayDeposit,
-    handleSignContract,
-    handlePayRent,
-    handleConfirmHandover,
     handleNewMaintenanceTicket,
     handleApproveTicket,
     handleCopyText,
-    progressPercent,
-    handleOpenContractModal,
-    handlePropertyChange,
     handleRoleChange,
     handleApproveAppointment,
     handleRejectAppointment,
