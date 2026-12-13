@@ -152,7 +152,6 @@ export const FILTER_OPTIONS: { value: FilterStatus; label: string }[] = [
   { value: 'unavailable', label: 'Đang ẩn' },
   { value: 'rejected', label: 'Đã từ chối' },
   { value: 'rented', label: 'Đã cho thuê' },
-  { value: 'expired', label: 'Hết hạn' },
 ]
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
