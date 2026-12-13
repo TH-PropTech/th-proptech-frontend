@@ -44,6 +44,9 @@ const CATEGORY_OPTIONS: { value: SafetyReportCategory; label: string }[] = [
   { value: 'danger', label: 'Có hành vi dấu hiệu lừa đảo nguy hiểm' },
 ]
 
+/** Khớp luật kiểm tra mô tả ở backend. */
+const MIN_DESCRIPTION = 10
+
 export const ReportFormDialog: React.FC<ReportFormDialogProps> = ({
   targetType,
   targetId,
@@ -57,14 +60,12 @@ export const ReportFormDialog: React.FC<ReportFormDialogProps> = ({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const descriptionLength = description.trim().length
+  const descriptionTooShort = descriptionLength < MIN_DESCRIPTION
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (description.trim().length < 10) {
-      const message = 'Vui lòng nhập mô tả chi tiết ít nhất 10 ký tự'
-      setError(message)
-      appToast.error(message)
-      return
-    }
+    if (descriptionTooShort) return
 
     try {
       setLoading(true)
@@ -86,7 +87,6 @@ export const ReportFormDialog: React.FC<ReportFormDialogProps> = ({
       const message =
         err instanceof Error ? err.message : 'Đã xảy ra lỗi khi gửi báo cáo'
       setError(message)
-      appToast.error(message)
     } finally {
       setLoading(false)
     }
@@ -151,16 +151,29 @@ export const ReportFormDialog: React.FC<ReportFormDialogProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-medium text-fg">
+            <label
+              htmlFor="safety-report-description"
+              className="text-sm font-medium text-fg"
+            >
               Mô tả chi tiết sự việc
             </label>
             <Textarea
+              id="safety-report-description"
               placeholder="Nêu rõ thông tin vi phạm, thời gian hoặc bằng chứng cụ thể..."
               value={description}
               onChange={e => setDescription(e.target.value)}
               rows={4}
               required
+              aria-describedby="safety-report-description-hint"
             />
+            <p
+              id="safety-report-description-hint"
+              className={`text-xs ${descriptionTooShort ? 'text-muted' : 'text-success'}`}
+            >
+              {descriptionTooShort
+                ? `Tối thiểu ${MIN_DESCRIPTION} ký tự (${descriptionLength}/${MIN_DESCRIPTION})`
+                : 'Đủ độ dài mô tả'}
+            </p>
           </div>
 
           <DialogFooter className="pt-2">
@@ -174,7 +187,7 @@ export const ReportFormDialog: React.FC<ReportFormDialogProps> = ({
             </Button>
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || descriptionTooShort}
               className="gap-2 bg-danger text-surface hover:opacity-90"
             >
               {loading ? (
