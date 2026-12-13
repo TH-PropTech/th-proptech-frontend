@@ -200,10 +200,13 @@ export function PropertyDetail(): React.ReactElement {
           data-testid="property-toolbar"
           className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-6 pt-3 md:px-10"
         >
-          <PropertyDecisionActions
-            propertyId={apartmentResourceId}
-            title={property.title}
-          />
+          {/* Chủ nhà không tự báo cáo tin của mình (Backend cũng chặn) */}
+          {!isOwner && (
+            <PropertyDecisionActions
+              propertyId={apartmentResourceId}
+              title={property.title}
+            />
+          )}
           <FreshnessBadge listingId={apartmentResourceId} />
         </section>
 
@@ -432,8 +435,8 @@ export function PropertyDetail(): React.ReactElement {
               </ul>
             </div>
 
-            {/* Visit Booking Widget: căn đã giữ chỗ/cọc/thuê không nhận lịch xem (Backend cũng chặn) */}
-            {availability.isApplicationAllowed ? (
+            {/* Visit Booking Widget: căn đã giữ chỗ/cọc/thuê không nhận lịch xem; chủ nhà không tự đặt lịch căn của mình (Backend cũng chặn) */}
+            {isOwner ? null : availability.isApplicationAllowed ? (
               <BookingWidget propertyId={apartmentResourceId} />
             ) : (
               <div

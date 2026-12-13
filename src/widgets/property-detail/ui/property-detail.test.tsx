@@ -263,8 +263,9 @@ describe('PropertyDetail backend resource identity', () => {
 
       render(<PropertyDetail />)
 
-      // Căn đã cọc không còn form đặt lịch, nên chờ thanh công cụ thay vì booking-id
-      await screen.findByTestId('decision-id')
+      await screen.findByTestId('property-toolbar')
+      expect(screen.queryByTestId('decision-id')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('booking-id')).not.toBeInTheDocument()
       expect(
         screen.queryByRole('link', { name: /Đăng ký thuê/i })
       ).not.toBeInTheDocument()
@@ -286,7 +287,9 @@ describe('PropertyDetail backend resource identity', () => {
 
       render(<PropertyDetail />)
 
-      await screen.findByTestId('booking-id')
+      await screen.findByTestId('property-toolbar')
+      expect(screen.queryByTestId('decision-id')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('booking-id')).not.toBeInTheDocument()
       expect(
         screen.queryByRole('link', { name: /Đăng ký thuê/i })
       ).not.toBeInTheDocument()
