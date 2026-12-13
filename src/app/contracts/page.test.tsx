@@ -6,8 +6,10 @@ vi.mock('next/navigation', () => ({ redirect }))
 import ContractsIndexPage from './page'
 
 describe('/contracts', () => {
-  it('sends the user to the contract list in the profile instead of a 404', () => {
+  it('redirects to /profile?tab=rental-applications&filter=has-contract', () => {
     ContractsIndexPage()
-    expect(redirect).toHaveBeenCalledWith('/profile?tab=progress')
+    expect(redirect).toHaveBeenCalledWith(
+      '/profile?tab=rental-applications&filter=has-contract'
+    )
   })
 })

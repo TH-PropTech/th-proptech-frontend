@@ -1,7 +1,13 @@
 import * as React from 'react'
+import type { Metadata } from 'next'
 import { HomeHeader } from '@/widgets/home-dashboard/ui/home-header'
 import { Footer } from '@/shared/ui/footer'
 import { ProfileWidget, ProfileSkeleton } from '@/widgets/profile-dashboard'
+
+export const metadata: Metadata = {
+  title: 'Tài khoản cá nhân | TH-PropTech',
+  description: 'Quản lý hồ sơ thuê, hợp đồng, lịch hẹn và thông tin cá nhân.',
+}
 
 export default function ProfilePage() {
   return (

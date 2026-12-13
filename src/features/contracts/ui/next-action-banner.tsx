@@ -18,11 +18,13 @@ import type {
 } from '../api/contracts-api'
 import { toContractStepHref } from '../lib/contract-flow-steps'
 import { getFlowReasonLabel } from '../lib/contract-labels'
+import { formatVnd } from '@/shared/lib/format-vnd'
 
 export interface NextActionBannerProps {
   contractId: string
   flow: ContractFlowView | null | undefined
   contractStatus?: ContractStatus | undefined
+  payableAmount?: number | null | undefined
 }
 
 const ACTION_LABELS: Record<ContractFlowActionKey, string> = {
@@ -98,6 +100,7 @@ export function NextActionBanner({
   contractId,
   flow,
   contractStatus,
+  payableAmount,
 }: NextActionBannerProps): ReactElement | null {
   if (!flow) return null
   if (contractStatus === 'cancelled') return <CancelledContractBanner />
@@ -109,6 +112,16 @@ export function NextActionBanner({
   const enabledAction = todoActions.find(item => item.enabled)
   const blockedAction = todoActions.find(item => !item.enabled)
   const isCompleted = flow.activeStage === 'completed'
+
+  const isPaymentAction =
+    enabledAction?.action === 'PAY_DEPOSIT' ||
+    enabledAction?.action === 'PAY_SETTLEMENT' ||
+    enabledAction?.action === 'PAY_FEE'
+  const hasPayableAmount =
+    isPaymentAction &&
+    typeof payableAmount === 'number' &&
+    Number.isFinite(payableAmount) &&
+    payableAmount > 0
 
   const title = enabledAction
     ? ACTION_LABELS[enabledAction.action]
@@ -124,6 +137,11 @@ export function NextActionBanner({
       : isCompleted
         ? 'Không còn việc nào cần bạn thực hiện.'
         : 'Bạn chưa có việc cần làm; trang sẽ tự cập nhật khi đến lượt.'
+  const ctaLabel = enabledAction
+    ? enabledAction.action === 'PAY_DEPOSIT' && hasPayableAmount
+      ? `Thanh toán cọc ${formatVnd(payableAmount)}`
+      : ACTION_LABELS[enabledAction.action]
+    : ''
   const Icon = enabledAction ? Compass : isCompleted ? CheckCircle2 : Clock3
 
   return (
@@ -132,31 +150,36 @@ export function NextActionBanner({
       aria-live="polite"
       className={`flex flex-col gap-3 rounded-xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
         enabledAction
-          ? 'border-[var(--primary)] bg-[var(--primary-soft)]'
-          : 'border-[var(--border)] bg-[var(--surface-muted)]'
+          ? 'border-warning/40 bg-warning-soft/60'
+          : 'border-border bg-surface'
       }`}
     >
       <div className="flex items-start gap-3">
         <Icon
-          className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]"
+          className={`mt-0.5 h-5 w-5 shrink-0 ${
+            enabledAction ? 'text-warning-strong' : 'text-muted'
+          }`}
           aria-hidden="true"
         />
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">
             Việc cần làm tiếp theo
           </p>
-          <h2 className="text-sm font-bold text-[var(--fg)]">{title}</h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted)]">
-            {detail}
-          </p>
+          <h2 className="text-sm font-bold text-fg">{title}</h2>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted">{detail}</p>
+          {hasPayableAmount ? (
+            <p className="mt-1 text-xs font-semibold text-fg">
+              Cần thanh toán bây giờ: {formatVnd(payableAmount)}
+            </p>
+          ) : null}
         </div>
       </div>
       {enabledAction ? (
         <Link
           href={toContractStepHref(contractId, enabledAction.stage) as Route}
-          className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+          className="inline-flex min-h-11 md:min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-control px-4 py-2 text-xs font-bold text-on-control transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary whitespace-nowrap"
         >
-          Thực hiện
+          {ctaLabel}
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       ) : null}

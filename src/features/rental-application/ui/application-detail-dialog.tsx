@@ -36,6 +36,8 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
+import { formatVnd } from '@/shared/lib/format-vnd'
+import { ContractStatusBadge } from '@/features/contracts'
 import { getApplicationReasonLabel } from '../lib/application-labels'
 import { ApplicationStatusBadge } from './application-status-badge'
 import type { RentalApplicationItem } from '../api/rental-application-api'
@@ -53,10 +55,6 @@ const STEP_TABS = [
   { id: 'step3', label: 'B3: Điều khoản & PCCC', badge: '3' },
   { id: 'step4', label: 'B4: Tiến trình & Ký HĐ', badge: '4' },
 ] as const
-
-function formatVnd(amount: number): string {
-  return new Intl.NumberFormat('vi-VN').format(amount)
-}
 
 const STATUTORY_LEGAL_SECTIONS = [
   {
@@ -118,6 +116,13 @@ export function ApplicationDetailDialog({
     ? application.contractHandoff.state === 'ready' &&
       Boolean(application.contractHandoff.href)
     : Boolean(application.contractId)
+  const contractStatus = application.contractHandoff?.contractStatus ?? null
+  const isSigningCompleted =
+    contractStatus === 'fully-signed-pending-deposit' ||
+    contractStatus === 'active' ||
+    contractStatus === 'completed'
+  const isClosedContract =
+    contractStatus === 'terminated' || contractStatus === 'cancelled'
 
   const contractHref =
     application.contractHandoff?.href ||
@@ -143,7 +148,7 @@ export function ApplicationDetailDialog({
               <div>
                 <div className="flex items-center gap-2.5">
                   <DialogTitle className="font-display text-xl font-bold text-fg">
-                    Chi tiết hồ sơ đề nghị thuê nhà
+                    Chi tiết hồ sơ thuê
                   </DialogTitle>
                   <ApplicationStatusBadge status={application.status} />
                 </div>
@@ -214,7 +219,7 @@ export function ApplicationDetailDialog({
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success border border-success/30">
+                <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success-strong border border-success/30">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   Đã điền đầy đủ
                 </span>
@@ -260,7 +265,7 @@ export function ApplicationDetailDialog({
                         {application.hasPets ? 'Có nuôi thú cưng' : 'Không có'}
                       </p>
                       {application.hasPets && (
-                        <span className="rounded bg-warning-soft px-1.5 py-0.5 text-[9px] font-semibold text-warning">
+                        <span className="rounded bg-warning-soft px-1.5 py-0.5 text-[9px] font-semibold text-warning-strong">
                           Tuân thủ nội quy
                         </span>
                       )}
@@ -284,8 +289,8 @@ export function ApplicationDetailDialog({
                   <div className="flex items-center gap-2">
                     <Home className="h-4 w-4 text-primary shrink-0" />
                     <span className="text-muted">Căn hộ bạn đăng ký thuê:</span>
-                    <strong className="font-mono text-fg">
-                      #{application.apartmentId.slice(-8).toUpperCase()}
+                    <strong className="text-fg">
+                      {application.apartmentTitle || 'Chưa cập nhật'}
                     </strong>
                   </div>
                   <Link
@@ -339,7 +344,7 @@ export function ApplicationDetailDialog({
                     <div className="rounded-xl bg-primary-soft/10 p-3.5 border border-primary/20 space-y-1">
                       <span className="text-muted">Giá thuê thỏa thuận:</span>
                       <p className="font-bold font-display text-primary text-base">
-                        {formatVnd(rent)} ₫/tháng
+                        {formatVnd(rent)}/tháng
                       </p>
                     </div>
                   )}
@@ -348,7 +353,7 @@ export function ApplicationDetailDialog({
                     <div className="rounded-xl bg-surface-muted/30 p-3.5 border border-border/40 space-y-1">
                       <span className="text-muted">Tiền đặt cọc giữ chỗ:</span>
                       <p className="font-bold text-fg text-sm">
-                        {formatVnd(deposit)} ₫
+                        {formatVnd(deposit)}
                       </p>
                     </div>
                   )}
@@ -359,7 +364,7 @@ export function ApplicationDetailDialog({
                         Tổng ước tính ({duration}T):
                       </span>
                       <p className="font-bold text-fg text-sm">
-                        {formatVnd(rent * duration)} ₫
+                        {formatVnd(rent * duration)}
                       </p>
                     </div>
                   )}
@@ -402,7 +407,7 @@ export function ApplicationDetailDialog({
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success border border-success/30">
+                <span className="inline-flex items-center gap-1 rounded-md bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success-strong border border-success/30">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   Đã cam kết
                 </span>
@@ -542,12 +547,14 @@ export function ApplicationDetailDialog({
                   <div className="relative flex gap-4">
                     <div
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full z-10 ${
-                        hasContract
+                        isSigningCompleted
                           ? 'bg-success text-on-control'
-                          : 'bg-surface-muted border border-border text-subtle'
+                          : hasContract && !isClosedContract
+                            ? 'bg-primary text-on-control shadow-[0_0_0_4px_rgba(var(--primary-rgb),0.1)]'
+                            : 'bg-surface-muted border border-border text-subtle'
                       }`}
                     >
-                      {hasContract ? (
+                      {isSigningCompleted ? (
                         <CheckCircle2 className="h-4 w-4" />
                       ) : (
                         <FileSignature className="h-3 w-3" />
@@ -558,9 +565,18 @@ export function ApplicationDetailDialog({
                         !hasContract && !isAccepted ? 'opacity-50' : ''
                       }
                     >
-                      <p className="font-semibold text-fg text-sm">
-                        Ký hợp đồng số SmartCA
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-fg text-sm">
+                          Ký hợp đồng số SmartCA
+                        </p>
+                        {hasContract &&
+                          !isSigningCompleted &&
+                          !isClosedContract && (
+                            <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-semibold text-warning-strong">
+                              Hợp đồng đã tạo — chờ ký
+                            </span>
+                          )}
+                      </div>
                       <p className="text-xs text-muted mt-0.5">
                         Ký kết hợp đồng điện tử tích hợp chữ ký số và giải tỏa
                         đặt cọc.
@@ -571,24 +587,62 @@ export function ApplicationDetailDialog({
 
                 {/* Nút hành động nếu đã được duyệt */}
                 {isAccepted && contractHref && (
-                  <div className="rounded-xl border border-success/30 bg-success-soft/20 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div>
-                      <strong className="text-success font-semibold text-sm block">
-                        Hợp đồng số đã sẵn sàng để ký kết
-                      </strong>
-                      <span className="text-xs text-muted">
-                        Mời bạn mở bản hợp đồng chính thức để kiểm tra nội dung
-                        và ký số SmartCA.
+                  <div
+                    className={`rounded-xl border p-4 flex flex-col sm:flex-row items-center justify-between gap-3 ${
+                      isClosedContract
+                        ? 'border-border bg-surface-muted/40'
+                        : 'border-success/30 bg-success-soft/20'
+                    }`}
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <ContractStatusBadge status={contractStatus} />
+                        <strong
+                          className={`font-semibold text-sm ${
+                            isClosedContract ? 'text-fg' : 'text-success-strong'
+                          }`}
+                        >
+                          {isClosedContract
+                            ? 'Hợp đồng thuê đã kết thúc'
+                            : isSigningCompleted
+                              ? contractStatus ===
+                                'fully-signed-pending-deposit'
+                                ? 'Hợp đồng đã ký — chờ đặt cọc'
+                                : 'Hợp đồng đã hoàn tất ký kết'
+                              : 'Hợp đồng số đã sẵn sàng để ký kết'}
+                        </strong>
+                      </div>
+                      <span className="text-xs text-muted block">
+                        {isClosedContract
+                          ? 'Bạn có thể mở lại bản hợp đồng để xem thông tin lưu trữ.'
+                          : isSigningCompleted
+                            ? 'Mở hợp đồng để theo dõi bước tiếp theo hoặc xem lại văn bản đã ký.'
+                            : 'Mời bạn mở bản hợp đồng chính thức để kiểm tra nội dung và ký số SmartCA.'}
                       </span>
                     </div>
                     <Button
                       asChild
                       size="sm"
-                      className="bg-primary text-on-control font-semibold px-4 shadow-sm hover:opacity-90 shrink-0"
+                      variant={
+                        isClosedContract ||
+                        contractStatus === 'active' ||
+                        contractStatus === 'completed'
+                          ? 'outline'
+                          : 'default'
+                      }
+                      className="min-h-11 md:min-h-0 whitespace-nowrap font-semibold px-4 shadow-sm shrink-0"
                     >
                       <Link href={contractHref as Route}>
                         <FileSignature className="h-4 w-4 mr-1.5" />
-                        <span>Xem & Ký hợp đồng</span>
+                        <span>
+                          {isClosedContract ||
+                          contractStatus === 'active' ||
+                          contractStatus === 'completed'
+                            ? 'Xem hợp đồng'
+                            : contractStatus === 'fully-signed-pending-deposit'
+                              ? 'Thanh toán cọc'
+                              : 'Xem & Ký hợp đồng'}
+                        </span>
                       </Link>
                     </Button>
                   </div>
@@ -598,16 +652,13 @@ export function ApplicationDetailDialog({
           )}
         </div>
 
-        <DialogFooter className="p-4 px-6 border-t border-border bg-surface shrink-0 flex items-center justify-between sm:justify-between">
-          <span className="text-[11px] text-muted hidden sm:inline-block">
-            Hồ sơ điện tử TH-PropTech v2.0 (4 Bước Chuẩn Hóa)
-          </span>
+        <DialogFooter className="p-4 px-6 border-t border-border bg-surface shrink-0 flex items-center justify-end">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={() => onOpenChange(false)}
-            className="border-border text-xs cursor-pointer ml-auto"
+            className="min-h-11 md:min-h-0 border-border text-xs cursor-pointer ml-auto"
           >
             Đóng
           </Button>

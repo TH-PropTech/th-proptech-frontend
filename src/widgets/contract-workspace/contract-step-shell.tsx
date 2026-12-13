@@ -109,12 +109,13 @@ export function ContractStepShell({
             loading={refreshing}
             onClick={() => void refresh()}
             aria-label="Làm mới hợp đồng"
+            className="min-h-11 md:min-h-0"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Làm mới
           </Button>
           <ContractGuideDialog />
-          <span className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--primary)]">
+          <span className="rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--fg)]">
             Bước {steps.findIndex(item => item.key === step) + 1}/{steps.length}
           </span>
         </div>
@@ -208,7 +209,7 @@ export function ContractStepShell({
               </div>
               <Link
                 href={activeStepHref as Route}
-                className="inline-flex min-h-10 w-fit items-center gap-2 rounded-sm bg-[var(--primary)] px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                className="inline-flex min-h-11 md:min-h-10 w-fit items-center gap-2 rounded-sm bg-control px-4 py-2 text-xs font-bold text-on-control transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
               >
                 Về bước {activeStepLabel}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -244,14 +245,16 @@ export function ContractStepShell({
           )}
           {nextStep && nextStepHref ? (
             nextDisabled ? (
-              <span className="inline-flex min-h-10 cursor-not-allowed items-center gap-2 rounded-sm bg-[var(--surface-muted)] px-4 py-2 text-xs font-bold text-[var(--muted)]">
+              <p
+                data-testid="step-next-guidance"
+                className="text-xs font-medium text-[var(--muted)]"
+              >
                 {nextLabel}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </span>
+              </p>
             ) : (
               <Link
                 href={nextStepHref as Route}
-                className="inline-flex min-h-10 items-center gap-2 rounded-sm bg-[var(--primary)] px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                className="inline-flex min-h-11 md:min-h-10 items-center gap-2 rounded-sm bg-control px-4 py-2 text-xs font-bold text-on-control transition-colors hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
               >
                 {nextLabel}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -1,4 +1,5 @@
 import { render, screen, fireEvent } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import {
   ContractDocumentViewer,
@@ -260,7 +261,8 @@ describe('ContractDocumentViewer', () => {
     ).not.toBeInTheDocument()
   })
 
-  it('triggers onDownloadPdf and onDownloadDocx when buttons clicked', () => {
+  it('triggers onDownloadPdf and onDownloadDocx when menu items clicked', async () => {
+    const user = userEvent.setup()
     const onDownloadPdf = vi.fn()
     const onDownloadDocx = vi.fn()
     render(
@@ -271,10 +273,12 @@ describe('ContractDocumentViewer', () => {
       />
     )
 
-    fireEvent.click(screen.getByLabelText('Tải bản PDF'))
+    await user.click(screen.getByLabelText('Tải xuống'))
+    await user.click(screen.getByLabelText('Tải bản PDF'))
     expect(onDownloadPdf).toHaveBeenCalledTimes(1)
 
-    fireEvent.click(screen.getByLabelText('Tải bản DOCX'))
+    await user.click(screen.getByLabelText('Tải xuống'))
+    await user.click(screen.getByLabelText('Tải bản DOCX'))
     expect(onDownloadDocx).toHaveBeenCalledTimes(1)
   })
 
@@ -302,11 +306,13 @@ describe('ContractDocumentViewer', () => {
     expect(onViewPdf).not.toHaveBeenCalled()
   })
 
-  it('triggers window.print when print button clicked', () => {
+  it('triggers window.print when print menu item clicked', async () => {
+    const user = userEvent.setup()
     const printSpy = vi.spyOn(window, 'print').mockImplementation(() => {})
     render(<ContractDocumentViewer {...defaultProps} />)
 
-    fireEvent.click(screen.getByLabelText('In hợp đồng'))
+    await user.click(screen.getByLabelText('Tải xuống'))
+    await user.click(screen.getByLabelText('In hợp đồng'))
     expect(printSpy).toHaveBeenCalledTimes(1)
     printSpy.mockRestore()
   })

@@ -1,16 +1,50 @@
 import type { ContractStatus } from '../api/contracts-api'
 export * from './termination-labels'
 
-const CONTRACT_STATUS_LABELS: Record<ContractStatus, string> = {
-  draft: 'Bản nháp',
-  'deposit-pending': 'Chờ đặt cọc',
-  'deposit-paid': 'Đã đặt cọc',
-  'awaiting-signature': 'Chờ ký',
-  'fully-signed-pending-deposit': 'Đã ký, chờ đặt cọc',
-  active: 'Đang hiệu lực',
-  terminated: 'Đã chấm dứt',
-  cancelled: 'Đã hủy',
-  completed: 'Hoàn tất',
+export type ContractStatusTone =
+  | 'success'
+  | 'warning'
+  | 'neutral'
+  | 'neutral-muted'
+  | 'danger'
+
+export interface ContractStatusMeta {
+  label: string
+  tone: ContractStatusTone
+}
+
+export const CONTRACT_STATUS_META: Record<ContractStatus, ContractStatusMeta> =
+  {
+    draft: { label: 'Bản nháp', tone: 'neutral' },
+    'deposit-pending': { label: 'Chờ đặt cọc', tone: 'warning' },
+    'deposit-paid': { label: 'Đã đặt cọc', tone: 'success' },
+    'awaiting-signature': { label: 'Chờ ký hợp đồng', tone: 'warning' },
+    'fully-signed-pending-deposit': {
+      label: 'Đã ký, chờ đặt cọc',
+      tone: 'warning',
+    },
+    active: { label: 'Đang hiệu lực', tone: 'success' },
+    terminated: { label: 'Đã chấm dứt', tone: 'neutral-muted' },
+    cancelled: { label: 'Đã hủy', tone: 'neutral-muted' },
+    completed: { label: 'Đã hoàn tất', tone: 'success' },
+  }
+
+export function getContractStatusMeta(
+  status: string | null | undefined
+): ContractStatusMeta | null {
+  if (!status) return null
+  return CONTRACT_STATUS_META[status as ContractStatus] ?? null
+}
+
+/** Hợp đồng cần khách thuê hành động ngay (ký hợp đồng hoặc thanh toán cọc). */
+export function needsTenantAction(
+  status: string | null | undefined,
+  signedByTenant?: boolean | null
+): boolean {
+  if (status === 'awaiting-signature') {
+    return signedByTenant !== true
+  }
+  return status === 'fully-signed-pending-deposit'
 }
 
 interface LegalBasisLabel {
@@ -93,7 +127,7 @@ export function humanizeCode(code: string): string {
 
 /** Nhãn tiếng Việt cho trạng thái hợp đồng; giá trị lạ trả về nguyên bản. */
 export function getContractStatusLabel(status: string): string {
-  return CONTRACT_STATUS_LABELS[status as ContractStatus] ?? status
+  return CONTRACT_STATUS_META[status as ContractStatus]?.label ?? status
 }
 
 export function getLegalBasisLabel(id: string): string {

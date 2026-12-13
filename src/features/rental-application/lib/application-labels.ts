@@ -6,6 +6,7 @@ const REASON_LABELS: Record<string, string> = {
   INSUFFICIENT_CRITERIA: 'Chưa đáp ứng tiêu chí',
   OCCUPANCY_EXCEEDED: 'Vượt quá số người ở cho phép',
   TENANT_WITHDRAWN: 'Khách thuê đã rút hồ sơ',
+  SELF_LEASE_DATA_CLEANUP: 'Dữ liệu thử nghiệm tự thuê đã được dọn',
   OTHER: 'Lý do khác',
 }
 

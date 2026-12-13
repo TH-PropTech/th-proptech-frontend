@@ -8,10 +8,12 @@ import {
   type ContractOverviewSnapshot,
   type ContractPartyView,
   type ContractFinancialSummaryView,
+  type ContractStatus,
 } from '../api/contracts-api'
 import type { ContractActiveStep } from '../lib/resolve-contract-active-step'
 import { FEE_PROMO_NOTE } from '@/shared/lib/fee-promo-note'
 import { describePrepaidRent } from '@/shared/lib/prepaid-rent'
+import { formatVnd } from '@/shared/lib/format-vnd'
 
 export interface ContractSummaryCardProps {
   contract: ContractOverviewSnapshot
@@ -43,10 +45,51 @@ const LEDGER_LABELS: Record<ContractLedgerSummary['status'], string> = {
   'integrity-mismatch': 'Sai lệch toàn vẹn',
 }
 
-const formatVnd = (value: number): string =>
-  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(
-    value
-  )
+export function getContractStatusToneClasses(status: ContractStatus): string {
+  switch (status) {
+    case 'active':
+    case 'completed':
+      return 'border-success/30 bg-success-soft text-success-strong'
+    case 'awaiting-signature':
+    case 'fully-signed-pending-deposit':
+    case 'deposit-pending':
+    case 'deposit-paid':
+      return 'border-warning/30 bg-warning-soft text-warning-strong'
+    case 'terminated':
+    case 'cancelled':
+      return 'border-border bg-surface-muted text-muted'
+    case 'draft':
+    default:
+      return 'border-border bg-surface-muted text-fg'
+  }
+}
+
+function getExpiryInfo(
+  endDate: string,
+  status: ContractStatus
+): { label: string; isWarning: boolean } | null {
+  if (!endDate || status === 'cancelled' || status === 'terminated') {
+    return null
+  }
+  const end = new Date(endDate)
+  if (Number.isNaN(end.getTime())) return null
+  const formatted = end.toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  })
+  const daysLeft = Math.ceil((end.getTime() - Date.now()) / 86_400_000)
+  if (daysLeft < 0) {
+    return {
+      label: `Hết hạn ${formatted} · đã quá hạn`,
+      isWarning: true,
+    }
+  }
+  return {
+    label: `Hết hạn ${formatted} · còn ${daysLeft} ngày`,
+    isWarning: daysLeft < 30,
+  }
+}
 
 const formatDate = (value: string): string =>
   value ? new Date(value).toLocaleDateString('vi-VN') : '—'
@@ -104,63 +147,80 @@ export function ContractSummaryCard({
     },
   ]
 
-  const financialRows = [
+  const summaryFinancialRows = [
     { label: 'Tiền thuê/tháng', value: commercial.monthlyRent, primary: true },
     { label: 'Tiền cọc', value: commercial.deposit, primary: true },
-    ...(financialSummary
+    ...(financialSummary && financialSummary.initialPaymentTotal > 0
       ? [
           {
             label: 'Thanh toán ban đầu',
             value: financialSummary.initialPaymentTotal,
             primary: false,
           },
-          ...(financialSummary.prepaidRent
-            ? [
-                {
-                  label: describePrepaidRent(financialSummary.prepaidRent),
-                  value: financialSummary.prepaidRent.amount,
-                  primary: false,
-                },
-              ]
-            : []),
+        ]
+      : []),
+    ...(financialSummary?.prepaidRent && financialSummary.prepaidRent.amount > 0
+      ? [
           {
-            label: 'Cọc giữ chỗ',
-            value: financialSummary.holdingDeposit,
+            label: describePrepaidRent(financialSummary.prepaidRent),
+            value: financialSummary.prepaidRent.amount,
             primary: false,
           },
-          {
-            label: 'Bù cọc bảo đảm',
-            value: financialSummary.securityTopUpAmount,
-            primary: false,
-          },
-          ...(viewerRole === 'tenant'
-            ? [
-                {
-                  label: 'Phí dịch vụ khách thuê',
-                  value: financialSummary.tenantServiceFee,
-                  primary: false,
-                },
-              ]
-            : []),
-          ...(viewerRole === 'landlord'
-            ? [
-                {
-                  label: 'Hoa hồng chủ nhà',
-                  value: financialSummary.landlordCommission,
-                  primary: false,
-                },
-              ]
-            : []),
         ]
       : []),
   ]
 
-  const showsFeeNote = financialRows.some(
+  const detailFinancialRows = financialSummary
+    ? [
+        ...(financialSummary.prepaidRent &&
+        financialSummary.prepaidRent.amount === 0
+          ? [
+              {
+                label: describePrepaidRent(financialSummary.prepaidRent),
+                value: financialSummary.prepaidRent.amount,
+              },
+            ]
+          : []),
+        ...(financialSummary.holdingDeposit > 0
+          ? [
+              {
+                label: 'Cọc giữ chỗ',
+                value: financialSummary.holdingDeposit,
+              },
+            ]
+          : []),
+        ...(financialSummary.securityTopUpAmount > 0
+          ? [
+              {
+                label: 'Bù cọc bảo đảm',
+                value: financialSummary.securityTopUpAmount,
+              },
+            ]
+          : []),
+        ...(viewerRole === 'tenant' && financialSummary.tenantServiceFee > 0
+          ? [
+              {
+                label: 'Phí dịch vụ khách thuê',
+                value: financialSummary.tenantServiceFee,
+              },
+            ]
+          : []),
+        ...(viewerRole === 'landlord' && financialSummary.landlordCommission > 0
+          ? [
+              {
+                label: 'Hoa hồng chủ nhà',
+                value: financialSummary.landlordCommission,
+              },
+            ]
+          : []),
+      ]
+    : []
+
+  const showsFeeNote = detailFinancialRows.some(
     row =>
-      (row.label === 'Phí dịch vụ khách thuê' ||
-        row.label === 'Hoa hồng chủ nhà') &&
-      row.value > 0
+      row.label === 'Phí dịch vụ khách thuê' || row.label === 'Hoa hồng chủ nhà'
   )
+  const expiryInfo = getExpiryInfo(contract.endDate, contract.status)
 
   return (
     <section
@@ -196,7 +256,7 @@ export function ContractSummaryCard({
         <div className="flex flex-wrap gap-2 text-[11px]">
           <span
             data-testid="summary-business-status"
-            className="rounded-full border border-[var(--primary)] bg-[var(--primary-soft)] px-2.5 py-1 font-semibold text-[var(--primary)]"
+            className={`rounded-full border px-2.5 py-1 font-semibold ${getContractStatusToneClasses(contract.status)}`}
           >
             {contract.status === 'cancelled' ? (
               <span>Đã hủy</span>
@@ -206,6 +266,19 @@ export function ContractSummaryCard({
               </>
             )}
           </span>
+          {expiryInfo ? (
+            <span
+              data-testid="summary-expiry-chip"
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-semibold ${
+                expiryInfo.isWarning
+                  ? 'border-warning/40 bg-warning-soft text-warning-strong'
+                  : 'border-border bg-surface-muted text-muted'
+              }`}
+            >
+              <CalendarDays className="h-3 w-3" aria-hidden="true" />
+              <span>{expiryInfo.label}</span>
+            </span>
+          ) : null}
           <span
             data-testid="summary-ledger-status"
             className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2.5 py-1 font-semibold text-[var(--fg)]"
@@ -238,16 +311,14 @@ export function ContractSummaryCard({
         Tài chính
       </div>
       <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-        {financialRows.map(row => (
+        {summaryFinancialRows.map(row => (
           <div key={row.label}>
             <dt className="text-xs text-[var(--muted)]">{row.label}</dt>
             <dd
               className={
                 row.primary
                   ? 'text-sm font-bold text-[var(--fg)]'
-                  : row.value === 0
-                    ? 'text-xs font-medium text-[var(--muted)]'
-                    : 'text-xs font-semibold text-[var(--fg)]'
+                  : 'text-xs font-semibold text-[var(--fg)]'
               }
             >
               {formatVnd(row.value)}
@@ -255,6 +326,26 @@ export function ContractSummaryCard({
           </div>
         ))}
       </dl>
+      {detailFinancialRows.length > 0 ? (
+        <details
+          data-testid="financial-details-collapsible"
+          className="mt-3 rounded-md border border-[var(--border)] bg-[var(--surface-muted)]/50 px-3 py-2"
+        >
+          <summary className="cursor-pointer text-xs font-semibold text-[var(--fg)]">
+            Chi tiết khoản tiền ({detailFinancialRows.length})
+          </summary>
+          <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--border)] pt-2 sm:grid-cols-4">
+            {detailFinancialRows.map(row => (
+              <div key={row.label}>
+                <dt className="text-xs text-[var(--muted)]">{row.label}</dt>
+                <dd className="text-xs font-semibold text-[var(--fg)]">
+                  {formatVnd(row.value)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      ) : null}
       {showsFeeNote ? (
         <p
           data-testid="fee-promo-note"

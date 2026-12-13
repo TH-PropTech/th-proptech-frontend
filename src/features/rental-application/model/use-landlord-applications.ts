@@ -1,6 +1,7 @@
 'use client'
 
 import * as React from 'react'
+import { useSearchParams } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -11,12 +12,15 @@ import {
   type RentalApplicationList,
 } from '../api/rental-application-api'
 import { getRespondErrorMessage } from '../lib/application-labels'
+import {
+  countApplicationsByFilter,
+  filterApplications,
+  parseApplicationFilter,
+  sortApplications,
+  type ApplicationFilterStatus,
+} from '../lib/application-list-helpers'
 
-export type ApplicationFilterStatus =
-  | 'all'
-  | 'pending'
-  | 'accepted'
-  | 'rejected'
+export type { ApplicationFilterStatus }
 
 export interface RespondApplicationParams {
   id: string
@@ -28,7 +32,34 @@ export interface RespondApplicationParams {
 
 export function useLandlordApplications() {
   const queryClient = useQueryClient()
-  const [filter, setFilter] = React.useState<ApplicationFilterStatus>('all')
+  const searchParams = useSearchParams()
+  const urlFilter = parseApplicationFilter(searchParams?.get('filter'))
+  const [prevUrlFilter, setPrevUrlFilter] = React.useState(urlFilter)
+  const [filter, setFilterState] =
+    React.useState<ApplicationFilterStatus>(urlFilter)
+
+  if (prevUrlFilter !== urlFilter) {
+    setPrevUrlFilter(urlFilter)
+    setFilterState(urlFilter)
+  }
+
+  const setFilter = React.useCallback((next: ApplicationFilterStatus) => {
+    setFilterState(next)
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (next === 'all') {
+        params.delete('filter')
+      } else {
+        params.set('filter', next)
+      }
+      const query = params.toString()
+      const nextUrl = query
+        ? `${window.location.pathname}?${query}`
+        : window.location.pathname
+      window.history.replaceState(null, '', nextUrl)
+    }
+  }, [])
+
   const [selectedApplication, setSelectedApplication] =
     React.useState<RentalApplicationItem | null>(null)
 
@@ -42,19 +73,22 @@ export function useLandlordApplications() {
     [query.data?.items]
   )
 
-  const counts = React.useMemo(() => {
-    return {
-      all: applications.length,
-      pending: applications.filter(app => app.status === 'pending').length,
-      accepted: applications.filter(app => app.status === 'accepted').length,
-      rejected: applications.filter(app => app.status === 'rejected').length,
-    }
-  }, [applications])
+  const counts: {
+    all: number
+    pending: number
+    accepted: number
+    rejected: number
+    'has-contract'?: number
+  } = React.useMemo(
+    () => countApplicationsByFilter(applications),
+    [applications]
+  )
 
-  const filteredApplications = React.useMemo(() => {
-    if (filter === 'all') return applications
-    return applications.filter(app => app.status === filter)
-  }, [applications, filter])
+  const filteredApplications = React.useMemo(
+    () =>
+      sortApplications(filterApplications(applications, filter), 'landlord'),
+    [applications, filter]
+  )
 
   const respondMutation = useMutation({
     mutationFn: async (params: RespondApplicationParams) => {

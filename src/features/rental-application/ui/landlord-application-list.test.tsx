@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, within } from '@testing-library/react'
 import * as React from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { LandlordApplicationList } from './landlord-application-list'
 import * as hook from '../model/use-landlord-applications'
 import type { RentalApplicationItem } from '../api/rental-application-api'
@@ -8,11 +9,29 @@ import type { RentalApplicationItem } from '../api/rental-application-api'
 vi.mock('../model/use-landlord-applications', () => ({
   useLandlordApplications: vi.fn(),
 }))
+vi.mock('@/features/contracts', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/features/contracts')>()
+  return {
+    ...actual,
+    getMyContracts: vi.fn().mockResolvedValue([]),
+  }
+})
+
+function renderWithClient(ui: React.ReactElement) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return render(
+    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+  )
+}
 
 const mockItems: RentalApplicationItem[] = [
   {
     _id: 'app-pending-1',
     apartmentId: 'apt-1',
+    apartmentTitle: '60B An lac',
+    tenantName: 'Nguyễn Văn A',
     landlordId: 'landlord-1',
     tenantId: 'tenant-1',
     packageSnapshot: {
@@ -40,6 +59,14 @@ const mockItems: RentalApplicationItem[] = [
     landlordId: 'landlord-1',
     tenantId: 'tenant-2',
     contractId: 'contract-123',
+    contractHandoff: {
+      state: 'ready',
+      contractId: 'contract-123',
+      href: '/contracts/contract-123',
+      reasonCode: null,
+      contractStatus: 'awaiting-signature',
+      signedByTenant: false,
+    },
     packageSnapshot: {
       packageId: 'pkg-2',
       version: 1,
@@ -64,7 +91,7 @@ describe('LandlordApplicationList', () => {
   const defaultHookValue = {
     applications: mockItems,
     allApplications: mockItems,
-    counts: { all: 2, pending: 1, accepted: 1, rejected: 0 },
+    counts: { all: 2, pending: 1, accepted: 1, 'has-contract': 1, rejected: 0 },
     filter: 'all' as const,
     setFilter: vi.fn(),
     selectedApplication: null,
@@ -88,7 +115,7 @@ describe('LandlordApplicationList', () => {
       isLoading: true,
     })
 
-    render(<LandlordApplicationList />)
+    renderWithClient(<LandlordApplicationList />)
     expect(screen.getByTestId('landlord-application-loading')).toBeDefined()
   })
 
@@ -100,7 +127,7 @@ describe('LandlordApplicationList', () => {
       refetch: refetchMock,
     })
 
-    render(<LandlordApplicationList />)
+    renderWithClient(<LandlordApplicationList />)
     expect(screen.getByTestId('landlord-application-error')).toBeDefined()
 
     const retryBtn = screen.getByRole('button', { name: /thử lại/i })
@@ -114,18 +141,30 @@ describe('LandlordApplicationList', () => {
       applications: [],
     })
 
-    render(<LandlordApplicationList />)
+    renderWithClient(<LandlordApplicationList />)
     expect(screen.getByTestId('landlord-application-empty')).toBeDefined()
-    expect(screen.getByText(/chưa có hồ sơ đặt thuê nào/i)).toBeDefined()
+    expect(screen.getByText(/chưa có hồ sơ thuê nào/i)).toBeDefined()
   })
 
-  it('renders list of applications and allows clicking review button', () => {
+  it('renders list of applications with tenantName, apartmentTitle, and landlord contract action', () => {
     const onSelectMock = vi.fn()
-    render(<LandlordApplicationList onSelectApplication={onSelectMock} />)
+    renderWithClient(
+      <LandlordApplicationList onSelectApplication={onSelectMock} />
+    )
 
     expect(screen.getByTestId('landlord-application-list')).toBeDefined()
+    expect(screen.getByText('Nguyễn Văn A')).toBeDefined()
+    expect(screen.getByText('60B An lac')).toBeDefined()
     expect(screen.getByText('Kỹ sư phần mềm')).toBeDefined()
     expect(screen.getByText('Có thú cưng')).toBeDefined()
+
+    const acceptedCard = screen.getByTestId(
+      'landlord-application-item-app-accepted-2'
+    )
+    expect(within(acceptedCard).getByText('Chờ ký hợp đồng')).toBeDefined()
+    expect(
+      within(acceptedCard).getByRole('link', { name: /Xem hợp đồng/i })
+    ).toHaveAttribute('href', '/contracts/contract-123')
 
     const reviewBtn = screen.getByTestId('review-btn-app-pending-1')
     fireEvent.click(reviewBtn)
@@ -137,7 +176,7 @@ describe('LandlordApplicationList', () => {
   })
 
   it('changes filter tab when tab is clicked', () => {
-    render(<LandlordApplicationList />)
+    renderWithClient(<LandlordApplicationList />)
 
     const pendingTab = screen.getByTestId('filter-tab-pending')
     fireEvent.click(pendingTab)

@@ -69,14 +69,17 @@ const config: Config = {
         success: {
           DEFAULT: 'var(--success)',
           soft: 'var(--success-soft)',
+          strong: 'var(--success-strong)',
         },
         warning: {
           DEFAULT: 'var(--warning)',
           soft: 'var(--warning-soft)',
+          strong: 'var(--warning-strong)',
         },
         danger: {
           DEFAULT: 'var(--danger)',
           soft: 'var(--danger-soft)',
+          strong: 'var(--danger-strong)',
         },
         info: {
           DEFAULT: 'var(--info)',

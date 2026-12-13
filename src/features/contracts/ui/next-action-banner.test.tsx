@@ -39,7 +39,7 @@ describe('NextActionBanner', () => {
     expect(banner).toHaveTextContent('Hợp đồng đã được hủy')
     expect(banner).toHaveTextContent('Căn hộ đã được mở lại cho thuê')
     expect(banner).not.toHaveTextContent('hoàn tất các bước')
-    expect(screen.queryByRole('link', { name: /Thực hiện/ })).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
   })
 
   it('không render khi response chưa có flow', () => {
@@ -55,23 +55,25 @@ describe('NextActionBanner', () => {
     expect(screen.getByTestId('next-action-banner')).toHaveTextContent(
       'Đồng ý thỏa thuận cọc'
     )
-    expect(screen.getByRole('link', { name: /Thực hiện/ })).toHaveAttribute(
-      'href',
-      '/contracts/c-1/steps/deposit'
-    )
+    expect(
+      screen.getByRole('link', { name: /Đồng ý thỏa thuận cọc/ })
+    ).toHaveAttribute('href', '/contracts/c-1/steps/deposit')
   })
 
-  it('sau khi đồng ý cọc, banner chuyển sang thanh toán cọc', () => {
+  it('sau khi đồng ý cọc, banner chuyển sang thanh toán cọc và nêu số tiền cần trả', () => {
     render(
       <NextActionBanner
         contractId="c-1"
         flow={flow([action({ action: 'PAY_DEPOSIT' })], 'deposit')}
+        payableAmount={100_000}
       />
     )
 
-    expect(screen.getByTestId('next-action-banner')).toHaveTextContent(
-      'Thanh toán cọc'
-    )
+    const banner = screen.getByTestId('next-action-banner')
+    expect(banner).toHaveTextContent('Cần thanh toán bây giờ: 100.000 ₫')
+    expect(
+      screen.getByRole('link', { name: /Thanh toán cọc 100\.000 ₫/ })
+    ).toHaveAttribute('href', '/contracts/c-1/steps/deposit')
   })
 
   it('hợp đồng đã hoàn tất không coi đối soát lưu vết là việc cần làm', () => {

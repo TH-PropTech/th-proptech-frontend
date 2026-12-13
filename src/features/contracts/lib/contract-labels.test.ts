@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CONTRACT_STATUS_META,
   getContractStatusLabel,
+  getContractStatusMeta,
+  needsTenantAction,
   isDepositPaid,
   getLedgerStatusLabel,
   getLegalBasisLabel,
@@ -15,8 +18,29 @@ import {
 
 describe('contract labels', () => {
   it('maps known statuses to Vietnamese and passes unknown through', () => {
-    expect(getContractStatusLabel('awaiting-signature')).toBe('Chờ ký')
+    expect(getContractStatusLabel('awaiting-signature')).toBe('Chờ ký hợp đồng')
+    expect(getContractStatusLabel('completed')).toBe('Đã hoàn tất')
     expect(getContractStatusLabel('something-new')).toBe('something-new')
+  })
+
+  it('provides status meta with consistent tones and tenant action helper', () => {
+    expect(CONTRACT_STATUS_META.active).toEqual({
+      label: 'Đang hiệu lực',
+      tone: 'success',
+    })
+    expect(getContractStatusMeta('completed')).toEqual({
+      label: 'Đã hoàn tất',
+      tone: 'success',
+    })
+    expect(getContractStatusMeta('terminated')?.tone).toBe('neutral-muted')
+    expect(getContractStatusMeta(null)).toBeNull()
+
+    expect(needsTenantAction('awaiting-signature', false)).toBe(true)
+    expect(needsTenantAction('awaiting-signature', undefined)).toBe(true)
+    expect(needsTenantAction('awaiting-signature', true)).toBe(false)
+    expect(needsTenantAction('fully-signed-pending-deposit', true)).toBe(true)
+    expect(needsTenantAction('active', true)).toBe(false)
+    expect(needsTenantAction('completed', true)).toBe(false)
   })
 
   it('resolves legal basis names and sources, humanizing unknown ids', () => {

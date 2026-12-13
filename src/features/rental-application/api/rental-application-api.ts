@@ -1,6 +1,7 @@
 import { apiClient, ApiClientError } from '@/shared/api'
 import type { PrepaidRentPolicy } from '@/shared/lib/prepaid-rent'
 import type { FlowProfileSteps } from '@/features/rental-flow-config'
+import type { ContractStatus } from '@/features/contracts'
 
 export type RentalApplicationStatus = 'pending' | 'accepted' | 'rejected'
 export type RentalExecutionStrategy = 'SIGN_FIRST'
@@ -184,11 +185,15 @@ export interface RentalApplicationItem {
   provisioningStatus?: 'not-started' | 'ready' | 'failed'
   provisioningErrorCode?: string | null
   applicationRevision?: number
+  apartmentTitle?: string | null
+  apartmentThumbnail?: string | null
   contractHandoff?: {
     state: 'pending' | 'provisioning' | 'ready' | 'failed' | 'rejected'
     contractId: string | null
     href: string | null
     reasonCode: string | null
+    contractStatus?: ContractStatus | null
+    signedByTenant?: boolean | null
   }
 }
 export interface RentalApplicationList {

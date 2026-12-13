@@ -288,12 +288,8 @@ describe('ContractWorkspace', () => {
       hidden: true,
       name: 'Tiến trình và bằng chứng hợp đồng',
     })
-    expect(rail).toHaveClass(
-      'lg:sticky',
-      'lg:max-h-[calc(100vh-2rem)]',
-      'lg:overflow-y-auto',
-      'lg:p-1'
-    )
+    expect(rail).toHaveClass('lg:sticky', 'lg:top-4', 'lg:p-1')
+    expect(rail).not.toHaveClass('lg:overflow-y-auto')
 
     fireEvent.click(screen.getByLabelText('Mở rộng toàn màn hình'))
 
@@ -811,6 +807,109 @@ describe('ContractWorkspace', () => {
         screen.queryByText('Thanh toán đã được hệ thống xác nhận.')
       ).toBeNull()
       expect(window.location.search).toBe('')
+    })
+  })
+
+  describe('UI review density and single CTA (groups 7 & 8)', () => {
+    it('shows one primary CTA with specific deposit amount and no duplicate sidebar CTA', async () => {
+      vi.mocked(contractsApi.getContractView).mockResolvedValue({
+        ...mockView,
+        contract: {
+          ...mockView.contract,
+          status: 'fully-signed-pending-deposit',
+        },
+        deposit: {
+          agreementId: 'dep-1',
+          amount: 100_000,
+          status: 'pending',
+          paidAt: null,
+          txHash: null,
+        },
+        parties: {
+          tenant: { ...mockView.parties.tenant, hasSigned: true },
+          landlord: { ...mockView.parties.landlord, hasSigned: true },
+        },
+        actions: {
+          ...mockView.actions,
+          signingEligibility: {
+            eligible: false,
+            reasonCode: 'ALREADY_SIGNED',
+            message: null,
+          },
+        },
+        flow: {
+          version: 1,
+          strategy: 'SIGN_FIRST',
+          stages: [
+            {
+              key: 'document',
+              status: 'done',
+              blockers: [],
+              completedAt: null,
+            },
+            { key: 'signing', status: 'done', blockers: [], completedAt: null },
+            {
+              key: 'deposit',
+              status: 'active',
+              blockers: [],
+              completedAt: null,
+            },
+            {
+              key: 'ledger',
+              status: 'upcoming',
+              blockers: [],
+              completedAt: null,
+            },
+          ],
+          activeStage: 'deposit',
+          nextActions: [
+            {
+              action: 'PAY_DEPOSIT',
+              actorRole: 'tenant',
+              enabled: true,
+              reasonCode: null,
+              stage: 'deposit',
+            },
+          ],
+        },
+      })
+
+      render(<ContractWorkspace contractId="c-100" />)
+
+      const banner = await screen.findByTestId('next-action-banner')
+      expect(banner).toHaveTextContent('Cần thanh toán bây giờ: 100.000 ₫')
+      expect(
+        within(banner).getByRole('link', { name: /Thanh toán cọc 100\.000 ₫/ })
+      ).toHaveAttribute('href', '/contracts/c-100/steps/deposit')
+      expect(screen.queryByTestId('contract-flow-current-step-link')).toBeNull()
+    })
+
+    it('hides zero-value financial rows and shows warning expiry chip when under 30 days', async () => {
+      const soon = new Date(Date.now() + 20 * 86_400_000).toISOString()
+      vi.mocked(contractsApi.getContractView).mockResolvedValue({
+        ...mockView,
+        contract: {
+          ...mockView.contract,
+          status: 'active',
+          endDate: soon,
+        },
+        financialSummary: {
+          initialPaymentTotal: 0,
+          holdingDeposit: 5_000_000,
+          securityTopUpAmount: 0,
+          tenantServiceFee: 0,
+          landlordCommission: 0,
+        },
+      })
+
+      render(<ContractWorkspace contractId="c-100" />)
+
+      const summary = await screen.findByTestId('contract-summary-card')
+      expect(summary).not.toHaveTextContent('Thanh toán ban đầu')
+      expect(summary).not.toHaveTextContent('Phí dịch vụ khách thuê')
+      const expiryChip = screen.getByTestId('summary-expiry-chip')
+      expect(expiryChip).toHaveTextContent(/còn (19|20) ngày/)
+      expect(expiryChip.className).toContain('bg-warning-soft')
     })
   })
 })

@@ -34,10 +34,13 @@
   /* ── Semantic ── */
   --success: #6b8e4e;
   --success-soft: #e8f0df;
+  --success-strong: #4a6634;
   --warning: #e9a23b;
   --warning-soft: #fbedcf;
+  --warning-strong: #8a5a10;
   --danger: #d64545;
   --danger-soft: #f8dfdf;
+  --danger-strong: #a32f2f;
   --info: #7a6a61;
   --info-soft: #eee8e4;
 

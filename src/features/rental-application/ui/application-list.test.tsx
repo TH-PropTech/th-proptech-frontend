@@ -8,11 +8,19 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApplicationList } from './application-list'
 import { getMyRentalApplications } from '../api/rental-application-api'
+import { getMyContracts } from '@/features/contracts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 vi.mock('../api/rental-application-api', () => ({
   getMyRentalApplications: vi.fn(),
 }))
+vi.mock('@/features/contracts', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/features/contracts')>()
+  return {
+    ...actual,
+    getMyContracts: vi.fn().mockResolvedValue([]),
+  }
+})
 
 function renderWithClient(ui: React.ReactElement) {
   const queryClient = new QueryClient({
@@ -45,7 +53,7 @@ describe('ApplicationList Component', () => {
     const errorEl = await screen.findByTestId('application-list-error')
     expect(errorEl).toBeInTheDocument()
     expect(
-      screen.getByText('Không tải được danh sách hồ sơ đặt thuê.')
+      screen.getByText('Không tải được danh sách hồ sơ thuê.')
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: /Thử lại/i }))
@@ -64,7 +72,7 @@ describe('ApplicationList Component', () => {
 
     const emptyEl = await screen.findByTestId('application-list-empty')
     expect(emptyEl).toBeInTheDocument()
-    expect(screen.getByText('Chưa có hồ sơ ứng tuyển nào')).toBeInTheDocument()
+    expect(screen.getByText('Chưa có hồ sơ thuê nào')).toBeInTheDocument()
 
     const exploreLink = screen.getByRole('link', {
       name: /Khám phá căn hộ cho thuê/i,
@@ -202,17 +210,14 @@ describe('ApplicationList Component', () => {
     })
     expect(detailLink).toHaveAttribute('href', '/properties/apt-1')
 
-    // App 2: accepted with contract link
-    expect(
-      screen.getByTestId('application-item-app-accepted-222')
-    ).toBeInTheDocument()
-    const contractLink = screen.getByRole('link', {
-      name: /Xem & Ký hợp đồng/i,
+    // App 2: accepted with contractId but missing contractStatus -> only "Xem hợp đồng", no "Cần ký ngay"
+    const app2 = screen.getByTestId('application-item-app-accepted-222')
+    expect(app2).toBeInTheDocument()
+    const contractLink = within(app2).getByRole('link', {
+      name: /Xem hợp đồng/i,
     })
-    expect(contractLink).toHaveAttribute(
-      'href',
-      '/rental-applications/app-accepted-222/contract-invite'
-    )
+    expect(contractLink).toHaveAttribute('href', '/contracts/contract-xyz-999')
+    expect(within(app2).queryByText('Cần ký ngay')).toBeNull()
 
     // App 3: accepted with provisioning failed
     expect(
@@ -221,5 +226,136 @@ describe('ApplicationList Component', () => {
     expect(
       screen.getByText(/Chuẩn bị hợp đồng số thất bại/i)
     ).toBeInTheDocument()
+  })
+
+  it('shows accurate contract status badges, CTAs, closed group, and other contracts', async () => {
+    const base = {
+      apartmentId: 'apt-1',
+      tenantId: 'tenant-1',
+      landlordId: 'landlord-1',
+      status: 'accepted' as const,
+      reasonCode: null,
+      actorId: null,
+      actorTimestamp: null,
+      createdAt: '2026-09-10T00:00:00Z',
+      updatedAt: '2026-09-10T00:00:00Z',
+      occupants: 2,
+      moveInDate: '2026-10-01',
+      occupation: 'Engineer',
+      hasPets: false,
+    }
+
+    vi.mocked(getMyRentalApplications).mockResolvedValue({
+      items: [
+        {
+          ...base,
+          _id: 'app-awaiting',
+          apartmentTitle: 'Căn Chờ Ký',
+          contractId: 'c-awaiting',
+          contractHandoff: {
+            state: 'ready',
+            contractId: 'c-awaiting',
+            href: '/contracts/c-awaiting',
+            reasonCode: null,
+            contractStatus: 'awaiting-signature',
+            signedByTenant: false,
+          },
+        },
+        {
+          ...base,
+          _id: 'app-deposit',
+          apartmentTitle: 'Căn Chờ Cọc',
+          contractId: 'c-deposit',
+          contractHandoff: {
+            state: 'ready',
+            contractId: 'c-deposit',
+            href: '/contracts/c-deposit',
+            reasonCode: null,
+            contractStatus: 'fully-signed-pending-deposit',
+            signedByTenant: true,
+          },
+        },
+        {
+          ...base,
+          _id: 'app-completed',
+          apartmentTitle: 'Căn Hoàn Tất',
+          contractId: 'c-completed',
+          contractHandoff: {
+            state: 'ready',
+            contractId: 'c-completed',
+            href: '/contracts/c-completed',
+            reasonCode: null,
+            contractStatus: 'completed',
+            signedByTenant: true,
+          },
+        },
+        {
+          ...base,
+          _id: 'app-terminated',
+          apartmentTitle: 'Căn Chấm Dứt',
+          contractId: 'c-term',
+          contractHandoff: {
+            state: 'ready',
+            contractId: 'c-term',
+            href: '/contracts/c-term',
+            reasonCode: null,
+            contractStatus: 'terminated',
+            signedByTenant: true,
+          },
+        },
+      ],
+      total: 4,
+      page: 1,
+      limit: 20,
+      totalPages: 1,
+    })
+
+    vi.mocked(getMyContracts).mockResolvedValue([
+      {
+        _id: 'c-other',
+        contractCode: 'HD-OTHER-1',
+        propertyId: 'p-other',
+        propertyTitle: 'Căn Hợp Đồng Khác',
+        tenantId: 'tenant-1',
+        landlordId: 'landlord-9',
+        startDate: '2026-09-01',
+        endDate: '2027-09-01',
+        monthlyRent: 12000000,
+        deposit: 12000000,
+        paymentDay: 5,
+        status: 'active',
+        contractHash: null,
+        blockchainAddress: null,
+        signedByTenant: true,
+        signedByLandlord: true,
+        rentalApplicationId: null,
+      } as never,
+    ])
+
+    renderWithClient(<ApplicationList />)
+    await screen.findByTestId('application-list')
+
+    const awaitingCard = screen.getByTestId('application-item-app-awaiting')
+    expect(within(awaitingCard).getByText('Cần ký ngay')).toBeInTheDocument()
+    expect(
+      within(awaitingCard).getByRole('link', { name: /Ký hợp đồng/i })
+    ).toBeInTheDocument()
+
+    const depositCard = screen.getByTestId('application-item-app-deposit')
+    expect(
+      within(depositCard).getByRole('link', { name: /Thanh toán cọc/i })
+    ).toBeInTheDocument()
+
+    const closedGroup = screen.getByTestId('closed-applications-group')
+    expect(within(closedGroup).getByText('Đã kết thúc (2)')).toBeInTheDocument()
+    expect(within(closedGroup).queryByText('Cần ký ngay')).toBeNull()
+    expect(within(closedGroup).getByText('Đã hoàn tất')).toBeInTheDocument()
+    expect(within(closedGroup).getByText('Đã chấm dứt')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('filter-tab-has-contract'))
+    expect(
+      await screen.findByTestId('other-contracts-section')
+    ).toBeInTheDocument()
+    expect(screen.getByText('Căn Hợp Đồng Khác')).toBeInTheDocument()
   })
 })
