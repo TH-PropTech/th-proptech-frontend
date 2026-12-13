@@ -50,7 +50,6 @@ import {
   useContractTermination,
 } from '@/features/contracts'
 import { ledgerEventLabel } from '@/shared/lib/ledger-event-labels'
-import { TransactionTimeline } from '@/features/rental-transactions'
 import { DepositPaymentPanel } from '@/features/payments'
 import { RailGroup } from './rail-group'
 import { LandlordReceiptsPanel } from './landlord-receipts-panel'
@@ -685,10 +684,6 @@ export function ContractWorkspace({
               isVerifying={isVerifyingIntegrity}
               integrityResult={integrityResult}
             />
-
-            {contract.applicationId ? (
-              <TransactionTimeline applicationId={contract.applicationId} />
-            ) : null}
 
             {auditEvents && auditEvents.length > 0 && (
               <div
