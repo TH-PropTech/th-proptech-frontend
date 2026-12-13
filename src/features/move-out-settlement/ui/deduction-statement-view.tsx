@@ -88,6 +88,10 @@ export function DeductionStatementView({
                 <p className="text-[11px] font-semibold text-[var(--info)]">
                   Tính từ chỉ số công tơ
                 </p>
+              ) : line.source === 'overstay-rent-suggestion' ? (
+                <p className="text-[11px] font-semibold text-[var(--info)]">
+                  Tiền thuê thời gian chậm trả nhà
+                </p>
               ) : null}
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="min-w-0 break-words font-semibold text-[var(--fg)]">

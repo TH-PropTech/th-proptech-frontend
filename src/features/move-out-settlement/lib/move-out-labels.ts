@@ -78,6 +78,8 @@ const ERROR_LABELS: Record<string, string> = {
   STATEMENT_DEDUCTION_EXCEEDS_DEPOSIT:
     'Tổng khấu trừ không được vượt quá tiền cọc.',
   STATEMENT_REFUND_EXCEEDS_LIMIT: 'Số tiền hoàn vượt quá số cọc còn phải hoàn.',
+  MOVE_OUT_CONTRACT_STATE_INVALID:
+    'Chỉ báo đã trả nhà được khi hợp đồng đã chấm dứt hoặc đã có thông báo chấm dứt.',
   HTTP_403: 'Bạn không có quyền thực hiện thao tác này.',
   HTTP_409: 'Trạng thái đã thay đổi. Vui lòng tải lại trang.',
 }
@@ -134,3 +136,42 @@ export const formatDate = (value: string): string =>
 
 export const REFUND_DECLARATION_NOTICE =
   'Khoản hoàn cọc chuyển qua Ví Mộc và được khách thuê xác nhận. Nền tảng không giữ, không chuyển và không kiểm chứng tiền.'
+
+/** Nội dung banner trả nhà sau chấm dứt, theo vai trò người xem. */
+export function getReturnNoticeBanner(
+  state: 'return-overdue' | 'awaiting-record' | 'record-overdue',
+  role: 'tenant' | 'landlord',
+  dates: {
+    effectiveAt?: string | null | undefined
+    recordDueAt?: string | null | undefined
+  }
+): { title: string; body: string } {
+  const due = dates.recordDueAt ? formatDate(dates.recordDueAt) : ''
+  if (state === 'awaiting-record') {
+    return role === 'tenant'
+      ? {
+          title: 'Đã báo trả nhà',
+          body: `Chủ nhà cần ghi biên bản trả nhà trước ${due}. Căn hộ được mở cho thuê lại khi có biên bản.`,
+        }
+      : {
+          title: 'Khách thuê báo đã trả nhà',
+          body: `Vui lòng ghi biên bản trả nhà trước ${due}.`,
+        }
+  }
+  if (state === 'record-overdue') {
+    return role === 'tenant'
+      ? {
+          title: 'Chủ nhà quá hạn ghi biên bản trả nhà',
+          body: `Hạn ghi biên bản là ${due}. Hệ thống đã lưu lại sự việc làm chứng cứ.`,
+        }
+      : {
+          title: 'Quá hạn ghi biên bản trả nhà',
+          body: `Hạn ghi biên bản là ${due}. Vui lòng ghi biên bản trả nhà ngay.`,
+        }
+  }
+  const effective = dates.effectiveAt ? formatDate(dates.effectiveAt) : ''
+  return {
+    title: 'Quá hạn trả nhà',
+    body: `Hợp đồng đã chấm dứt từ ngày ${effective}. Khách thuê phải trả tiền thuê cho thời gian chậm trả nhà; khoản này được khấu trừ qua bảng khấu trừ cọc.`,
+  }
+}

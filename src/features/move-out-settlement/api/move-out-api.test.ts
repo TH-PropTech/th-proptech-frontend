@@ -6,6 +6,7 @@ import {
   getDepositStatement,
   getMoveOutHandover,
   recordDepositRefund,
+  reportMoveOutReturned,
   uploadEvidencePhotos,
 } from './move-out-api'
 
@@ -40,6 +41,17 @@ describe('move-out api', () => {
     expect(apiClient.post).toHaveBeenCalledWith(
       '/move-out-handovers/contract/c1/confirm',
       { handoverHash: 'hash' }
+    )
+  })
+
+  it('posts the returned notice for the tenant', async () => {
+    await reportMoveOutReturned('c 1', {
+      returnedAt: '2030-03-01T05:00:00.000Z',
+      note: 'Để chìa ở bảo vệ',
+    })
+    expect(apiClient.post).toHaveBeenCalledWith(
+      '/move-out-handovers/contract/c%201/returned-notice',
+      { returnedAt: '2030-03-01T05:00:00.000Z', note: 'Để chìa ở bảo vệ' }
     )
   })
 

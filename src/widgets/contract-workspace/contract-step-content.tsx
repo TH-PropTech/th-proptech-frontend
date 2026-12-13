@@ -342,6 +342,10 @@ export function ContractStepContent({
           handoverStatus={data.flow?.moveOut?.handoverStatus}
           moveInHandedOverAt={data.settlement?.handover?.handedOverAt}
           utilityRates={data.contract.commercial.utilityRates}
+          contractStatus={data.contract.status}
+          terminationRequestId={data.contract.terminationRequestId}
+          terminationEffectiveAt={data.contract.terminationEffectiveAt}
+          returnNotice={data.contract.moveOutReturnNotice}
         />
         <ContractDisputeCard
           contractId={contractId}

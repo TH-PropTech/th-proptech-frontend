@@ -6,6 +6,8 @@ import type {
   LineResponseInput,
   MoveOutHandover,
   MoveOutHandoverInput,
+  MoveOutReturnNotice,
+  MoveOutReturnNoticeInput,
   RefundInput,
 } from './move-out-types'
 
@@ -66,6 +68,16 @@ export const disputeMoveOutHandover = (
   apiClient.post<MoveOutHandover>(`${handoverPath(contractId)}/dispute`, {
     note,
   })
+
+/** Khách báo đã trả nhà khi chủ nhà chưa ghi biên bản; không mở lại căn hộ. */
+export const reportMoveOutReturned = (
+  contractId: string,
+  input: MoveOutReturnNoticeInput
+): Promise<MoveOutReturnNotice> =>
+  apiClient.post<MoveOutReturnNotice>(
+    `${handoverPath(contractId)}/returned-notice`,
+    input
+  )
 
 export const downloadMoveOutHandoverPdf = (contractId: string): Promise<Blob> =>
   apiClient.getBlob(`${handoverPath(contractId)}/pdf`)

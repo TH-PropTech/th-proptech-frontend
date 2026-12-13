@@ -65,7 +65,7 @@ export interface DepositStatementLine {
   amount: number
   evidenceUrls: string[]
   /** Vắng mặt = Chủ nhà tự nhập; `meter-suggestion` = gợi ý từ chỉ số công tơ. */
-  source?: 'manual' | 'meter-suggestion'
+  source?: 'manual' | 'meter-suggestion' | 'overstay-rent-suggestion'
   tenantResponse: {
     decision: 'accept' | 'reject'
     note: string | null
@@ -125,7 +125,7 @@ export interface DeductionLineInput {
   reason: string
   amount: number
   evidenceUrls?: string[]
-  source?: 'manual' | 'meter-suggestion'
+  source?: 'manual' | 'meter-suggestion' | 'overstay-rent-suggestion'
 }
 
 export type UtilitySuggestionNote =
@@ -137,11 +137,11 @@ export type UtilitySuggestionNote =
 
 export interface UtilitySuggestion {
   lines: Array<{
-    kind: 'electricity' | 'water' | 'service'
+    kind: 'electricity' | 'water' | 'service' | 'overstay-rent'
     reason: string
     amount: number
     evidenceUrls: string[]
-    source: 'meter-suggestion'
+    source: 'meter-suggestion' | 'overstay-rent-suggestion'
   }>
   notes: UtilitySuggestionNote[]
 }
@@ -172,3 +172,16 @@ export type MoveOutActionKey =
 export type MoveOutGates = Partial<
   Record<MoveOutActionKey, { enabled: boolean; reasonCode: string | null }>
 >
+
+/** Khách báo đã trả nhà; chủ nhà phải ghi biên bản trước `recordDueAt`. */
+export interface MoveOutReturnNotice {
+  returnedAt: string
+  note: string | null
+  recordDueAt: string
+  overdueRemindedAt?: string | null
+}
+
+export interface MoveOutReturnNoticeInput {
+  returnedAt: string
+  note?: string
+}

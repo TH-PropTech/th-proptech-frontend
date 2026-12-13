@@ -34,7 +34,14 @@ interface LineDraft {
   reason: string
   amount: string
   evidenceUrls: string[]
-  source?: 'meter-suggestion'
+  source?: SuggestionSource
+}
+
+type SuggestionSource = 'meter-suggestion' | 'overstay-rent-suggestion'
+
+const SUGGESTION_LABELS: Record<SuggestionSource, string> = {
+  'meter-suggestion': 'Gợi ý từ chỉ số công tơ',
+  'overstay-rent-suggestion': 'Gợi ý tiền thuê thời gian chậm trả nhà',
 }
 
 const MAX_LINES = 50
@@ -65,8 +72,8 @@ export function DeductionStatementEditor({
       reason: line.reason,
       amount: String(line.amount),
       evidenceUrls: line.evidenceUrls ?? [],
-      ...(line.source === 'meter-suggestion'
-        ? { source: 'meter-suggestion' as const }
+      ...(line.source && line.source !== 'manual'
+        ? { source: line.source }
         : {}),
     }))
   )
@@ -99,12 +106,12 @@ export function DeductionStatementEditor({
       )
       // Gợi ý mới thay gợi ý cũ; khoản Chủ nhà tự nhập được giữ nguyên.
       setLines(current => [
-        ...current.filter(line => line.source !== 'meter-suggestion'),
+        ...current.filter(line => !line.source),
         ...result.lines.map(line => ({
           reason: line.reason,
           amount: String(line.amount),
           evidenceUrls: line.evidenceUrls,
-          source: 'meter-suggestion' as const,
+          source: line.source,
         })),
       ])
       setSuggestNotes(
@@ -214,9 +221,9 @@ export function DeductionStatementEditor({
           data-testid="deduction-line-editor"
           className="space-y-2 rounded-lg border border-[var(--border)] p-3"
         >
-          {line.source === 'meter-suggestion' ? (
+          {line.source ? (
             <p className="text-[11px] font-semibold text-[var(--info)]">
-              Gợi ý từ chỉ số công tơ
+              {SUGGESTION_LABELS[line.source]}
             </p>
           ) : null}
           <div className="grid gap-2 sm:grid-cols-[3fr_1fr_auto]">
