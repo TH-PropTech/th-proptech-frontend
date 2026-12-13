@@ -6,62 +6,26 @@ import Image from 'next/image'
 import type { Route } from 'next'
 import { Button } from '@/shared/ui/button'
 import {
-  ThumbsUp,
-  ThumbsDown,
   Sparkles,
   Building,
   ExternalLink,
   ShieldCheck,
   Eye,
-  SlidersHorizontal,
 } from 'lucide-react'
-import type { RecommendationResult } from '@/features/ai-recommendation'
 import type { FeaturedCard } from '../../model/home-apartment-stats'
 
 const MAX_FEATURED_CARDS = 3
 
-// The recommendation API does not report verification or VR availability,
-// so those badges stay hidden rather than being assumed.
-function toCardFromRecommendation(result: RecommendationResult): FeaturedCard {
-  return {
-    id: result.id,
-    name: result.name,
-    district: result.district,
-    rent_price: result.rent_price,
-    rooms: result.rooms,
-    ...(result.image_url ? { image_url: result.image_url } : {}),
-    reasons: result.reasons,
-    match_score: result.match_score,
-    isVerified: false,
-    hasVr: false,
-  }
-}
+const RECOMMENDATIONS_HREF = '/recommendations' as Route
 
 interface FeaturedApartmentsProps {
   apartments: FeaturedCard[]
   isApartmentsLoading: boolean
-  results: RecommendationResult[]
-  isLoading: boolean
-  likedIds: Record<string | number, 'like' | 'dislike'>
-  hasSubmitted: boolean
-  handleFeedback: (
-    id: string | number,
-    type: 'like' | 'dislike'
-  ) => Promise<void>
-  onOpenSurvey: () => void
-  isAuthenticated: boolean
 }
 
 export function FeaturedApartments({
   apartments,
   isApartmentsLoading,
-  results,
-  isLoading,
-  likedIds,
-  hasSubmitted,
-  handleFeedback,
-  onOpenSurvey,
-  isAuthenticated,
 }: FeaturedApartmentsProps): React.ReactElement {
   const formatVnd = (num: number) => {
     return new Intl.NumberFormat('vi-VN', {
@@ -71,18 +35,8 @@ export function FeaturedApartments({
     }).format(num)
   }
 
-  const getScoreBg = (score: number) => {
-    if (score >= 80) return 'bg-[#6B8E4E]'
-    if (score >= 60) return 'bg-[#E9A23B]'
-    return 'bg-[#9F3F2A]'
-  }
-
-  const isAiRecommended = hasSubmitted && results.length > 0
-  const displayedResults = (
-    isAiRecommended ? results.map(toCardFromRecommendation) : apartments
-  ).slice(0, MAX_FEATURED_CARDS)
-  const isCatalogLoading = !hasSubmitted && isApartmentsLoading
-  const isCatalogEmpty = !hasSubmitted && displayedResults.length === 0
+  const displayedResults = apartments.slice(0, MAX_FEATURED_CARDS)
+  const isCatalogEmpty = displayedResults.length === 0
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-12 md:px-10 relative z-20">
@@ -90,35 +44,20 @@ export function FeaturedApartments({
         <div>
           <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#9F3F2A] flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-[#E9A23B] fill-[#E9A23B]/20" />
-            {isAiRecommended
-              ? 'Đề xuất cá nhân hoá cho bạn'
-              : 'Bộ sưu tập căn hộ tuyển chọn'}
+            Bộ sưu tập căn hộ tuyển chọn
           </span>
           <h2 className="mt-2 font-marketing text-2xl sm:text-3xl font-bold text-fg">
-            {isAiRecommended
-              ? 'Căn hộ AI gợi ý phù hợp nhất'
-              : 'Căn hộ nổi bật & minh bạch'}
+            Căn hộ nổi bật & minh bạch
           </h2>
         </div>
         <div className="flex items-center gap-3">
-          {hasSubmitted ? (
-            <button
-              type="button"
-              onClick={onOpenSurvey}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#9F3F2A] hover:text-[#833221] bg-white border border-[#E3D8D0] px-3.5 py-2 rounded-full shadow-sm hover:border-[#9F3F2A]/30 transition-all cursor-pointer"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              Thay đổi tiêu chí AI
-            </button>
-          ) : (
-            <Button
-              onClick={onOpenSurvey}
-              className="rounded-full bg-[#9F3F2A] hover:bg-[#833221] text-white font-bold text-xs px-4 py-2 transition-all shadow-sm active:scale-95 cursor-pointer flex items-center gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Gợi ý theo ngân sách
-            </Button>
-          )}
+          <Link
+            href={RECOMMENDATIONS_HREF}
+            className="rounded-full bg-[#9F3F2A] hover:bg-[#833221] text-white font-bold text-xs px-4 py-2 transition-all shadow-sm active:scale-95 flex items-center gap-1.5"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Gợi ý theo ngân sách
+          </Link>
           <Link
             href={'/properties' as Route}
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#9F3F2A] hover:underline"
@@ -141,8 +80,8 @@ export function FeaturedApartments({
         </div>
       </div>
 
-      {/* AI Recommendation Banner Callout if not yet submitted */}
-      {!hasSubmitted && (
+      {/* AI Recommendation Banner Callout */}
+      {
         <div className="mb-8 rounded-2xl bg-gradient-to-r from-[#FAF7F2] via-white to-[#FAF7F2] border border-[#E3D8D0] p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-[#9F3F2A]/10 border border-[#9F3F2A]/20 flex items-center justify-center shrink-0 text-[#9F3F2A]">
@@ -158,16 +97,16 @@ export function FeaturedApartments({
               </p>
             </div>
           </div>
-          <Button
-            onClick={onOpenSurvey}
-            className="shrink-0 rounded-full bg-[#9F3F2A] hover:bg-[#833221] text-white font-bold text-xs px-5 py-2.5 transition-all shadow-sm active:scale-95 cursor-pointer whitespace-nowrap"
+          <Link
+            href={RECOMMENDATIONS_HREF}
+            className="shrink-0 rounded-full bg-[#9F3F2A] hover:bg-[#833221] text-white font-bold text-xs px-5 py-2.5 text-center transition-all shadow-sm active:scale-95 whitespace-nowrap"
           >
             Bắt đầu khảo sát (Mất 1 phút)
-          </Button>
+          </Link>
         </div>
-      )}
+      }
 
-      {isLoading || isCatalogLoading ? (
+      {isApartmentsLoading ? (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map(i => (
             <div
@@ -196,24 +135,6 @@ export function FeaturedApartments({
             Hiện chưa có căn hộ đang cho thuê. Vui lòng quay lại sau hoặc xem
             toàn bộ danh sách căn hộ.
           </p>
-        </div>
-      ) : hasSubmitted && results.length === 0 ? (
-        <div className="bg-[#FFFDF9] border border-[#E3D8D0] rounded-3xl p-10 text-center space-y-4 max-w-xl mx-auto shadow-sm">
-          <Building className="w-12 h-12 text-[#8A7968]/60 mx-auto stroke-[1.5]" />
-          <h3 className="text-base font-bold text-fg font-display">
-            Chưa tìm thấy căn hộ phù hợp hoàn toàn
-          </h3>
-          <p className="text-xs text-[#8A7968] font-body leading-relaxed">
-            Hệ thống chưa tìm thấy căn hộ nào khớp với các thông số bạn đã chọn.
-            Hãy thử nới rộng khoảng ngân sách hoặc khu vực để AI có thể gợi ý
-            nhiều kết quả hơn.
-          </p>
-          <Button
-            onClick={onOpenSurvey}
-            className="rounded-full bg-[#9F3F2A] hover:bg-[#833221] text-white font-bold text-xs px-6 py-2 cursor-pointer"
-          >
-            Thay đổi thông tin khảo sát
-          </Button>
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -244,23 +165,12 @@ export function FeaturedApartments({
                 {/* Subtle gradient overlay on image */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
 
-                {/* Badges: Match score or Featured */}
+                {/* Badges */}
                 <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-1.5 z-10">
-                  {isAiRecommended ? (
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-white shadow-sm flex items-center gap-1 ${getScoreBg(
-                        apt.match_score
-                      )}`}
-                    >
-                      <Sparkles className="w-3 h-3 text-white fill-white/10" />
-                      {apt.match_score}% Khớp
-                    </span>
-                  ) : (
-                    <span className="rounded-full bg-[#9F3F2A] px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-white shadow-sm flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-white" />
-                      Nổi bật
-                    </span>
-                  )}
+                  <span className="rounded-full bg-[#9F3F2A] px-2.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-wider text-white shadow-sm flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-white" />
+                    Nổi bật
+                  </span>
                   {apt.hasVr && (
                     <span className="rounded-full bg-black/60 backdrop-blur-md px-2.5 py-0.5 font-mono text-[11px] font-bold text-white shadow-sm flex items-center gap-1">
                       <Eye className="w-3 h-3 text-emerald-400" />
@@ -322,39 +232,6 @@ export function FeaturedApartments({
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    {isAuthenticated && isAiRecommended && (
-                      <>
-                        <Button
-                          size="icon"
-                          variant="outline"
-                          className={`w-8 h-8 rounded-full ${
-                            likedIds[apt.id] === 'like'
-                              ? 'bg-[#6B8E4E] border-[#6B8E4E] text-white hover:bg-[#6B8E4E]'
-                              : 'border-[#E3D8D0] text-[#8A7968] hover:bg-[#E3D8D0]/10'
-                          }`}
-                          onClick={() => handleFeedback(apt.id, 'like')}
-                          disabled={likedIds[apt.id] !== undefined}
-                          aria-label="Thích căn hộ này"
-                        >
-                          <ThumbsUp className="w-3.5 h-3.5" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="outline"
-                          className={`w-8 h-8 rounded-full ${
-                            likedIds[apt.id] === 'dislike'
-                              ? 'bg-[#9F3F2A] border-[#9F3F2A] text-white hover:bg-[#9F3F2A]'
-                              : 'border-[#E3D8D0] text-[#8A7968] hover:bg-[#E3D8D0]/10'
-                          }`}
-                          onClick={() => handleFeedback(apt.id, 'dislike')}
-                          disabled={likedIds[apt.id] !== undefined}
-                          aria-label="Không thích căn hộ này"
-                        >
-                          <ThumbsDown className="w-3.5 h-3.5" />
-                        </Button>
-                      </>
-                    )}
-
                     <Link href={`/properties/${apt.id}` as Route}>
                       <Button
                         size="sm"

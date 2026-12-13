@@ -6,8 +6,17 @@ import type {
   RecommendationLocation,
 } from './types'
 
+const DEFAULT_SURVEY: SurveyState = {
+  age: 25,
+  income: 15000000,
+  preferred_district: '',
+  preferred_city: '',
+  rooms: 1,
+  has_gym: false,
+  has_parking: false,
+}
+
 export const useRecommendation = () => {
-  const [step, setStep] = useState<number>(1)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string | null>(null)
   const [results, setResults] = useState<RecommendationResult[]>([])
@@ -15,15 +24,7 @@ export const useRecommendation = () => {
     Record<string | number, 'like' | 'dislike'>
   >({})
 
-  const [survey, setSurvey] = useState<SurveyState>({
-    age: 25,
-    income: 15000000,
-    preferred_district: '',
-    preferred_city: '',
-    rooms: 1,
-    has_gym: false,
-    has_parking: false,
-  })
+  const [survey, setSurvey] = useState<SurveyState>(DEFAULT_SURVEY)
   const [hasSubmitted, setHasSubmitted] = useState<boolean>(false)
   const [locations, setLocations] = useState<RecommendationLocation[]>([])
   const [locationsLoaded, setLocationsLoaded] = useState<boolean>(false)
@@ -50,15 +51,22 @@ export const useRecommendation = () => {
     setSurvey(prev => ({ ...prev, ...fields }))
   }, [])
 
-  const nextStep = useCallback(() => setStep(prev => prev + 1), [])
-  const prevStep = useCallback(() => setStep(prev => Math.max(1, prev - 1)), [])
-  const resetSurvey = useCallback(() => {
-    setStep(1)
+  /** Xóa kết quả, giữ nguyên thông tin khảo sát. */
+  const clearResults = useCallback(() => {
     setResults([])
     setError(null)
     setLikedIds({})
     setHasSubmitted(false)
   }, [])
+
+  /** Đưa khảo sát về mặc định (giữ Tỉnh/Thành nhiều căn nhất) và xóa kết quả. */
+  const resetSurvey = useCallback(() => {
+    setSurvey({
+      ...DEFAULT_SURVEY,
+      preferred_city: locations[0]?.city ?? '',
+    })
+    clearResults()
+  }, [clearResults, locations])
 
   const submitSurvey = useCallback(async () => {
     setIsLoading(true)
@@ -66,8 +74,8 @@ export const useRecommendation = () => {
     try {
       const data = await recommendationApi.getRecommendations(survey)
       setResults(data)
+      setLikedIds({})
       setHasSubmitted(true)
-      setStep(4) // Go to result screen directly to avoid dependency on nextStep
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : String(err)
       setError(
@@ -107,7 +115,6 @@ export const useRecommendation = () => {
   )
 
   return {
-    step,
     survey,
     results,
     isLoading,
@@ -118,8 +125,7 @@ export const useRecommendation = () => {
     locationsLoaded,
     loadLocations,
     updateSurvey,
-    nextStep,
-    prevStep,
+    clearResults,
     resetSurvey,
     submitSurvey,
     handleFeedback,

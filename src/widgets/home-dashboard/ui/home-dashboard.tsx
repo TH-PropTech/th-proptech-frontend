@@ -25,19 +25,13 @@ import {
   buildDistrictStats,
   toFeaturedCard,
 } from '../model/home-apartment-stats'
-import {
-  RecommendationModal,
-  useRecommendation,
-} from '@/features/ai-recommendation'
 
 export function HomeDashboard(): React.ReactElement {
-  const [isRecOpen, setIsRecOpen] = React.useState(false)
   const [user, setUser] = React.useState<{
     name: string
     kycStatus: string
   } | null>(null)
 
-  const recommendation = useRecommendation()
   const { apartments, isLoading: isApartmentsLoading } = useHomeApartments()
   const featuredCards = React.useMemo(
     () => apartments.filter(item => item.priceNum > 0).map(toFeaturedCard),
@@ -70,8 +64,6 @@ export function HomeDashboard(): React.ReactElement {
       if (timer) clearTimeout(timer)
     }
   }, [])
-
-  const handleOpenSurvey = () => setIsRecOpen(true)
 
   return (
     <div className="relative min-h-screen bg-bg text-fg selection:bg-primary/20 selection:text-primary">
@@ -221,13 +213,6 @@ export function HomeDashboard(): React.ReactElement {
         <FeaturedApartments
           apartments={featuredCards}
           isApartmentsLoading={isApartmentsLoading}
-          results={recommendation.results}
-          isLoading={recommendation.isLoading}
-          likedIds={recommendation.likedIds}
-          hasSubmitted={recommendation.hasSubmitted}
-          handleFeedback={recommendation.handleFeedback}
-          onOpenSurvey={handleOpenSurvey}
-          isAuthenticated={!!user}
         />
         <ComparisonSection />
         <ApartmentTypes types={bedroomStats} />
@@ -244,14 +229,6 @@ export function HomeDashboard(): React.ReactElement {
 
       {/* Page Footer */}
       <Footer />
-
-      {/* Recommendation Modal */}
-      <RecommendationModal
-        isOpen={isRecOpen}
-        onClose={() => setIsRecOpen(false)}
-        recommendation={recommendation}
-        isAuthenticated={!!user}
-      />
     </div>
   )
 }
