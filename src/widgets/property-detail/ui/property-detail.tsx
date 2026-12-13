@@ -1,7 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import Image from 'next/image'
 import { useParams } from 'next/navigation'
 import { HomeHeader } from '@/widgets/home-dashboard/ui/home-header'
 import { Footer } from '@/shared/ui/footer'
@@ -456,17 +455,6 @@ export function PropertyDetail(): React.ReactElement {
                   Thông tin chủ nhà
                 </h3>
                 <div className="flex items-center gap-4">
-                  <Image
-                    src={
-                      property.landlord.avatar ||
-                      'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e'
-                    }
-                    alt={property.landlord.fullName}
-                    width={56}
-                    height={56}
-                    unoptimized
-                    className="w-14 h-14 rounded-full object-cover border-2 border-primary/15 shadow-sm"
-                  />
                   <div className="space-y-1 text-left">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <h4 className="font-marketing text-sm font-bold text-fg">
