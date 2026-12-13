@@ -1,9 +1,8 @@
 /**
  * Limits on what a landlord can type for rent and deposit. Rents run from a few hundred
- * thousand to tens of millions a month, so the only hard stops are values that cannot be
- * real (a typo in the unit); everything merely unusual is a warning the landlord can ignore.
+ * thousand to tens of millions a month, so the only hard stop is a value above the cap
+ * (a typo in the unit); everything merely unusual is a warning the landlord can ignore.
  */
-export const MIN_MONTHLY_RENT_VND = 100_000
 export const MAX_MONTHLY_RENT_VND = 1_000_000_000
 export const MAX_DEPOSIT_MONTHS = 12
 
@@ -58,11 +57,8 @@ export function fixedDepositWarning(
   return null
 }
 
-/** Hard stop: a rent no landlord would charge, almost always a slip in the unit. */
+/** Hard stop: a rent above the cap, almost always a slip in the unit. */
 export function rentError(rentVnd: number): string | null {
-  if (rentVnd > 0 && rentVnd < MIN_MONTHLY_RENT_VND) {
-    return `Giá thuê tối thiểu ${formatVndAmount(MIN_MONTHLY_RENT_VND)}/tháng.`
-  }
   if (rentVnd > MAX_MONTHLY_RENT_VND) {
     return `Giá thuê tối đa ${formatVndAmount(MAX_MONTHLY_RENT_VND)}/tháng.`
   }
