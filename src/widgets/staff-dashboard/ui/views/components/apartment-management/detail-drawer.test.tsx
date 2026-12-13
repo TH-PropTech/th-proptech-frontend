@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { apiClient } from '@/shared/api/api-client'
 import { DetailDrawer } from './detail-drawer'
@@ -96,6 +96,11 @@ describe('DetailDrawer VR tour and editing', () => {
 })
 
 describe('DetailDrawer media views', () => {
+  beforeEach(() => {
+    vi.mocked(apiClient.post).mockClear()
+    vi.mocked(apiClient.patch).mockClear()
+  })
+
   it('keeps normal and 360 images in separate views', () => {
     renderDrawer()
     expect(screen.getByAltText('Ảnh căn hộ 1')).toHaveAttribute(
@@ -111,8 +116,11 @@ describe('DetailDrawer media views', () => {
     )
   })
 
-  it('persists uploaded files to the selected 360 collection', async () => {
-    const updated = { ...apartment, images360: ['/new-360.jpg'] }
+  it('appends added files to the selected 360 collection', async () => {
+    const updated = {
+      ...apartment,
+      images360: ['/panorama.jpg', '/new-360.jpg'],
+    }
     vi.mocked(apiClient.post).mockResolvedValue({ urls: ['/new-360.jpg'] })
     vi.mocked(apiClient.patch).mockResolvedValue(updated)
     const onMediaChange = vi.fn()
@@ -128,9 +136,53 @@ describe('DetailDrawer media views', () => {
     await waitFor(() =>
       expect(apiClient.patch).toHaveBeenCalledWith(
         `/apartments/${apartment.id}/media`,
-        { images360: ['/new-360.jpg'] }
+        { images360: ['/panorama.jpg', '/new-360.jpg'] }
       )
     )
     expect(onMediaChange).toHaveBeenCalledWith(updated)
+  })
+
+  it('replaces only the selected 360 image', async () => {
+    vi.mocked(apiClient.post).mockResolvedValue({ urls: ['/new-360.jpg'] })
+    vi.mocked(apiClient.patch).mockResolvedValue({
+      ...apartment,
+      images360: ['/new-360.jpg'],
+    })
+    renderDrawer(vi.fn())
+    fireEvent.click(screen.getByRole('button', { name: 'Ảnh 360° (1)' }))
+
+    fireEvent.change(screen.getByLabelText('Chọn ảnh thay thế'), {
+      target: {
+        files: [new File(['image'], 'room.jpg', { type: 'image/jpeg' })],
+      },
+    })
+
+    await waitFor(() =>
+      expect(apiClient.patch).toHaveBeenCalledWith(
+        `/apartments/${apartment.id}/media`,
+        { images360: ['/new-360.jpg'] }
+      )
+    )
+  })
+
+  it('deletes only the selected 360 image after confirmation', async () => {
+    vi.mocked(apiClient.patch).mockResolvedValue({
+      ...apartment,
+      images360: [],
+    })
+    renderDrawer(vi.fn())
+    fireEvent.click(screen.getByRole('button', { name: 'Ảnh 360° (1)' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa ảnh 1' }))
+    expect(apiClient.patch).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Xóa ảnh' }))
+
+    await waitFor(() =>
+      expect(apiClient.patch).toHaveBeenCalledWith(
+        `/apartments/${apartment.id}/media`,
+        { images360: [] }
+      )
+    )
+    expect(apiClient.post).not.toHaveBeenCalled()
   })
 })

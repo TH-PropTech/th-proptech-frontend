@@ -4,8 +4,12 @@ import * as React from 'react'
 import { toast } from 'sonner'
 import { ExternalLink, ImageIcon, ScanLine } from 'lucide-react'
 import { apiClient } from '@/shared/api/api-client'
+import { ConfirmDialog } from '@/shared/ui/confirm-dialog'
 import { ImageGallery } from './image-gallery'
 import type { StaffApartment } from './types'
+
+/** Khớp giới hạn của backend (UpdateApartmentMediaDto). */
+const MAX_IMAGES = 20
 
 type MediaType = 'gallery' | 'images360'
 
@@ -19,21 +23,23 @@ export interface ApartmentMediaPanelProps {
 
 const LABELS: Record<
   MediaType,
-  { empty: string; upload: string; noun: string }
+  { empty: string; replace: string; add: string; noun: string }
 > = {
   gallery: {
     empty: 'Chưa có ảnh thường',
-    upload: 'Tải ảnh thường để thay thế',
+    replace: 'Thay ảnh {n}',
+    add: 'Thêm ảnh thường',
     noun: 'ảnh thường',
   },
   images360: {
     empty: 'Chưa có ảnh 360°',
-    upload: 'Tải ảnh 360° để thay thế',
+    replace: 'Thay ảnh {n}',
+    add: 'Thêm ảnh 360°',
     noun: 'ảnh 360°',
   },
 }
 
-/** Xem, tải lên và thay thế ảnh thường / ảnh 360° của một căn hộ. */
+/** Xem, thêm, thay thế và xóa ảnh thường / ảnh 360° của một căn hộ. */
 export function ApartmentMediaPanel({
   apartmentId,
   gallery,
@@ -43,30 +49,72 @@ export function ApartmentMediaPanel({
 }: ApartmentMediaPanelProps): React.ReactElement {
   const [mediaType, setMediaType] = React.useState<MediaType>('gallery')
   const [isUploading, setIsUploading] = React.useState(false)
+  const [pendingDelete, setPendingDelete] = React.useState<number | null>(null)
 
   const images = mediaType === 'gallery' ? gallery : images360
   const labels = LABELS[mediaType]
 
-  const handleUpload = async (files: FileList): Promise<void> => {
+  /** Tải file lên (nếu có) rồi ghi danh sách ảnh mới; `build` ghép URL mới vào danh sách cũ. */
+  const saveMedia = async (
+    files: File[],
+    build: (urls: string[]) => string[],
+    successMessage: string
+  ): Promise<void> => {
     setIsUploading(true)
     try {
-      const formData = new FormData()
-      Array.from(files).forEach(f => formData.append('images', f))
-      const res = await apiClient.post<{ urls: string[] }>(
-        '/apartments/upload',
-        formData
-      )
+      let urls: string[] = []
+      if (files.length > 0) {
+        const formData = new FormData()
+        files.forEach(f => formData.append('images', f))
+        const res = await apiClient.post<{ urls: string[] }>(
+          '/apartments/upload',
+          formData
+        )
+        urls = res.urls
+      }
       const updated = await apiClient.patch<StaffApartment>(
         `/apartments/${apartmentId}/media`,
-        { [mediaType]: res.urls }
+        { [mediaType]: build(urls) }
       )
       onMediaChange(updated)
-      toast.success(`Đã thay thế ${res.urls.length} ${labels.noun} thành công!`)
+      toast.success(successMessage)
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Upload ảnh thất bại')
     } finally {
       setIsUploading(false)
     }
+  }
+
+  const handleReplace = (index: number, file: File): Promise<void> =>
+    saveMedia(
+      [file],
+      urls =>
+        images.map((current, i) =>
+          i === index ? (urls[0] ?? current) : current
+        ),
+      `Đã thay ảnh ${index + 1} thành công!`
+    )
+
+  const handleAdd = async (files: FileList): Promise<void> => {
+    if (images.length + files.length > MAX_IMAGES) {
+      toast.error(`Tối đa ${MAX_IMAGES} ${labels.noun} cho mỗi căn hộ`)
+      return
+    }
+    await saveMedia(
+      Array.from(files),
+      urls => [...images, ...urls],
+      `Đã thêm ${files.length} ${labels.noun} thành công!`
+    )
+  }
+
+  const handleConfirmDelete = async (): Promise<void> => {
+    if (pendingDelete === null) return
+    const index = pendingDelete
+    await saveMedia(
+      [],
+      () => images.filter((_, i) => i !== index),
+      `Đã xóa ảnh ${index + 1}`
+    )
   }
 
   const tabClass = (active: boolean): string =>
@@ -109,10 +157,22 @@ export function ApartmentMediaPanel({
       ) : null}
       <ImageGallery
         images={images}
-        onUpload={handleUpload}
+        onReplace={handleReplace}
+        onAdd={handleAdd}
+        onDelete={setPendingDelete}
         isUploading={isUploading}
         emptyLabel={labels.empty}
-        uploadLabel={labels.upload}
+        replaceLabel={labels.replace}
+        addLabel={labels.add}
+      />
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={open => !open && setPendingDelete(null)}
+        title={`Xóa ảnh ${(pendingDelete ?? 0) + 1}`}
+        description={`Ảnh này sẽ bị gỡ khỏi danh sách ${labels.noun} của căn hộ.`}
+        confirmText="Xóa ảnh"
+        variant="danger"
+        onConfirm={handleConfirmDelete}
       />
     </div>
   )
