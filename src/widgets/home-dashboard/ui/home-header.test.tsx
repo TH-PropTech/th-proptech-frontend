@@ -65,6 +65,23 @@ describe('HomeHeader (layout, account menu & responsive contract)', () => {
     expect(screen.queryByRole('menu', { name: 'Menu tài khoản' })).toBeNull()
   })
 
+  it.each([
+    [['tenant'], true],
+    [['tenant', 'landlord'], true],
+    [['landlord'], false],
+    [['staff'], false],
+    [['admin'], false],
+  ])('nút tin nhắn với vai trò %j: hiện = %s', (roles, shown) => {
+    localStorage.setItem('accessToken', 't')
+    localStorage.setItem(
+      'user',
+      JSON.stringify({ name: 'A', email: 'a@b.c', roles })
+    )
+    render(<HomeHeader />)
+
+    expect(screen.queryByTestId('messages-button') !== null).toBe(shown)
+  })
+
   it('logo và nút yêu thích có shrink-0, nút yêu thích ẩn dưới sm trên topbar', () => {
     render(<HomeHeader />)
     const logoLink = screen.getAllByRole('link')[0]!

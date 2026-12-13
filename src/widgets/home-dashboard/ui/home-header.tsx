@@ -22,6 +22,11 @@ interface UserStored {
   kycStatus?: string
 }
 
+/** Chỉ người thuê nhắn tin trực tiếp; chủ nhà và nhân viên không dùng kênh này. */
+function canUseMessaging(roles: string[] | undefined): boolean {
+  return !roles || roles.includes('tenant')
+}
+
 export function HomeHeader(): React.ReactElement {
   const [isScrolled, setIsScrolled] = React.useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false)
@@ -202,7 +207,9 @@ export function HomeHeader(): React.ReactElement {
             </button>
           )}
 
-          {user && <MessagesHeaderButton isLightHeader={isLightHeader} />}
+          {user && canUseMessaging(user.roles) ? (
+            <MessagesHeaderButton isLightHeader={isLightHeader} />
+          ) : null}
 
           {user && <NotificationBell isLightHeader={isLightHeader} />}
 
