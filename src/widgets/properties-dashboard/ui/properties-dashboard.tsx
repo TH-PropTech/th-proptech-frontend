@@ -15,8 +15,11 @@ import type { SavedSearchFilters } from '@/features/saved-searches'
 import type { ApartmentItem } from '@/entities/properties'
 import { PropertiesPagination } from './components/properties-pagination'
 import { toast } from 'sonner'
+import { useMatchedApartmentIds } from '@/features/ai-recommendation'
+import { useCurrentUserId } from '@/features/direct-messaging'
 
 export function PropertiesDashboard(): React.ReactElement {
+  const matchedIds = useMatchedApartmentIds(useCurrentUserId() !== null)
   const {
     searchKeyword,
     setSearchKeyword,
@@ -304,6 +307,7 @@ export function PropertiesDashboard(): React.ReactElement {
                     isSelected={compareIds.includes(apt.id)}
                     onToggleCompare={() => handleToggleCompare(apt)}
                     disableCompare={compareIds.length >= 4}
+                    isMatch={matchedIds.has(apt.id)}
                   />
                 ))}
               </div>

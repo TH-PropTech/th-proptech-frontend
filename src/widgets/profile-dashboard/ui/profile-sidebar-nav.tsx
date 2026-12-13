@@ -11,6 +11,7 @@ import {
   Bookmark,
   ShieldCheck,
   Users,
+  House,
 } from 'lucide-react'
 
 import type { ProfileTab } from '../model/profile-tabs'
@@ -75,6 +76,11 @@ export function ProfileSidebarNav({
             id: 'saved-searches',
             label: 'Tìm kiếm đã lưu',
             icon: Bookmark,
+          },
+          {
+            id: 'rental-needs',
+            label: 'Nhu cầu thuê nhà',
+            icon: House,
           },
         ],
       },

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { AiRecommendationPage } from '@/widgets/ai-recommendation-page'
+import { redirect } from 'next/navigation'
 
 export const metadata: Metadata = {
-  title: 'Gợi ý căn hộ AI',
-  description:
-    'Khảo sát nhu cầu và nhận gợi ý căn hộ phù hợp tài chính, vị trí, tiện ích nhờ mô hình Naive Bayes.',
+  title: 'Nhu cầu thuê nhà | TH-PropTech',
+  description: 'Khai nhu cầu thuê nhà trong hồ sơ để nhận gợi ý căn hộ.',
 }
 
-export default function RecommendationsPage(): React.ReactElement {
-  return <AiRecommendationPage />
+/** Trang khảo sát riêng đã bỏ; liên kết cũ trỏ về tab nhu cầu thuê trong hồ sơ. */
+export default function RecommendationsPage(): never {
+  redirect('/profile?tab=rental-needs')
 }

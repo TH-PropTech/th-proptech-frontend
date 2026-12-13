@@ -71,3 +71,17 @@ describe('ApartmentCard availability projection', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Còn trống')
   })
 })
+
+describe('ApartmentCard match badge [uc_search_apartment]', () => {
+  afterEach(() => cleanup())
+
+  it('shows "Phù hợp với bạn" when the apartment is recommended', () => {
+    render(<ApartmentCard apt={baseApartment} isMatch />)
+    expect(screen.getByText('Phù hợp với bạn')).toBeInTheDocument()
+  })
+
+  it('has no badge by default', () => {
+    render(<ApartmentCard apt={baseApartment} />)
+    expect(screen.queryByText('Phù hợp với bạn')).not.toBeInTheDocument()
+  })
+})

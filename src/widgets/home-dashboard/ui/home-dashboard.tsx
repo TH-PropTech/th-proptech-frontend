@@ -8,6 +8,9 @@ import { Footer } from '@/shared/ui/footer'
 import { HeroSection } from './components/hero-section'
 import { PlatformOverview } from './components/platform-overview'
 import { FeaturedApartments } from './components/featured-apartments'
+import { PersonalRecommendations } from './components/personal-recommendations'
+import { useMyRecommendations } from '@/features/ai-recommendation'
+import { useCurrentUserId } from '@/features/direct-messaging'
 import { ComparisonSection } from './components/comparison-section'
 import { ApartmentTypes } from './components/apartment-types'
 import { RentalProcessTimeline } from './components/rental-process-timeline'
@@ -33,6 +36,10 @@ export function HomeDashboard(): React.ReactElement {
   } | null>(null)
 
   const { apartments, isLoading: isApartmentsLoading } = useHomeApartments()
+  const isAuthenticated = useCurrentUserId() !== null
+  const { recommendations, isLoading: isRecommendationsLoading } =
+    useMyRecommendations({ enabled: isAuthenticated })
+  const hasPersonalRecommendations = (recommendations?.items.length ?? 0) > 0
   const featuredCards = React.useMemo(
     () => apartments.filter(item => item.priceNum > 0).map(toFeaturedCard),
     [apartments]
@@ -210,10 +217,17 @@ export function HomeDashboard(): React.ReactElement {
         )}
         <PlatformOverview />
 
-        <FeaturedApartments
-          apartments={featuredCards}
-          isApartmentsLoading={isApartmentsLoading}
-        />
+        {recommendations && hasPersonalRecommendations ? (
+          <PersonalRecommendations recommendations={recommendations} />
+        ) : (
+          <FeaturedApartments
+            apartments={featuredCards}
+            isApartmentsLoading={
+              isApartmentsLoading || isRecommendationsLoading
+            }
+            isAuthenticated={isAuthenticated}
+          />
+        )}
         <ComparisonSection />
         <ApartmentTypes types={bedroomStats} />
         <RentalProcessTimeline />

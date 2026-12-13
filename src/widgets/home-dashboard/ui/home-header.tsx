@@ -82,7 +82,6 @@ export function HomeHeader(): React.ReactElement {
   const navItems = [
     { name: 'Trang chủ', href: '/' },
     { name: 'Căn hộ', href: '/properties' },
-    { name: 'Gợi ý AI', href: '/recommendations' },
     { name: 'Cộng đồng', href: '/community' },
     { name: 'Cẩm nang', href: '/process' },
   ]

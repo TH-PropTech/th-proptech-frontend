@@ -1,36 +1,42 @@
-export interface SurveyState {
-  age: number
-  income: number
-  /** Phường mong muốn; chuỗi rỗng = bất kỳ phường nào trong Tỉnh/Thành. */
-  preferred_district: string
+/** Nhu cầu thuê nhà người dùng gửi lên để lưu (ghi đè bản cũ). */
+export interface RentalNeedsInput {
+  /** Ngân sách thuê mỗi tháng (VND). */
+  monthlyBudget: number
   /** Tỉnh/Thành mong muốn (địa chỉ 2 cấp mới). */
-  preferred_city: string
-  rooms: number
-  has_gym: boolean
-  has_parking: boolean
+  city: string
+  /** Phường mong muốn; chuỗi rỗng = bất kỳ phường nào. */
+  ward: string
+  bedrooms: number
+  needsGym: boolean
+  needsParking: boolean
 }
 
-export interface RecommendationResult {
-  id: string | number
+/** Nhu cầu thuê đã lưu trên server. */
+export interface RentalNeeds extends RentalNeedsInput {
+  /** ISO time của lần lưu gần nhất. */
+  updatedAt: string
+}
+
+/** Căn hộ được gợi ý cho người dùng. */
+export interface PersonalRecommendationItem {
+  id: string
   name: string
   /** Nhãn khu vực đã ghép sẵn: "Phường X, TP. Hồ Chí Minh". */
   district: string
-  city?: string
-  ward?: string
+  city: string
+  ward: string
   rent_price: number
   rooms: number
-  has_gym: boolean
-  has_parking: boolean
   image_url?: string
-  match_score: number
+  /** Tối đa 2 lý do ngắn. */
   reasons: string[]
-  confidence: 'Cao' | 'Trung bình' | 'Thấp'
-  contributions: {
-    finance: number
-    location: number
-    demographics: number
-    amenities: number
-  }
+}
+
+export interface PersonalRecommendations {
+  hasNeeds: boolean
+  /** Kết quả gần với nhu cầu (đã nới điều kiện giá). */
+  relaxed: boolean
+  items: PersonalRecommendationItem[]
 }
 
 /** Tỉnh/Thành đang có căn hộ trống, kèm các Phường. */

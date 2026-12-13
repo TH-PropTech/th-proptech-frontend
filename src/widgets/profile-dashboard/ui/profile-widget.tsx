@@ -105,6 +105,10 @@ export function ProfileWidget(): React.ReactElement {
               <ProfileFeatureHub feature="saved-searches" />
             </TabsContent>
 
+            <TabsContent value="rental-needs" className="outline-none mt-0">
+              <ProfileFeatureHub feature="rental-needs" />
+            </TabsContent>
+
             <TabsContent value="safety-reports" className="outline-none mt-0">
               <ProfileFeatureHub feature="safety-reports" />
             </TabsContent>
