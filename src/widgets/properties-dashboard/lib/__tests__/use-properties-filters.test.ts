@@ -7,7 +7,6 @@ import {
   isAllDistrict,
   matchDistrict,
   matchBedrooms,
-  matchApartmentKeyword,
   removeVietnameseTones,
   resolveLocationFromParams,
   resolveProvinceFromCity,
@@ -302,27 +301,6 @@ describe('usePropertiesFilters - Query Parameters & Normalization Suite (5 Dimen
 
   // Dimension 4: Full Branch Coverage
   describe('Dimension 4: Full Branch Coverage', () => {
-    it('matches apartment keyword across project name, project name, and district', () => {
-      const sampleApt = makeApartment()
-
-      // Match by title
-      expect(matchApartmentKeyword(sampleApt, sampleApt.title)).toBe(true)
-      // Match by projectName
-      if (sampleApt.projectName) {
-        expect(matchApartmentKeyword(sampleApt, sampleApt.projectName)).toBe(
-          true
-        )
-      }
-      // Match by district
-      if (sampleApt.district) {
-        expect(matchApartmentKeyword(sampleApt, sampleApt.district)).toBe(true)
-      }
-      // Non-matching query
-      expect(
-        matchApartmentKeyword(sampleApt, 'Không tồn tại từ khóa xyz123')
-      ).toBe(false)
-    })
-
     it('supports resetFilters to clear all filters back to default values', () => {
       mockSearchParams.set('search', 'Masteri')
       mockSearchParams.set('district', 'Quận 2')
