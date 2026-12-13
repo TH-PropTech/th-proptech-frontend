@@ -48,7 +48,11 @@ vi.mock('./modal-contract', () => ({ ModalContract: () => null }))
 vi.mock('./modal-handover-archive', () => ({
   ModalHandoverArchive: () => null,
 }))
-vi.mock('./profile-feature-hub', () => ({ ProfileFeatureHub: () => null }))
+vi.mock('./profile-feature-hub', () => ({
+  ProfileFeatureHub: ({ feature }: { feature: string }) => (
+    <div data-testid={`hub-${feature}`} />
+  ),
+}))
 
 describe('ProfileWidget', () => {
   const baseProfile = {
@@ -96,6 +100,22 @@ describe('ProfileWidget', () => {
     render(<ProfileWidget />)
     expect(replaceMock).toHaveBeenCalledWith('/login')
   })
+
+  it.each(['tenant', 'landlord'] as const)(
+    'shows the rental needs tab for %s [uc_search_apartment]',
+    role => {
+      vi.mocked(useProfileModule.useProfile).mockReturnValue({
+        ...baseProfile,
+        role,
+        activeTab: 'rental-needs',
+      } as unknown as ReturnType<typeof useProfileModule.useProfile>)
+
+      render(<ProfileWidget />)
+
+      expect(screen.getAllByText('Nhu cầu thuê nhà').length).toBeGreaterThan(0)
+      expect(screen.getByTestId('hub-rental-needs')).toBeDefined()
+    }
+  )
 
   it('does not render landlord tabs when role is tenant', () => {
     vi.mocked(useProfileModule.useProfile).mockReturnValue(

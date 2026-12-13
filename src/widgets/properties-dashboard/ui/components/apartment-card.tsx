@@ -7,6 +7,7 @@ import type { Route } from 'next'
 import { Button } from '@/shared/ui/button'
 import { useFavorites } from '@/shared/lib/use-favorites'
 import { AuthRequiredModal } from '@/widgets/community-dashboard/ui/components/auth-required-modal'
+import { MatchBadge } from '@/features/ai-recommendation'
 import {
   formatRentPrice,
   getRentalAvailabilityPresentation,
@@ -41,6 +42,8 @@ interface ApartmentCardProps {
   isSelected?: boolean
   onToggleCompare?: () => void
   disableCompare?: boolean
+  /** Căn nằm trong gợi ý theo nhu cầu đã lưu của người xem. */
+  isMatch?: boolean
 }
 
 export function ApartmentCard({
@@ -49,6 +52,7 @@ export function ApartmentCard({
   isSelected = false,
   onToggleCompare,
   disableCompare = false,
+  isMatch = false,
 }: ApartmentCardProps): React.ReactElement {
   const { isFavorite, toggleFavorite } = useFavorites()
   const [showAuthModal, setShowAuthModal] = React.useState(false)
@@ -85,6 +89,9 @@ export function ApartmentCard({
                 backgroundSize: '10px 10px',
               }}
             />
+          )}
+          {isMatch && (
+            <MatchBadge className="absolute bottom-2.5 left-3 z-10" />
           )}
           {/* Overlay gradient to keep text/buttons readable */}
           <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none" />

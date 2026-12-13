@@ -1,11 +1,15 @@
 'use client'
 
 import * as React from 'react'
-import { Bell, ShieldCheck } from 'lucide-react'
+import { Bell, House, ShieldCheck } from 'lucide-react'
 import { AlertList, SavedSearchesList } from '@/features/saved-searches'
 import { MyReportsList } from '@/features/safety-reports'
+import { RentalNeedsForm } from '@/features/ai-recommendation'
 
-export type ProfileFeature = 'saved-searches' | 'safety-reports'
+export type ProfileFeature =
+  | 'saved-searches'
+  | 'safety-reports'
+  | 'rental-needs'
 
 interface ProfileFeatureHubProps {
   feature: ProfileFeature
@@ -38,6 +42,24 @@ export function ProfileFeatureHub({
           <AlertList />
         </section>
       </div>
+    )
+  }
+
+  if (feature === 'rental-needs') {
+    return (
+      <section className={PANEL_CLASS} aria-labelledby="rental-needs-title">
+        <h2
+          id="rental-needs-title"
+          className="mb-1 flex items-center gap-2 text-lg font-bold text-fg"
+        >
+          <House className="h-5 w-5 text-primary" /> Nhu cầu thuê nhà
+        </h2>
+        <p className="mb-5 text-sm text-muted">
+          Cho chúng tôi biết ngân sách và khu vực bạn muốn ở. Căn hộ phù hợp sẽ
+          hiện ở trang chủ và được đánh dấu trong danh sách căn hộ.
+        </p>
+        <RentalNeedsForm />
+      </section>
     )
   }
 

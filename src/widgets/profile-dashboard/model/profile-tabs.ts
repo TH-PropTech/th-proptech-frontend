@@ -6,6 +6,7 @@ const SHARED_TABS = [
   'appointments',
   'rental-applications',
   'saved-searches',
+  'rental-needs',
   'wallet',
   'safety-reports',
   'security',
