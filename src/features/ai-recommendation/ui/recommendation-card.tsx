@@ -33,7 +33,6 @@ interface RecommendationCardProps {
   feedback?: 'like' | 'dislike' | undefined
   canFeedback: boolean
   onFeedback: (type: 'like' | 'dislike') => void
-  onOpenDetail: () => void
 }
 
 const formatVnd = (num: number): string =>
@@ -100,7 +99,6 @@ export function RecommendationCard({
   feedback,
   canFeedback,
   onFeedback,
-  onOpenDetail,
 }: RecommendationCardProps): React.ReactElement {
   const isTop1 = rank === 1
   const style = matchStyle(apt.match_score)
@@ -209,7 +207,8 @@ export function RecommendationCard({
           </span>
         </div>
         <p className="mb-2.5 text-[10px] font-medium text-[#7a6a61]">
-          Mức độ đáp ứng (Độ khớp) chi tiết theo từng yếu tố
+          Mức độ đáp ứng từng yếu tố. % Hợp = 50% điểm Naive Bayes (lịch sử
+          thuê) + 50% điểm kiểm duyệt theo yêu cầu của bạn.
         </p>
         <div className="flex flex-col gap-1.5">
           {XAI_ROWS.map(row => {
@@ -261,7 +260,6 @@ export function RecommendationCard({
         </div>
         <Link
           href={`/properties/${apt.id}` as Route}
-          onClick={onOpenDetail}
           className="flex shrink-0 items-center justify-center gap-1 self-end rounded-full border border-[#9f3f2a] px-4 py-1.5 text-xs font-bold text-[#9f3f2a] transition-colors hover:bg-[#9f3f2a] hover:text-white"
         >
           Xem chi tiết
