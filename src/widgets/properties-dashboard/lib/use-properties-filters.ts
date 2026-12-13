@@ -70,24 +70,6 @@ export function matchBedrooms(
   return itemBedrooms === targetFilter
 }
 
-export function matchApartmentKeyword(
-  apt: ApartmentItem,
-  keyword: string
-): boolean {
-  if (!keyword.trim()) return true
-  const kw = removeVietnameseTones(keyword)
-  const fields = [
-    apt.title,
-    apt.description,
-    apt.location,
-    apt.projectName,
-    apt.district,
-    apt.street,
-    apt.ward,
-  ]
-  return fields.some(f => f && removeVietnameseTones(f).includes(kw))
-}
-
 export function resolveProvinceFromCity(
   city?: string | null
 ): { name: string; code: number } | null {
