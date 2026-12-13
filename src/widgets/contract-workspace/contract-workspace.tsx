@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import type { Route } from 'next'
 import {
@@ -37,6 +37,7 @@ import {
   FabricLedgerEvidenceCard,
   ContractChangeRequestsPanel,
   ContractSummaryCard,
+  getContractStatusToneClasses,
   ContractTechnicalDetails,
   NextActionBanner,
   getContractStatusLabel,
@@ -98,6 +99,16 @@ export function ContractWorkspace({
   } = useContractWorkspace({ contractId, currentUserId: currentUserIdProp })
 
   const [activeMobileTab, setActiveMobileTab] = useState<MobileTab>('document')
+  const tabRefs = useRef<Partial<Record<MobileTab, HTMLButtonElement | null>>>(
+    {}
+  )
+  useEffect(() => {
+    tabRefs.current[activeMobileTab]?.scrollIntoView?.({
+      inline: 'nearest',
+      block: 'nearest',
+      behavior: 'smooth',
+    })
+  }, [activeMobileTab])
   const [isDocumentExpanded, setIsDocumentExpanded] = useState(false)
   const [isPdfOpen, setIsPdfOpen] = useState(false)
   const [pdfVariant, setPdfVariant] = useState<'canonical' | 'signed'>(
@@ -214,14 +225,14 @@ export function ContractWorkspace({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <Badge
               variant="outline"
-              className="text-[11px] font-bold uppercase text-[var(--primary)] bg-[var(--surface-muted)]"
+              className={`text-[11px] font-bold uppercase ${getContractStatusToneClasses(contract.status)}`}
             >
               {getContractStatusLabel(contract.status)}
             </Badge>
             {isSimulation ? (
               <Badge
                 variant="outline"
-                className="text-[11px] font-bold text-[var(--warning)] bg-[var(--surface-muted)]"
+                className="text-[11px] font-bold border-warning/30 bg-warning-soft text-warning-strong"
               >
                 Chế độ thử nghiệm
               </Badge>
@@ -261,6 +272,7 @@ export function ContractWorkspace({
           contractId={contractId}
           flow={flow}
           contractStatus={contract.status}
+          payableAmount={deposit?.amount ?? contract.commercial.deposit}
         />
       )}
 
@@ -335,29 +347,38 @@ export function ContractWorkspace({
         </div>
       ) : null}
 
-      {/* Mobile Tab Bar (hidden on desktop lg): sticky, 5 nhóm ngắn */}
-      <div
-        role="tablist"
-        aria-label="Các phần của hợp đồng"
-        className="sticky top-0 z-30 -mx-3 flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs font-medium no-scrollbar sm:-mx-6 sm:px-6 lg:hidden"
-      >
-        {MOBILE_TABS.map(tab => (
-          <button
-            key={tab.key}
-            type="button"
-            role="tab"
-            id={`contract-tab-${tab.key}`}
-            aria-selected={activeMobileTab === tab.key}
-            onClick={() => setActiveMobileTab(tab.key)}
-            className={`min-h-11 min-w-fit flex-1 shrink-0 whitespace-nowrap rounded-lg px-2.5 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
-              activeMobileTab === tab.key
-                ? 'bg-[var(--primary)] text-white font-semibold shadow-sm'
-                : 'text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-muted)]'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Mobile Tab Bar (hidden on desktop lg): sticky, 5 nhóm ngắn, cuộn ngang + fade */}
+      <div className="sticky top-0 z-30 -mx-3 relative border-b border-[var(--border)] bg-[var(--bg)] sm:-mx-6 lg:hidden">
+        <div
+          role="tablist"
+          aria-label="Các phần của hợp đồng"
+          className="flex items-center gap-1 overflow-x-auto snap-x snap-mandatory px-3 py-2 pr-8 text-xs font-medium no-scrollbar sm:px-6"
+        >
+          {MOBILE_TABS.map(tab => (
+            <button
+              key={tab.key}
+              ref={el => {
+                tabRefs.current[tab.key] = el
+              }}
+              type="button"
+              role="tab"
+              id={`contract-tab-${tab.key}`}
+              aria-selected={activeMobileTab === tab.key}
+              onClick={() => setActiveMobileTab(tab.key)}
+              className={`min-h-11 min-w-fit flex-1 shrink-0 snap-start whitespace-nowrap rounded-lg px-2.5 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
+                activeMobileTab === tab.key
+                  ? 'bg-control text-on-control font-semibold shadow-sm'
+                  : 'text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface-muted)]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-[var(--bg)] to-transparent"
+        />
       </div>
 
       {/* Responsive Workspace Grid (Supports 2-Column Split or Full-Width Reading Mode) */}
@@ -450,8 +471,8 @@ export function ContractWorkspace({
           className={`${
             isDocumentExpanded
               ? 'lg:col-span-1'
-              : 'lg:sticky lg:top-4 lg:col-span-5 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:overscroll-contain lg:p-1 lg:pb-24 xl:col-span-4'
-          } pb-24 flex-col gap-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] [scrollbar-width:thin] ${
+              : 'lg:sticky lg:top-4 lg:col-span-5 lg:p-1 lg:pb-24 xl:col-span-4'
+          } pb-24 flex-col gap-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)] ${
             activeMobileTab !== 'document' ? 'flex' : 'hidden lg:flex'
           }`}
         >
@@ -471,18 +492,18 @@ export function ContractWorkspace({
             {contract.executionPolicy ? (
               <section
                 data-testid="contract-execution-policy"
-                className="rounded-xl border border-[var(--primary)]/30 bg-[var(--primary-soft)]/20 p-4 sm:p-5 shadow-sm"
+                className="rounded-xl border border-[var(--border)] bg-[var(--surface-muted)]/50 p-4 sm:p-5 shadow-sm"
               >
                 <div className="flex items-start gap-3">
                   <Landmark
-                    className="mt-0.5 h-5 w-5 shrink-0 text-[var(--primary)]"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[var(--muted)]"
                     aria-hidden="true"
                   />
                   <div className="space-y-1 text-xs">
                     <h3 className="font-bold text-[var(--fg)]">
                       Trình tự cọc và ký đã chốt
                     </h3>
-                    <p className="font-semibold text-[var(--primary)]">
+                    <p className="font-semibold text-[var(--muted)]">
                       Ký hợp đồng trước, sau đó thanh toán cọc
                     </p>
                     <p className="leading-relaxed text-[var(--muted)]">

@@ -512,4 +512,27 @@ describe('ContractStepFlow with server flow', () => {
 
     expect(screen.queryByTestId('contract-step-move-out')).toBeNull()
   })
+
+  it('renders guidance text instead of a disabled button when next step is not unlocked', () => {
+    configureHook({
+      data: withFlow(
+        [
+          ['document', 'done'],
+          ['deposit', 'active'],
+          ['signing', 'upcoming'],
+          ['ledger', 'upcoming'],
+        ],
+        'deposit'
+      ),
+    })
+
+    render(<ContractStepFlow contractId="contract-1" step="deposit" />)
+
+    expect(screen.getByTestId('step-next-guidance')).toHaveTextContent(
+      'Hoàn tất đặt cọc để tiếp tục'
+    )
+    expect(
+      screen.queryByRole('link', { name: /Hoàn tất đặt cọc để tiếp tục/i })
+    ).toBeNull()
+  })
 })

@@ -359,6 +359,7 @@ export function ContractAmendmentTimeline({
                     <Button
                       size="sm"
                       variant="secondary"
+                      className="min-h-11 md:min-h-0"
                       disabled={busy || !artifactFiles[item._id]}
                       onClick={() => {
                         const file = artifactFiles[item._id]
@@ -389,6 +390,7 @@ export function ContractAmendmentTimeline({
                   <Button
                     size="sm"
                     variant="ghost"
+                    className="min-h-11 md:min-h-0"
                     disabled={busy}
                     onClick={() => void downloadArtifact(item)}
                   >
@@ -399,6 +401,7 @@ export function ContractAmendmentTimeline({
                   <Button
                     size="sm"
                     variant="secondary"
+                    className="min-h-11 md:min-h-0"
                     disabled={busy}
                     onClick={() => void lock(item)}
                   >
@@ -408,6 +411,7 @@ export function ContractAmendmentTimeline({
                 {canSign && item.status === 'pending-signature' ? (
                   <Button
                     size="sm"
+                    className="min-h-11 md:min-h-0"
                     disabled={busy}
                     onClick={() => void sign(item)}
                   >

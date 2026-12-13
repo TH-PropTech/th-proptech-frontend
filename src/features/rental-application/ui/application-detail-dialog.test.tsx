@@ -7,6 +7,7 @@ import type { RentalApplicationItem } from '../api/rental-application-api'
 const mockApp: RentalApplicationItem = {
   _id: 'app-detail-12345678',
   apartmentId: 'apt-1',
+  apartmentTitle: '151 An Phu Dong',
   landlordId: 'landlord-1',
   tenantId: 'tenant-1',
   packageSnapshot: {
@@ -56,7 +57,8 @@ describe('ApplicationDetailDialog', () => {
     )
 
     expect(screen.getByTestId('application-detail-dialog')).toBeDefined()
-    expect(screen.getByText(/Chi tiết hồ sơ đề nghị thuê nhà/i)).toBeDefined()
+    expect(screen.getByText(/Chi tiết hồ sơ thuê/i)).toBeDefined()
+    expect(screen.getByText('151 An Phu Dong')).toBeDefined()
     expect(screen.getByText('2 người')).toBeDefined()
     expect(screen.getByText('Kỹ sư phần mềm')).toBeDefined()
     expect(screen.getByText('Có nuôi thú cưng')).toBeDefined()
@@ -142,5 +144,64 @@ describe('ApplicationDetailDialog', () => {
     expect(viewContractLink.getAttribute('href')).toBe(
       '/contracts/contract-abc-123'
     )
+  })
+
+  it('shows "Hợp đồng đã tạo — chờ ký" for awaiting-signature without completed check', () => {
+    const awaitingApp: RentalApplicationItem = {
+      ...mockApp,
+      status: 'accepted',
+      contractId: 'contract-awaiting',
+      contractHandoff: {
+        state: 'ready',
+        contractId: 'contract-awaiting',
+        href: '/contracts/contract-awaiting',
+        reasonCode: null,
+        contractStatus: 'awaiting-signature',
+        signedByTenant: false,
+      },
+    }
+
+    render(
+      <ApplicationDetailDialog
+        application={awaitingApp}
+        open={true}
+        onOpenChange={vi.fn()}
+      />
+    )
+
+    expect(screen.getByText('Hợp đồng đã tạo — chờ ký')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /xem & ký hợp đồng/i })
+    ).toBeInTheDocument()
+  })
+
+  it('shows "Đã chấm dứt" and "Xem hợp đồng" for terminated contract without ready-to-sign copy', () => {
+    const terminatedApp: RentalApplicationItem = {
+      ...mockApp,
+      status: 'accepted',
+      contractId: 'contract-term',
+      contractHandoff: {
+        state: 'ready',
+        contractId: 'contract-term',
+        href: '/contracts/contract-term',
+        reasonCode: null,
+        contractStatus: 'terminated',
+        signedByTenant: true,
+      },
+    }
+
+    render(
+      <ApplicationDetailDialog
+        application={terminatedApp}
+        open={true}
+        onOpenChange={vi.fn()}
+      />
+    )
+
+    expect(screen.getByText('Đã chấm dứt')).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: /xem hợp đồng/i })
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Hợp đồng số đã sẵn sàng để ký kết/i)).toBeNull()
   })
 })

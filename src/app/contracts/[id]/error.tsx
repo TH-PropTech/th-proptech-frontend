@@ -25,10 +25,10 @@ export default function ContractPageError({
           className="mx-auto h-10 w-10 text-danger"
         />
         <h1 className="mt-4 font-display text-xl font-bold text-fg">
-          Không thể hiển thị hợp đồng số
+          Không thể hiển thị hợp đồng
         </h1>
         <p className="mt-2 text-sm text-muted">
-          {error.message || 'Đã xảy ra sự cố khi tải chi tiết hợp đồng.'}
+          Không thể hiển thị hợp đồng. Vui lòng thử lại.
         </p>
         <div className="mt-6 flex justify-center">
           <Button

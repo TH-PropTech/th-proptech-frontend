@@ -31,6 +31,7 @@ describe('getApplicationReasonLabel', () => {
     ['PROPERTY_UNAVAILABLE', 'Căn hộ đã có người thuê/giữ chỗ'],
     ['PET_POLICY_VIOLATION', 'Không phù hợp chính sách thú cưng'],
     ['INSUFFICIENT_CRITERIA', 'Chưa đáp ứng tiêu chí'],
+    ['SELF_LEASE_DATA_CLEANUP', 'Dữ liệu thử nghiệm tự thuê đã được dọn'],
     ['OTHER', 'Lý do khác'],
   ])('maps %s to a Vietnamese label', (code, label) => {
     expect(getApplicationReasonLabel(code)).toBe(label)

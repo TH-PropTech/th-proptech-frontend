@@ -237,4 +237,55 @@ describe('ContractSummaryCard', () => {
       'Tiền thuê trả trước'
     )
   })
+
+  it('hides zero-value summary rows and groups secondary fees into collapsible details', () => {
+    render(
+      <ContractSummaryCard
+        contract={contract}
+        parties={{
+          tenant: party('tenant', 'A'),
+          landlord: party('landlord', 'B'),
+        }}
+        ledger={ledger}
+        activeStage="deposit"
+        viewerRole="tenant"
+        financialSummary={{
+          initialPaymentTotal: 0,
+          holdingDeposit: 5_000_000,
+          securityTopUpAmount: 0,
+          tenantServiceFee: 0,
+          landlordCommission: 0,
+        }}
+      />
+    )
+
+    const card = screen.getByTestId('contract-summary-card')
+    expect(card).not.toHaveTextContent('Thanh toán ban đầu')
+    expect(card).not.toHaveTextContent('Phí dịch vụ khách thuê')
+    expect(
+      screen.getByTestId('financial-details-collapsible')
+    ).toHaveTextContent('Chi tiết khoản tiền')
+  })
+
+  it('shows expiry chip with warning tone when contract expires in less than 30 days', () => {
+    const soon = new Date(Date.now() + 20 * 86_400_000).toISOString()
+    render(
+      <ContractSummaryCard
+        contract={{ ...contract, status: 'active', endDate: soon }}
+        parties={{
+          tenant: party('tenant', 'A'),
+          landlord: party('landlord', 'B'),
+        }}
+        ledger={ledger}
+        activeStage="completed"
+      />
+    )
+
+    const chip = screen.getByTestId('summary-expiry-chip')
+    expect(chip).toHaveTextContent(/còn (19|20) ngày/)
+    expect(chip.className).toContain('bg-warning-soft')
+    expect(screen.getByTestId('summary-business-status').className).toContain(
+      'bg-success-soft'
+    )
+  })
 })

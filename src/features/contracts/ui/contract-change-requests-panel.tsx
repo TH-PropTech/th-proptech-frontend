@@ -147,6 +147,7 @@ export function ContractChangeRequestsPanel({
         {isParticipant && !isRequester ? (
           <Button
             size="sm"
+            className="min-h-11 md:min-h-0"
             disabled={busy}
             data-testid={`change-request-accept-${item._id}`}
             onClick={() =>
@@ -163,6 +164,7 @@ export function ContractChangeRequestsPanel({
           <Button
             size="sm"
             variant="outline"
+            className="min-h-11 md:min-h-0"
             disabled={busy}
             data-testid={`change-request-reject-${item._id}`}
             onClick={() => setDecision({ id: item._id, action: 'reject' })}
@@ -174,6 +176,7 @@ export function ContractChangeRequestsPanel({
           <Button
             size="sm"
             variant="ghost"
+            className="min-h-11 md:min-h-0"
             disabled={busy}
             data-testid={`change-request-cancel-${item._id}`}
             onClick={() => setDecision({ id: item._id, action: 'cancel' })}
@@ -209,7 +212,7 @@ export function ContractChangeRequestsPanel({
         {canCreate ? (
           <Button
             size="sm"
-            className="w-full"
+            className="min-h-11 md:min-h-0 w-full"
             disabled={busy || hasOpen}
             data-testid="change-request-open"
             onClick={() => setDialogOpen(true)}
@@ -295,6 +298,7 @@ export function ContractChangeRequestsPanel({
                 <div className="flex gap-2">
                   <Button
                     size="sm"
+                    className="min-h-11 md:min-h-0"
                     disabled={busy || decisionReason.trim().length === 0}
                     data-testid="change-request-decision-confirm"
                     onClick={() => void handleDecision()}
@@ -304,6 +308,7 @@ export function ContractChangeRequestsPanel({
                   <Button
                     size="sm"
                     variant="ghost"
+                    className="min-h-11 md:min-h-0"
                     onClick={() => setDecision(null)}
                   >
                     Bỏ qua

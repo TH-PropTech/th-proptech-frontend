@@ -1,6 +1,7 @@
 export * from './api/rental-application-api'
 export * from './ui/apply-dialog'
 export * from './ui/application-list'
+export * from './ui/application-contract-action'
 export * from './ui/application-status-badge'
 export * from './ui/rental-package-selector'
 export * from './ui/apply-step-info'

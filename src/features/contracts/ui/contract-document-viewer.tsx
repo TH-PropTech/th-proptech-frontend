@@ -25,6 +25,12 @@ import {
 } from 'lucide-react'
 import { Button } from '@/shared/ui/button'
 import { Badge } from '@/shared/ui/badge'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/shared/ui/dropdown-menu'
 import type {
   ContractDocumentView,
   ContractPartyView,
@@ -409,55 +415,56 @@ export function ContractDocumentViewer({
                     ? 'Xem bản PDF hợp đồng'
                     : 'Chưa có bản PDF: cần khóa nội dung hợp đồng trước'
                 }
-                className="h-10 px-3 text-xs sm:h-8 sm:px-2.5"
+                className="min-h-11 px-3 text-xs md:min-h-0 sm:h-8 sm:px-2.5"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Xem PDF</span>
               </Button>
             )}
 
-            {onDownloadPdf && (
-              <Button
-                type="button"
-                size="sm"
-                variant="primary"
-                onClick={onDownloadPdf}
-                disabled={isDownloading}
-                aria-label="Tải bản PDF"
-                className="h-10 px-3 text-xs font-semibold sm:h-8 sm:px-2.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>PDF</span>
-              </Button>
-            )}
-
-            {onDownloadDocx && (
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                onClick={onDownloadDocx}
-                disabled={isDownloading}
-                aria-label="Tải bản DOCX"
-                className="h-10 px-3 text-xs sm:h-8 sm:px-2.5"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>DOCX</span>
-              </Button>
-            )}
-
-            <Button
-              type="button"
-              size="sm"
-              variant="secondary"
-              onClick={handlePrint}
-              aria-label="In hợp đồng"
-              className="h-10 px-3 text-xs sm:h-8 sm:px-2.5"
-              title="In văn bản"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">In</span>
-            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  disabled={isDownloading}
+                  aria-label="Tải xuống"
+                  className="min-h-11 px-3 text-xs md:min-h-0 sm:h-8 sm:px-2.5"
+                >
+                  <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Tải xuống</span>
+                  <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                {onDownloadPdf ? (
+                  <DropdownMenuItem
+                    aria-label="Tải bản PDF"
+                    onClick={onDownloadPdf}
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Tải PDF</span>
+                  </DropdownMenuItem>
+                ) : null}
+                {onDownloadDocx ? (
+                  <DropdownMenuItem
+                    aria-label="Tải bản DOCX"
+                    onClick={onDownloadDocx}
+                  >
+                    <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Tải DOCX</span>
+                  </DropdownMenuItem>
+                ) : null}
+                <DropdownMenuItem
+                  aria-label="In hợp đồng"
+                  onClick={handlePrint}
+                >
+                  <Printer className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>In hợp đồng</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
 
             {/* Expand / Collapse Full Width Button */}
             <div className="hidden lg:block">

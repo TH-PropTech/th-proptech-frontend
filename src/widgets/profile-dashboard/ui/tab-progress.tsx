@@ -1,11 +1,13 @@
 'use client'
 
 import * as React from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import type { Route } from 'next'
 import { Button } from '@/shared/ui/button'
 import { Badge } from '@/shared/ui/badge'
 import { Card } from '@/shared/ui/card'
+import { formatVnd } from '@/shared/lib/format-vnd'
+import type { ContractItem, ContractStatus } from '@/features/contracts'
 import {
   Select,
   SelectTrigger,
@@ -35,9 +37,58 @@ import { LandlordTenantInfo } from './landlord-tenant-info'
 import { LandlordContractSummary } from './landlord-contract-summary'
 
 const PROPERTY_STATUS_STYLE: Record<Property['status'], string> = {
-  'Đang thuê': 'bg-success-soft text-success',
-  'Đang chờ cọc': 'bg-warning-soft text-warning',
+  'Đang thuê': 'bg-success-soft text-success-strong',
+  'Đang chờ cọc': 'bg-warning-soft text-warning-strong',
   Trống: 'bg-surface-muted text-muted',
+}
+
+function readCurrentUserId(): string | null {
+  if (typeof window === 'undefined') return null
+  try {
+    const raw = localStorage.getItem('user')
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { _id?: string; id?: string }
+    return parsed._id ?? parsed.id ?? null
+  } catch {
+    return null
+  }
+}
+
+function mapContractToPropertyStatus(
+  status: ContractStatus
+): Property['status'] {
+  if (status === 'active') return 'Đang thuê'
+  if (
+    status === 'draft' ||
+    status === 'deposit-pending' ||
+    status === 'deposit-paid' ||
+    status === 'awaiting-signature' ||
+    status === 'fully-signed-pending-deposit'
+  ) {
+    return 'Đang chờ cọc'
+  }
+  return 'Trống'
+}
+
+function formatContractTerm(startDate?: string, endDate?: string): string {
+  if (!startDate || !endDate) return ''
+  try {
+    const start = new Date(startDate).toLocaleDateString('vi-VN')
+    const end = new Date(endDate).toLocaleDateString('vi-VN')
+    return `${start} – ${end}`
+  } catch {
+    return ''
+  }
+}
+
+interface ProgressOption {
+  key: string
+  propertyId: string
+  name: string
+  code: string
+  status: Property['status']
+  term: string
+  contract: ContractItem | null
 }
 
 interface TabProgressProps {
@@ -69,6 +120,110 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
     setActiveTab,
   } = profile
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const urlContractId = searchParams?.get('contractId') ?? null
+  const currentUserId = React.useMemo(() => readCurrentUserId(), [])
+
+  const roleFilteredTenantContracts = React.useMemo(() => {
+    if (role !== 'tenant' || !tenantPortfolio.isLive) return []
+    return tenantPortfolio.contracts.filter(c => {
+      if (!currentUserId) return true
+      if (c.tenantId) return c.tenantId === currentUserId
+      if (c.landlordId && c.landlordId === currentUserId) return false
+      return true
+    })
+  }, [role, tenantPortfolio.isLive, tenantPortfolio.contracts, currentUserId])
+
+  const selectorOptions: ProgressOption[] = React.useMemo(() => {
+    if (
+      role === 'tenant' &&
+      tenantPortfolio.isLive &&
+      roleFilteredTenantContracts.length > 0
+    ) {
+      return roleFilteredTenantContracts.map(c => ({
+        key: c._id,
+        propertyId: c.propertyId || c._id,
+        name: c.propertyTitle || `Căn hộ ${c.contractCode}`,
+        code: c.contractCode || c._id.slice(-8),
+        status: mapContractToPropertyStatus(c.status),
+        term: formatContractTerm(c.startDate, c.endDate),
+        contract: c,
+      }))
+    }
+
+    return properties
+      .filter(p => {
+        if (role !== 'landlord' || !portfolio.isLive || !currentUserId) {
+          return true
+        }
+        const contract = portfolio.contractByProperty?.[p.id]
+        if (!contract?.landlordId) return true
+        return contract.landlordId === currentUserId
+      })
+      .map(p => {
+        const contract =
+          role === 'landlord'
+            ? (portfolio.contractByProperty?.[p.id] ?? null)
+            : null
+        return {
+          key: contract?._id ?? p.contractId ?? p.id,
+          propertyId: p.id,
+          name: p.name,
+          code: contract?.contractCode ?? p.code,
+          status: p.status,
+          term: formatContractTerm(contract?.startDate, contract?.endDate),
+          contract,
+        }
+      })
+  }, [
+    role,
+    tenantPortfolio.isLive,
+    roleFilteredTenantContracts,
+    properties,
+    portfolio.isLive,
+    portfolio.contractByProperty,
+    currentUserId,
+  ])
+
+  const [prevUrlContractId, setPrevUrlContractId] =
+    React.useState<string>(urlContractId)
+  const [selectedKey, setSelectedKey] = React.useState<string>(urlContractId)
+
+  if (prevUrlContractId !== urlContractId) {
+    setPrevUrlContractId(urlContractId)
+    if (
+      urlContractId &&
+      selectorOptions.some(opt => opt.key === urlContractId)
+    ) {
+      setSelectedKey(urlContractId)
+    }
+  }
+
+  const selectedOption = React.useMemo(() => {
+    if (selectedKey) {
+      const matched = selectorOptions.find(opt => opt.key === selectedKey)
+      if (matched) return matched
+    }
+    if (urlContractId) {
+      const matched = selectorOptions.find(opt => opt.key === urlContractId)
+      if (matched) return matched
+    }
+    return (
+      selectorOptions.find(
+        opt =>
+          opt.key === activeProperty.contractId ||
+          opt.propertyId === activePropertyId
+      ) ??
+      selectorOptions[0] ??
+      null
+    )
+  }, [
+    selectedKey,
+    urlContractId,
+    selectorOptions,
+    activeProperty.contractId,
+    activePropertyId,
+  ])
 
   // Chủ nhà đã đăng nhập: chờ tải / lỗi / chưa có căn hộ thì chỉ hiện trạng thái, không hiện số liệu demo
   if (role === 'landlord' && portfolio.isLive) {
@@ -104,14 +259,18 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
         </Card>
       )
     }
-    if (properties.length === 0) {
+    if (
+      properties.length === 0 ||
+      (tenantPortfolio.contracts.length > 0 &&
+        roleFilteredTenantContracts.length === 0)
+    ) {
       return (
         <Card className="bg-white border border-border rounded-3xl p-8 md:p-10 shadow-sm text-center space-y-4">
           <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
             <Compass className="w-7 h-7" />
           </div>
           <div className="space-y-1.5 max-w-md mx-auto">
-            <h3 className="font-marketing text-lg font-bold text-fg">
+            <h3 className="font-display text-lg font-bold text-fg">
               Bạn chưa có hợp đồng thuê nào đang hoạt động
             </h3>
             <p className="text-xs text-muted leading-relaxed">
@@ -144,27 +303,47 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
 
   const tenantContract =
     role === 'tenant' && tenantPortfolio.isLive
-      ? (tenantPortfolio.contracts.find(
+      ? (selectedOption?.contract ??
+        roleFilteredTenantContracts.find(
           c =>
             c._id === activeProperty.contractId ||
             c.propertyId === activeProperty.id
-        ) ?? tenantPortfolio.activeContract)
+        ) ??
+        null)
       : null
 
   const liveContract =
     role === 'landlord'
-      ? portfolio.contractByProperty[activeProperty.id]
+      ? (selectedOption?.contract ??
+        portfolio.contractByProperty?.[activeProperty.id] ??
+        null)
       : tenantContract
 
   const moveOutContractId = liveContract?._id ?? activeProperty.contractId
-  const depositLabel = `${(liveContract?.deposit ?? activeProperty.price ?? 18_000_000).toLocaleString('vi-VN')}đ`
-  const rentLabel = `${(liveContract?.monthlyRent ?? activeProperty.price ?? 18_000_000).toLocaleString('vi-VN')}đ`
+  const depositAmount = liveContract
+    ? liveContract.deposit
+    : activeProperty.price > 0
+      ? activeProperty.price
+      : null
+  const rentAmount = liveContract
+    ? liveContract.monthlyRent
+    : activeProperty.price > 0
+      ? activeProperty.price
+      : null
+  const depositLabel =
+    depositAmount != null && depositAmount > 0 ? formatVnd(depositAmount) : '—'
+  const rentLabel =
+    rentAmount != null && rentAmount > 0 ? formatVnd(rentAmount) : '—'
+
+  const displayName =
+    selectedOption?.name || activeProperty.name || 'Căn hộ thuê'
+  const displayCode = selectedOption?.code || activeProperty.code || '—'
 
   return (
     <div className="space-y-5 mt-0 outline-none">
-      {/* Property Selector for Landlord or Tenant with multiple properties */}
+      {/* Contract/Property Selector for Landlord or Tenant with multiple items */}
       {(role === 'landlord' ||
-        (role === 'tenant' && properties.length > 1)) && (
+        (role === 'tenant' && selectorOptions.length > 1)) && (
         <Card className="bg-white border border-border rounded-3xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="space-y-1 text-left">
             <span className="text-xs text-muted font-bold uppercase tracking-wider block">
@@ -175,28 +354,46 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
             <p className="text-xs text-muted">
               {role === 'landlord'
                 ? 'Chuyển đổi căn hộ để theo dõi tiến trình và dòng tiền tương ứng.'
-                : 'Chuyển đổi giữa các căn hộ thuê để theo dõi tiến độ tương ứng.'}
+                : 'Chuyển đổi giữa các hợp đồng thuê để theo dõi tiến độ tương ứng.'}
             </p>
           </div>
-          <div className="w-full sm:w-64">
+          <div className="w-full sm:w-72">
             <Select
-              value={activePropertyId}
-              onValueChange={handlePropertyChange}
+              value={selectedOption?.key ?? ''}
+              onValueChange={nextKey => {
+                setSelectedKey(nextKey)
+                const matched = selectorOptions.find(opt => opt.key === nextKey)
+                if (matched) {
+                  handlePropertyChange(matched.propertyId)
+                }
+              }}
             >
               <SelectTrigger className="w-full bg-white border border-border rounded-xl px-4 py-2.5 text-xs font-semibold text-fg focus:ring-1 focus:ring-primary">
-                <SelectValue placeholder="Chọn căn hộ">
-                  {activeProperty?.name}
+                <SelectValue placeholder="Chọn hợp đồng">
+                  {displayName}
                 </SelectValue>
               </SelectTrigger>
-              <SelectContent className="bg-white border border-border max-h-72 max-w-[min(30rem,calc(100vw-2rem))]">
-                {properties.map(p => (
-                  <SelectItem key={p.id} value={p.id} className="text-xs">
-                    <span className="flex items-center gap-2">
-                      <span className="max-w-[18rem] truncate">{p.name}</span>
+              <SelectContent className="bg-white border border-border max-h-72 max-w-[min(32rem,calc(100vw-2rem))]">
+                {selectorOptions.map(opt => (
+                  <SelectItem key={opt.key} value={opt.key} className="text-xs">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="max-w-[14rem] truncate font-medium">
+                        {opt.name}
+                      </span>
+                      {opt.code ? (
+                        <span className="font-mono text-[10px] text-muted">
+                          #{opt.code.slice(-8)}
+                        </span>
+                      ) : null}
+                      {opt.term ? (
+                        <span className="text-[10px] text-muted">
+                          ({opt.term})
+                        </span>
+                      ) : null}
                       <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${PROPERTY_STATUS_STYLE[p.status]}`}
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold whitespace-nowrap ${PROPERTY_STATUS_STYLE[opt.status]}`}
                       >
-                        {p.status}
+                        {opt.status}
                       </span>
                     </span>
                   </SelectItem>
@@ -226,15 +423,15 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
       {/* Progress Card */}
       <Card className="bg-white border border-border rounded-3xl p-5 md:p-6 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3">
-          <h3 className="font-marketing text-lg font-bold text-fg flex items-center gap-2">
+          <h3 className="font-display text-lg font-bold text-fg flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary" />
-            {activeProperty.name || 'Căn hộ thuê'}
+            {displayName}
           </h3>
           <Badge
             variant="outline"
-            className="font-mono text-[11px] bg-secondary-soft text-secondary border-secondary/20"
+            className="font-mono text-[11px] bg-surface-muted text-muted border-border"
           >
-            Hợp đồng: {activeProperty.code || '—'}
+            Hợp đồng: {displayCode}
           </Badge>
         </div>
 
@@ -256,8 +453,8 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
         {!depositPaid && (
           <div className="bg-warning-soft/20 border border-warning/30 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-pulse-subtle">
             <div className="space-y-1 text-left">
-              <h4 className="font-marketing text-sm font-bold text-warning flex items-center gap-1.5">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
+              <h4 className="font-display text-sm font-bold text-warning-strong flex items-center gap-1.5">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
                 {role === 'tenant'
                   ? 'Yêu cầu thanh toán đặt cọc'
                   : 'Chờ khách thuê đặt cọc'}
@@ -271,7 +468,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
             {role === 'tenant' ? (
               <Button
                 onClick={handlePayDeposit}
-                className="h-10 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-full px-6 shadow-md cursor-pointer shrink-0 self-start md:self-auto"
+                className="h-10 text-xs font-bold rounded-full px-6 shadow-md cursor-pointer shrink-0 self-start md:self-auto"
               >
                 Thanh toán cọc {depositLabel}
               </Button>
@@ -289,7 +486,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
         {depositPaid && !contractSigned && (
           <div className="bg-accent-soft/20 border border-accent/30 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-fg flex items-center gap-1.5">
+              <h4 className="font-display text-sm font-bold text-fg flex items-center gap-1.5">
                 <FileSignature className="h-4 w-4 text-primary shrink-0" />
                 {role === 'tenant'
                   ? 'Hợp đồng chờ ký kết'
@@ -311,7 +508,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
                   handleOpenContractModal()
                 }
               }}
-              className="h-10 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-full px-6 shadow-md cursor-pointer shrink-0 self-start md:self-auto"
+              className="h-10 text-xs font-bold rounded-full px-6 shadow-md cursor-pointer shrink-0 self-start md:self-auto"
             >
               {role === 'tenant' ? 'Ký hợp đồng số' : 'Ký duyệt hợp đồng'}
             </Button>
@@ -321,8 +518,8 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
         {contractSigned && !firstMonthPaid && (
           <div className="bg-success-soft/20 border border-success/30 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 animate-pulse-subtle text-left">
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-success flex items-center gap-1.5">
-                <DollarSign className="h-4 w-4 shrink-0" />
+              <h4 className="font-display text-sm font-bold text-success-strong flex items-center gap-1.5">
+                <DollarSign className="h-4 w-4 shrink-0 text-success" />
                 {role === 'tenant'
                   ? 'Thanh toán tiền nhà tháng đầu tiên'
                   : 'Chờ khách thanh toán tháng tiền nhà đầu tiên'}
@@ -354,7 +551,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
         {firstMonthPaid && !handoverSigned && (
           <div className="bg-primary-soft/30 border border-primary/20 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-primary flex items-center gap-1.5">
+              <h4 className="font-display text-sm font-bold text-primary flex items-center gap-1.5">
                 <CheckSquare className="h-4 w-4 shrink-0" />
                 {role === 'tenant'
                   ? 'Ký biên bản bàn giao căn hộ'
@@ -368,7 +565,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
             </div>
             <Button
               onClick={() => setShowHandoverModal(true)}
-              className="h-10 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-full px-6 shadow-md cursor-pointer shrink-0 self-start md:self-auto"
+              className="h-10 text-xs font-bold rounded-full px-6 shadow-md cursor-pointer shrink-0 self-start md:self-auto"
             >
               {role === 'tenant'
                 ? 'Xem & Ký biên bản bàn giao'
@@ -380,8 +577,8 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
         {handoverSigned && !leaseTerminated && (
           <div className="bg-success-soft/20 border border-success/30 rounded-2xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-left">
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-success flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <h4 className="font-display text-sm font-bold text-success-strong flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />
                 Hợp đồng thuê nhà đang hoạt động
               </h4>
               <p className="font-body text-xs text-muted leading-relaxed">
@@ -422,7 +619,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
           <div className="bg-success-soft/20 border border-success/30 rounded-2xl p-5 flex items-start gap-3 text-left">
             <ShieldCheck className="h-5 w-5 text-success mt-0.5 shrink-0" />
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-success">
+              <h4 className="font-display text-sm font-bold text-success-strong">
                 Hợp đồng thuê nhà đã kết thúc
               </h4>
               <p className="font-body text-xs text-muted leading-relaxed">
@@ -445,7 +642,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
 
       {/* Progress Steps Timeline */}
       <Card className="bg-white border border-border rounded-3xl p-6 md:p-8 shadow-sm space-y-6">
-        <h3 className="font-marketing text-base font-bold text-fg flex items-center gap-2">
+        <h3 className="font-display text-base font-bold text-fg flex items-center gap-2">
           <Activity className="h-4 w-4 text-primary" />
           Các bước hành trình của bạn (
           {role === 'tenant' ? 'Khách thuê' : 'Chủ nhà'})
@@ -457,7 +654,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
               <Check className="h-3.5 w-3.5" />
             </div>
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-fg">
+              <h4 className="font-display text-sm font-bold text-fg">
                 {role === 'tenant'
                   ? 'Đặt lịch hẹn xem nhà'
                   : 'Xác nhận lịch hẹn xem nhà'}
@@ -480,7 +677,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
               {depositPaid ? <Check className="h-3.5 w-3.5" /> : '2'}
             </div>
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-fg">
+              <h4 className="font-display text-sm font-bold text-fg">
                 {role === 'tenant'
                   ? 'Thanh toán tiền đặt cọc giữ chỗ'
                   : 'Nhận tiền đặt cọc giữ chỗ'}
@@ -507,7 +704,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
               {contractSigned ? <Check className="h-3.5 w-3.5" /> : '3'}
             </div>
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-fg">
+              <h4 className="font-display text-sm font-bold text-fg">
                 {role === 'tenant'
                   ? 'Ký kết Hợp đồng điện tử'
                   : 'Ký duyệt Hợp đồng điện tử'}
@@ -534,7 +731,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
               {handoverSigned ? <Check className="h-3.5 w-3.5" /> : '4'}
             </div>
             <div className="space-y-1">
-              <h4 className="font-marketing text-sm font-bold text-fg">
+              <h4 className="font-display text-sm font-bold text-fg">
                 {role === 'tenant'
                   ? 'Ký biên bản bàn giao căn hộ'
                   : 'Bàn giao phòng & Ký biên bản'}
@@ -569,7 +766,7 @@ export function TabProgress({ profile }: TabProgressProps): React.ReactElement {
       {/* Quick link to dedicated Appointments tab */}
       <Card className="bg-white border border-border rounded-3xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
-          <h4 className="font-marketing text-sm font-bold text-fg">
+          <h4 className="font-display text-sm font-bold text-fg">
             Lịch hẹn xem nhà
           </h4>
           <p className="text-xs text-muted">

@@ -1,8 +1,6 @@
 'use client'
 
 import * as React from 'react'
-import Link from 'next/link'
-import type { Route } from 'next'
 import {
   CheckCircle2,
   Coins,
@@ -21,7 +19,6 @@ import {
   resolveContractActiveStep,
   type ContractActiveStep,
 } from '../lib/resolve-contract-active-step'
-import { toContractStepHref } from '../lib/contract-flow-steps'
 
 export interface ContractFlowGuideProps {
   status: ContractStatus
@@ -127,7 +124,6 @@ export function ContractFlowGuide({
   depositStatus,
   signedByTenant,
   signedByLandlord,
-  contractId,
   serverFlow,
 }: ContractFlowGuideProps): React.ReactElement {
   const activeStep = resolveContractActiveStep({
@@ -248,16 +244,6 @@ export function ContractFlowGuide({
       <p className="mt-2 text-right text-[11px] text-[var(--muted)]">
         Ký trước → Cọc sau
       </p>
-
-      {contractId && activeStep !== 'completed' ? (
-        <Link
-          data-testid="contract-flow-current-step-link"
-          href={toContractStepHref(contractId, activeStep) as Route}
-          className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[var(--primary)] px-4 py-2 text-xs font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-        >
-          Mở bước hiện tại
-        </Link>
-      ) : null}
     </div>
   )
 }

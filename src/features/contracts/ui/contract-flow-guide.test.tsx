@@ -105,7 +105,7 @@ describe('ContractFlowGuide', () => {
     expect(screen.getByText('Ký trước → Cọc sau')).toBeInTheDocument()
   })
 
-  it('provides a link to the active step when a contract id is available', () => {
+  it('does not render a duplicate current-step CTA button in the sidebar guide', () => {
     render(
       <ContractFlowGuide
         contractId="contract-1"
@@ -115,9 +115,7 @@ describe('ContractFlowGuide', () => {
       />
     )
 
-    expect(
-      screen.getByTestId('contract-flow-current-step-link')
-    ).toHaveAttribute('href', '/contracts/contract-1/steps/deposit')
+    expect(screen.queryByTestId('contract-flow-current-step-link')).toBeNull()
   })
 })
 
