@@ -16,24 +16,17 @@ import {
   useRecommendation,
   type UseRecommendationReturn,
 } from '../model/use-recommendation'
-import { MatchScoreRing } from './match-score-ring'
-import { ContributionBars } from './contribution-bars'
+import { RecommendationCard } from './recommendation-card'
 import {
   ArrowLeft,
   ArrowRight,
   Sparkles,
-  ThumbsUp,
-  ThumbsDown,
   Check,
   Building,
   DollarSign,
   User,
-  ExternalLink,
   MapPin,
 } from 'lucide-react'
-import Link from 'next/link'
-import Image from 'next/image'
-import type { Route } from 'next'
 
 interface RecommendationModalProps {
   isOpen: boolean
@@ -247,7 +240,11 @@ export function RecommendationModal({
 
                   {/* Ward Selection */}
                   <div className="space-y-2">
-                    <Label htmlFor="ward" className="font-bold text-sm">
+                    <Label
+                      htmlFor="ward"
+                      className="font-bold flex items-center gap-1.5 text-sm"
+                    >
+                      <Building className="w-4 h-4 text-[#9F3F2A]" />
                       Phường/Xã
                     </Label>
                     <select
@@ -388,7 +385,7 @@ export function RecommendationModal({
                   </h4>
                   <Badge
                     variant="outline"
-                    className="border-[#6B8E4E] text-[#6B8E4E] bg-[#6B8E4E]/5 font-mono"
+                    className="shrink-0 whitespace-nowrap border-[#6B8E4E] text-[#6B8E4E] bg-[#6B8E4E]/5 font-mono"
                   >
                     Top {results.length} Căn hộ
                   </Badge>
@@ -406,135 +403,17 @@ export function RecommendationModal({
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {results.map((apt, index) => (
-                      <div
+                      <RecommendationCard
                         key={apt.id}
-                        className="bg-white border border-[#E3D8D0] rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow group animate-slideIn"
-                      >
-                        <div className="flex flex-col sm:flex-row">
-                          {/* Ảnh căn hộ */}
-                          <div className="relative h-40 sm:h-auto sm:min-h-[148px] sm:w-44 shrink-0 bg-[#faf7f2]">
-                            {apt.image_url ? (
-                              <Image
-                                src={apt.image_url}
-                                alt={apt.name}
-                                fill
-                                sizes="(max-width: 640px) 100vw, 176px"
-                                className="object-cover"
-                                unoptimized
-                              />
-                            ) : (
-                              <div className="absolute inset-0 flex items-center justify-center">
-                                <Building className="w-10 h-10 text-[#E3D8D0] stroke-[1.5]" />
-                              </div>
-                            )}
-                            <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                              #{index + 1}
-                            </span>
-                          </div>
-
-                          {/* Thông tin chính */}
-                          <div className="flex-1 min-w-0 p-4 space-y-3">
-                            <div className="flex items-start gap-3">
-                              <div className="flex-1 min-w-0 space-y-0.5">
-                                <span className="flex items-center gap-1 text-[10px] font-mono font-bold tracking-wider text-[#9F3F2A] uppercase">
-                                  <MapPin className="w-3 h-3 shrink-0" />
-                                  <span className="truncate">
-                                    {apt.district} • {apt.rooms} PN
-                                  </span>
-                                </span>
-                                <h5 className="font-display font-bold text-base text-fg line-clamp-2 group-hover:text-[#9F3F2A] transition-colors">
-                                  {apt.name}
-                                </h5>
-                                <span className="block font-display font-extrabold text-[#9F3F2A] text-lg">
-                                  {formatVnd(apt.rent_price)}
-                                  <span className="text-xs text-[#8A7968] font-normal">
-                                    {' '}
-                                    / tháng
-                                  </span>
-                                </span>
-                              </div>
-                              <div className="shrink-0 flex flex-col items-center">
-                                <MatchScoreRing score={apt.match_score} />
-                                <span className="text-[10px] text-[#8A7968] font-bold uppercase font-display">
-                                  Trùng khớp
-                                </span>
-                              </div>
-                            </div>
-
-                            <ul className="space-y-0.5">
-                              {apt.reasons.map((reason, i) => (
-                                <li
-                                  key={i}
-                                  className="text-xs text-fg/80 flex items-start gap-1 font-body"
-                                >
-                                  <span className="text-[#6B8E4E] font-bold shrink-0">
-                                    •
-                                  </span>
-                                  {reason}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-
-                        {/* Trụ cột & hành động */}
-                        <div className="border-t border-[#E3D8D0]/60 p-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
-                          <ContributionBars contributions={apt.contributions} />
-
-                          <div className="flex items-center justify-between sm:justify-end gap-2">
-                            {isAuthenticated && (
-                              <div className="flex gap-1">
-                                <Button
-                                  size="icon"
-                                  variant="outline"
-                                  aria-label="Thích căn hộ này"
-                                  className={`w-8 h-8 rounded-full ${
-                                    likedIds[apt.id] === 'like'
-                                      ? 'bg-[#6B8E4E] border-[#6B8E4E] text-white hover:bg-[#6B8E4E]'
-                                      : 'border-[#E3D8D0] text-[#8A7968] hover:bg-[#E3D8D0]/10'
-                                  }`}
-                                  onClick={() => handleFeedback(apt.id, 'like')}
-                                  disabled={likedIds[apt.id] !== undefined}
-                                >
-                                  <ThumbsUp className="w-3.5 h-3.5" />
-                                </Button>
-                                <Button
-                                  size="icon"
-                                  variant="outline"
-                                  aria-label="Không thích căn hộ này"
-                                  className={`w-8 h-8 rounded-full ${
-                                    likedIds[apt.id] === 'dislike'
-                                      ? 'bg-[#9F3F2A] border-[#9F3F2A] text-white hover:bg-[#9F3F2A]'
-                                      : 'border-[#E3D8D0] text-[#8A7968] hover:bg-[#E3D8D0]/10'
-                                  }`}
-                                  onClick={() =>
-                                    handleFeedback(apt.id, 'dislike')
-                                  }
-                                  disabled={likedIds[apt.id] !== undefined}
-                                >
-                                  <ThumbsDown className="w-3.5 h-3.5" />
-                                </Button>
-                              </div>
-                            )}
-
-                            <Link
-                              href={`/properties/${apt.id}` as Route}
-                              onClick={onClose}
-                            >
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                className="h-8 rounded-full border-[#9F3F2A] text-[#9F3F2A] hover:bg-[#9F3F2A] hover:text-white transition-colors text-xs font-bold flex items-center gap-1"
-                              >
-                                Chi tiết
-                                <ExternalLink className="w-3 h-3" />
-                              </Button>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
+                        apt={apt}
+                        rank={index + 1}
+                        feedback={likedIds[apt.id]}
+                        canFeedback={isAuthenticated}
+                        onFeedback={type => handleFeedback(apt.id, type)}
+                        onOpenDetail={onClose}
+                      />
                     ))}
                   </div>
                 )}
