@@ -7,12 +7,13 @@ import type {
 } from '@/features/contracts/api/contracts-api'
 import { getMoveOutPhaseLabel } from '@/features/contracts/lib/contract-labels'
 import type { UtilityRatesView } from '@/entities/legal-source'
-import type { MoveOutGates } from '../api/move-out-types'
+import type { MoveOutGates, MoveOutReturnNotice } from '../api/move-out-types'
 import { DepositStatementSection } from './deposit-statement-section'
 import {
   MoveOutHandoverSection,
   type MoveOutRole,
 } from './move-out-handover-section'
+import { ReturnedNoticeCard } from './returned-notice-card'
 
 export interface MoveOutPanelProps {
   contractId: string
@@ -31,6 +32,12 @@ export interface MoveOutPanelProps {
   moveInHandedOverAt?: string | undefined
   /** Trạng thái biên bản trả nhà do server tính; `null` là chưa có biên bản. */
   handoverStatus?: ContractMoveOutHandoverStatus | undefined
+  /** Trạng thái hợp đồng, dùng cho hạn trả nhà sau chấm dứt. */
+  contractStatus?: string | undefined
+  terminationRequestId?: string | null | undefined
+  terminationEffectiveAt?: string | null | undefined
+  /** Khách đã báo trả nhà mà chủ nhà chưa ghi biên bản. */
+  returnNotice?: MoveOutReturnNotice | null | undefined
 }
 
 /**
@@ -58,6 +65,10 @@ export function MoveOutPanel({
   utilityRates,
   handoverStatus,
   moveInHandedOverAt,
+  contractStatus,
+  terminationRequestId,
+  terminationEffectiveAt,
+  returnNotice,
 }: MoveOutPanelProps): ReactElement {
   const [handoverCompleted, setHandoverCompleted] = useState(false)
   const skipped = skipsMoveOutHandover(phase, handoverStatus)
@@ -78,15 +89,27 @@ export function MoveOutPanel({
           Điều 328 Bộ luật Dân sự 2015.
         </p>
       ) : (
-        <MoveOutHandoverSection
-          contractId={contractId}
-          role={role}
-          gates={gates}
-          onChanged={onChanged}
-          utilityRates={utilityRates}
-          moveInHandedOverAt={moveInHandedOverAt}
-          onCompletedChange={setHandoverCompleted}
-        />
+        <>
+          <ReturnedNoticeCard
+            contractId={contractId}
+            role={role}
+            onChanged={onChanged}
+            contractStatus={contractStatus}
+            terminationRequestId={terminationRequestId}
+            terminationEffectiveAt={terminationEffectiveAt}
+            returnNotice={returnNotice}
+            handoverStatus={handoverStatus}
+          />
+          <MoveOutHandoverSection
+            contractId={contractId}
+            role={role}
+            gates={gates}
+            onChanged={onChanged}
+            utilityRates={utilityRates}
+            moveInHandedOverAt={moveInHandedOverAt}
+            onCompletedChange={setHandoverCompleted}
+          />
+        </>
       )}
       <DepositStatementSection
         contractId={contractId}

@@ -172,6 +172,43 @@ describe('DepositStatementSection', () => {
     )
   })
 
+  it('labels the overstay rent suggestion in plain words and saves its source', async () => {
+    vi.mocked(api.getDepositStatement).mockResolvedValue(null)
+    vi.mocked(api.getUtilitySuggestions).mockResolvedValue({
+      lines: [
+        {
+          kind: 'overstay-rent',
+          reason: 'Tiền thuê thời gian chậm trả nhà (10 ngày)',
+          amount: 2000000,
+          evidenceUrls: [],
+          source: 'overstay-rent-suggestion',
+        },
+      ],
+      notes: [],
+    })
+    renderSection('landlord')
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: /Gợi ý khoản điện nước từ chỉ số công tơ/,
+      })
+    )
+    expect(
+      await screen.findByText('Gợi ý tiền thuê thời gian chậm trả nhà')
+    ).toBeDefined()
+    expect(screen.queryByText(/overstay/)).toBeNull()
+    vi.mocked(api.saveDepositStatementDraft).mockResolvedValue(makeStatement())
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu nháp' }))
+    await waitFor(() =>
+      expect(api.saveDepositStatementDraft).toHaveBeenCalledWith('c1', [
+        {
+          reason: 'Tiền thuê thời gian chậm trả nhà (10 ngày)',
+          amount: 2000000,
+          source: 'overstay-rent-suggestion',
+        },
+      ])
+    )
+  })
+
   it('replaces an earlier suggestion instead of duplicating it', async () => {
     vi.mocked(api.getDepositStatement).mockResolvedValue(null)
     vi.mocked(api.getUtilitySuggestions).mockResolvedValue({

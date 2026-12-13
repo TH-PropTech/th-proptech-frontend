@@ -309,7 +309,18 @@ export interface ContractOverviewSnapshot {
   notarizationStatus: string
   /** Hồ sơ thuê đã sinh ra hợp đồng; null với hợp đồng cũ. */
   applicationId?: string | null
+  terminationRequestId?: string | null
+  terminationEffectiveAt?: string | null
+  /** Khách đã báo trả nhà mà chủ nhà chưa ghi biên bản. */
+  moveOutReturnNotice?: ContractMoveOutReturnNotice | null
   executionPolicy?: ContractExecutionPolicyView | null
+}
+
+export interface ContractMoveOutReturnNotice {
+  returnedAt: string
+  note: string | null
+  recordDueAt: string
+  overdueRemindedAt: string | null
 }
 
 export interface ContractExecutionPolicyView {
